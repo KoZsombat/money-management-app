@@ -1,0 +1,16 @@
+{
+  "title": "Kezdőlap",
+  "subtitle": "Helyi adataid áttekintése",
+  "safeToSpend": "Biztonságosan elkölthető",
+  "safeToSpendHint": "Egyenleg + bevétel − rendszeres költségek − 30 napon belüli nagy kiadások.",
+  "breakdown": "Részletezés",
+  "balance": "Egyenleg",
+  "income": "Bevétel",
+  "recurring": "Rendszeres költségek",
+  "bigCosts": "Nagy kiadások (30 nap)",
+  "upcoming": "Közelgő",
+  "upcomingHint": "Következő 30 nap",
+  "currentPeriod": "Aktuális időszak",
+  "recent": "Legutóbbi tranzakciók",
+  "noTransactions": "Még nincsenek tranzakciók."
+}

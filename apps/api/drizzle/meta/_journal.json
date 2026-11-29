@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795870341081,
+      "tag": "0000_complete_blazing_skull",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795870524293,
+      "tag": "0001_skinny_lake",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795870527366,
+      "tag": "0002_server_version_triggers",
+      "breakpoints": true
+    }
+  ]
+}

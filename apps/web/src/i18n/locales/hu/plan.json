@@ -1,0 +1,18 @@
+{
+  "title": "Terv",
+  "subtitle": "Időszakok (félévek) és nagy kiadások",
+  "periods": "Időszakok",
+  "current": "Aktuális",
+  "upcoming": "Közelgő",
+  "bigCosts": "Nagy kiadások",
+  "summary": "Összegzés",
+  "due": "Esedékes: {{date}}",
+  "totalBigCosts": "Nagy kiadások összesen",
+  "monthlySetAside": "Félretétel havonta",
+  "periodIncome": "Bevétel az időszakban",
+  "remaining": "Marad a nagy kiadások után",
+  "months": "{{count}} hónap",
+  "noBigCosts": "Nincs nagy kiadás ebben az időszakban.",
+  "paid": "Kifizetve",
+  "unpaid": "Nincs kifizetve"
+}

@@ -1,0 +1,92 @@
+# Money Management
+
+[![Frontend](https://img.shields.io/badge/frontend-React%2019%20%2B%20TypeScript-61dafb?style=flat-square)](apps/web)
+[![Backend](https://img.shields.io/badge/backend-NestJS%2011%20%2B%20PostgreSQL-e0234e?style=flat-square)](apps/api)
+[![Build](https://img.shields.io/badge/build-Vite%208-646cff?style=flat-square)](apps/web)
+
+A local-first money manager for students. You set your balance, income and recurring costs once, then see what is actually safe to spend after the big semester costs are covered. Transactions, periods, goals and the reverse goal calculator live in one tap-first app that works without an account.
+
+## What it does
+
+- Shows a safe-to-spend number from balance, income, recurring costs and big costs due in the next 30 days
+- Logs expenses and income with categories, dates and notes
+- Plans around semesters: periods, tuition, deposits and other big costs, with a monthly set-aside
+- Runs a reverse goal calculator with scenarios (save more per month, start with a head start, start later)
+- Switches between English and Hungarian, formats money and dates with `Intl`, and shows HUF without decimals
+- Installs as a PWA with a Workbox app-shell precache
+
+The current frontend is a black-and-white wireframe fed by typed mock data. It does not call the API, write to Dexie or compute budgets yet. The shared Zod schemas and entity types are in place for that next step.
+
+## Running it locally
+
+You'll need Node 22.12+ and Docker. Docker runs PostgreSQL.
+
+```bash
+git clone <repo-url>
+cd money-management
+npm install
+```
+
+Next, set up your environment. The repo has one `.env` at the root, shared by local development and Docker Compose:
+
+```bash
+cp .env.example .env
+```
+
+The defaults work for local development. Fill in `BETTER_AUTH_SECRET` with at least 32 characters (`openssl rand -base64 32` makes one) before enabling auth or sync.
+
+Start Postgres, then create the tables:
+
+```bash
+docker compose up -d db
+npm run db:migrate
+```
+
+Start both apps and open the frontend:
+
+```bash
+npm run dev
+```
+
+The frontend runs at `http://localhost:5173` and the API health check is at `http://localhost:3000/api/health`.
+
+The API and Drizzle read the same root `.env`. Inside Compose, `env_file` loads it and the container-specific URLs come from `BETTER_AUTH_URL_PUBLIC` and `WEB_ORIGIN_PUBLIC` (defaults: `http://localhost:8081`).
+
+## Deploying
+
+`compose.yaml` runs Postgres, a one-shot migration container, the API and nginx. nginx serves the built PWA and proxies `/api` to the API.
+
+```bash
+cp .env.example .env   # edit the secret and public URLs
+docker compose up -d --build
+```
+
+Web: `http://localhost:8081` · API: `http://localhost:3000/api/health`
+
+Change `WEB_PORT` / `API_PORT` in the root `.env` to move the published ports. Set `BETTER_AUTH_URL_PUBLIC` and `WEB_ORIGIN_PUBLIC` to the public origin when deploying behind a domain.
+
+## Under the hood
+
+React 19 and TypeScript on the front, with Tailwind CSS 4, React Router's data router and i18next. NestJS 11 and PostgreSQL on the back, using Drizzle ORM and Better Auth. Shared Zod schemas and inferred types live in one workspace, and the web build is Vite with `vite-plugin-pwa`.
+
+| Where | What's there |
+| --- | --- |
+| `apps/web/src/pages` | the wireframe screens |
+| `apps/web/src/lib/mock-data.ts` | typed mock fixtures |
+| `apps/web/src/i18n` | English and Hungarian namespaces |
+| `packages/shared/src/schemas` | shared Zod schemas and types |
+| `apps/api/src/db/schema` | the database schema |
+| `apps/api/drizzle` | migrations |
+| `compose.yaml` | the deployment stack |
+
+Useful checks:
+
+```bash
+npm run typecheck          # every workspace
+npm run build              # shared, API and web
+npm run i18n:check -w @mm/web
+```
+
+## License
+
+Built as a portfolio project, provided as-is.

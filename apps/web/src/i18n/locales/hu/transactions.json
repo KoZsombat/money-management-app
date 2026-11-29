@@ -1,0 +1,30 @@
+{
+  "title": "Tranzakciók",
+  "subtitle": "Minden mintaadat",
+  "filters": "Szűrők",
+  "kind": "Típus",
+  "category": "Kategória",
+  "from": "Ettől",
+  "to": "Eddig",
+  "search": "Keresés",
+  "searchPlaceholder": "Kereskedő vagy megjegyzés",
+  "clear": "Szűrők törlése",
+  "expenses": "Kiadások",
+  "income": "Bevétel",
+  "records": "tétel",
+  "empty": "Még nincsenek tranzakciók.",
+  "new": {
+    "title": "Tranzakció hozzáadása",
+    "subtitle": "Gyors felviteli vázlat. Nem mentődik adat.",
+    "kind": "Típus",
+    "amount": "Összeg",
+    "amountPlaceholder": "4 200",
+    "category": "Kategória",
+    "merchant": "Kereskedő",
+    "merchantPlaceholder": "Lidl",
+    "date": "Dátum",
+    "note": "Megjegyzés",
+    "notePlaceholder": "Heti bevásárlás",
+    "submit": "Tranzakció mentése"
+  }
+}

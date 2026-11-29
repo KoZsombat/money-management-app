@@ -1,0 +1,16 @@
+{
+  "title": "Home",
+  "subtitle": "Overview of your local data",
+  "safeToSpend": "Safe to spend",
+  "safeToSpendHint": "Balance + income − recurring costs − big costs due in 30 days.",
+  "breakdown": "Breakdown",
+  "balance": "Balance",
+  "income": "Income",
+  "recurring": "Recurring costs",
+  "bigCosts": "Big costs (30 days)",
+  "upcoming": "Upcoming",
+  "upcomingHint": "Next 30 days",
+  "currentPeriod": "Current period",
+  "recent": "Recent transactions",
+  "noTransactions": "No transactions yet."
+}

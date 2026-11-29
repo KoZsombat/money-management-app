@@ -1,0 +1,30 @@
+{
+  "title": "Transactions",
+  "subtitle": "All mock records",
+  "filters": "Filters",
+  "kind": "Type",
+  "category": "Category",
+  "from": "From",
+  "to": "To",
+  "search": "Search",
+  "searchPlaceholder": "Merchant or note",
+  "clear": "Clear filters",
+  "expenses": "Expenses",
+  "income": "Income",
+  "records": "records",
+  "empty": "No transactions yet.",
+  "new": {
+    "title": "Add transaction",
+    "subtitle": "Fast add wireframe. No data is saved.",
+    "kind": "Type",
+    "amount": "Amount",
+    "amountPlaceholder": "4 200",
+    "category": "Category",
+    "merchant": "Merchant",
+    "merchantPlaceholder": "Lidl",
+    "date": "Date",
+    "note": "Note",
+    "notePlaceholder": "Weekly shop",
+    "submit": "Save transaction"
+  }
+}

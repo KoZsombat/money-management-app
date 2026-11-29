@@ -1,0 +1,22 @@
+{
+  "title": "Settings",
+  "subtitle": "Local preferences",
+  "language": "Language",
+  "languageHint": "Default follows the browser. The choice is stored locally.",
+  "currency": "Currency",
+  "currencyHint": "HUF is shown without decimals.",
+  "account": "Account",
+  "accountHint": "Sync and backup are not enabled. The app works without an account.",
+  "signedOut": "Not signed in",
+  "signIn": "Sign in",
+  "signUp": "Create account",
+  "data": "Data",
+  "export": "Export data",
+  "exportHint": "Download local data as JSON.",
+  "delete": "Delete all data",
+  "deleteHint": "Removes the local profile and records.",
+  "deleteConfirm": "Delete all local data?",
+  "install": "Install app",
+  "installHint": "Installed apps keep local data more reliably.",
+  "syncOff": "Sync is off"
+}

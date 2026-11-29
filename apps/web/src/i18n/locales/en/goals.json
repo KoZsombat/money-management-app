@@ -1,0 +1,27 @@
+{
+  "title": "Goals",
+  "subtitle": "Reverse calculator and scenarios",
+  "goalList": "Goals",
+  "target": "Target",
+  "saved": "Saved",
+  "targetDate": "Target date",
+  "progress": "Progress",
+  "requiredMonthly": "Required per month",
+  "requiredWeekly": "Required per week",
+  "monthsLeft": "{{count}} months left",
+  "calculator": "Reverse calculator",
+  "calculatorHint": "Wireframe values. No calculation is performed.",
+  "targetAmount": "Target amount",
+  "savedAmount": "Already saved",
+  "scenarios": "Scenarios",
+  "scenario": "Scenario",
+  "monthly": "Monthly",
+  "finishBy": "Finish by",
+  "noGoals": "No goals yet.",
+  "scenariosList": {
+    "current": "Current plan",
+    "raiseTen": "Raise monthly by 10%",
+    "headStart": "Save 10% now",
+    "delayThree": "Start 3 months later"
+  }
+}

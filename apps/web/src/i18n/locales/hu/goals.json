@@ -1,0 +1,27 @@
+{
+  "title": "Célok",
+  "subtitle": "Visszakalkulálás és forgatókönyvek",
+  "goalList": "Célok",
+  "target": "Cél",
+  "saved": "Megtakarítva",
+  "targetDate": "Cél dátum",
+  "progress": "Haladás",
+  "requiredMonthly": "Havonta szükséges",
+  "requiredWeekly": "Hetente szükséges",
+  "monthsLeft": "{{count}} hónap van hátra",
+  "calculator": "Visszakalkulálás",
+  "calculatorHint": "Mintaértékek. Nem történik számítás.",
+  "targetAmount": "Célösszeg",
+  "savedAmount": "Már megtakarítva",
+  "scenarios": "Forgatókönyvek",
+  "scenario": "Forgatókönyv",
+  "monthly": "Havonta",
+  "finishBy": "Befejezés",
+  "noGoals": "Még nincsenek célok.",
+  "scenariosList": {
+    "current": "Jelenlegi terv",
+    "raiseTen": "10%-kal több havonta",
+    "headStart": "10% előre befizetve",
+    "delayThree": "3 hónappal későbbi kezdés"
+  }
+}

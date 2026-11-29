@@ -1,0 +1,26 @@
+{
+  "name": "money-management",
+  "version": "0.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "predev": "npm run build -w @mm/shared",
+    "dev": "concurrently -n api,web -c blue,magenta \"npm run dev -w @mm/api\" \"npm run dev -w @mm/web\"",
+    "build": "npm run build -w @mm/shared && npm run build -w @mm/api && npm run build -w @mm/web",
+    "typecheck": "npm run build -w @mm/shared && npm run typecheck --workspaces --if-present",
+    "db:generate": "npm run db:generate -w @mm/api",
+    "db:migrate": "npm run db:migrate -w @mm/api",
+    "db:push": "npm run db:push -w @mm/api",
+    "db:studio": "npm run db:studio -w @mm/api"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.7",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}

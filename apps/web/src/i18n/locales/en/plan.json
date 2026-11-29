@@ -1,0 +1,18 @@
+{
+  "title": "Plan",
+  "subtitle": "Periods (semesters) and big costs",
+  "periods": "Periods",
+  "current": "Current",
+  "upcoming": "Upcoming",
+  "bigCosts": "Big costs",
+  "summary": "Summary",
+  "due": "Due {{date}}",
+  "totalBigCosts": "Big costs total",
+  "monthlySetAside": "Set aside per month",
+  "periodIncome": "Income across period",
+  "remaining": "Left after big costs",
+  "months": "{{count}} months",
+  "noBigCosts": "No big costs in this period.",
+  "paid": "Paid",
+  "unpaid": "Unpaid"
+}

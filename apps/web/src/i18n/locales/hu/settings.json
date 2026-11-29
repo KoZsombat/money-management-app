@@ -1,0 +1,22 @@
+{
+  "title": "Beállítások",
+  "subtitle": "Helyi beállítások",
+  "language": "Nyelv",
+  "languageHint": "Az alapértelmezés a böngészőt követi. A választ helyben tároljuk.",
+  "currency": "Pénznem",
+  "currencyHint": "A HUF tizedesjegyek nélkül jelenik meg.",
+  "account": "Fiók",
+  "accountHint": "A szinkron és a biztonsági mentés még nem elérhető. Az alkalmazás fiók nélkül is működik.",
+  "signedOut": "Nincs bejelentkezve",
+  "signIn": "Bejelentkezés",
+  "signUp": "Fiók létrehozása",
+  "data": "Adatok",
+  "export": "Adatok exportálása",
+  "exportHint": "Helyi adatok letöltése JSON-ként.",
+  "delete": "Minden adat törlése",
+  "deleteHint": "Törli a helyi profilt és rekordokat.",
+  "deleteConfirm": "Minden helyi adatot törölsz?",
+  "install": "Alkalmazás telepítése",
+  "installHint": "A telepített alkalmazás megbízhatóbban tárolja az adatokat.",
+  "syncOff": "A szinkron ki van kapcsolva"
+}

@@ -1,0 +1,69 @@
+{
+  "app": {
+    "name": "Money",
+    "tagline": "Local-first money management"
+  },
+  "nav": {
+    "home": "Home",
+    "transactions": "Transactions",
+    "plan": "Plan",
+    "goals": "Goals",
+    "settings": "Settings",
+    "primary": "Primary"
+  },
+  "actions": {
+    "add": "Add",
+    "addTransaction": "Add transaction",
+    "save": "Save",
+    "cancel": "Cancel",
+    "close": "Close",
+    "delete": "Delete",
+    "export": "Export",
+    "back": "Back",
+    "viewAll": "View all",
+    "clear": "Clear filters"
+  },
+  "status": {
+    "localOnly": "Local only",
+    "syncOff": "Sync is off"
+  },
+  "ui": {
+    "loading": "Loading…",
+    "all": "All",
+    "total": "Total",
+    "date": "Date",
+    "amount": "Amount",
+    "category": "Category",
+    "note": "Note",
+    "merchant": "Merchant",
+    "optional": "optional"
+  },
+  "kind": {
+    "expense": "Expense",
+    "income": "Income"
+  },
+  "categories": {
+    "food": "Food",
+    "transport": "Transport",
+    "housing": "Housing",
+    "health": "Health",
+    "study": "Study",
+    "fun": "Fun",
+    "other": "Other",
+    "salary": "Salary",
+    "gift": "Gift",
+    "refund": "Refund"
+  },
+  "errors": {
+    "title": "Something went wrong",
+    "description": "This screen failed to load.",
+    "notFoundTitle": "Page not found",
+    "notFoundDescription": "The page you are looking for does not exist.",
+    "goHome": "Go home"
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "hu": "Hungarian"
+  }
+}

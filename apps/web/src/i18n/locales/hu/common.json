@@ -1,0 +1,69 @@
+{
+  "app": {
+    "name": "Pénz",
+    "tagline": "Helyben tárolt pénzügyek"
+  },
+  "nav": {
+    "home": "Kezdőlap",
+    "transactions": "Tranzakciók",
+    "plan": "Terv",
+    "goals": "Célok",
+    "settings": "Beállítások",
+    "primary": "Elsődleges"
+  },
+  "actions": {
+    "add": "Hozzáadás",
+    "addTransaction": "Tranzakció hozzáadása",
+    "save": "Mentés",
+    "cancel": "Mégse",
+    "close": "Bezárás",
+    "delete": "Törlés",
+    "export": "Exportálás",
+    "back": "Vissza",
+    "viewAll": "Összes megtekintése",
+    "clear": "Szűrők törlése"
+  },
+  "status": {
+    "localOnly": "Csak helyben",
+    "syncOff": "A szinkron ki van kapcsolva"
+  },
+  "ui": {
+    "loading": "Betöltés…",
+    "all": "Összes",
+    "total": "Összesen",
+    "date": "Dátum",
+    "amount": "Összeg",
+    "category": "Kategória",
+    "note": "Megjegyzés",
+    "merchant": "Kereskedő",
+    "optional": "nem kötelező"
+  },
+  "kind": {
+    "expense": "Kiadás",
+    "income": "Bevétel"
+  },
+  "categories": {
+    "food": "Élelmiszer",
+    "transport": "Közlekedés",
+    "housing": "Lakhatás",
+    "health": "Egészség",
+    "study": "Tanulás",
+    "fun": "Szórakozás",
+    "other": "Egyéb",
+    "salary": "Fizetés",
+    "gift": "Ajándék",
+    "refund": "Visszatérítés"
+  },
+  "errors": {
+    "title": "Hiba történt",
+    "description": "Ez a képernyő nem töltődött be.",
+    "notFoundTitle": "Az oldal nem található",
+    "notFoundDescription": "A keresett oldal nem létezik.",
+    "goHome": "Vissza a kezdőlapra"
+  },
+  "language": {
+    "label": "Nyelv",
+    "en": "Angol",
+    "hu": "Magyar"
+  }
+}

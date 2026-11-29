@@ -1,0 +1,13 @@
+{
+  "title": "Set up your money",
+  "description": "Three numbers to start. Mock values are prefilled.",
+  "balance": "Current balance",
+  "balanceHint": "What is in your account today.",
+  "income": "Monthly income",
+  "incomeHint": "Salary, scholarship, support.",
+  "recurring": "Recurring costs",
+  "recurringHint": "Rent, phone, subscriptions, transport.",
+  "localNotice": "No account needed. Data stays on this device.",
+  "submit": "Start",
+  "currency": "Currency"
+}

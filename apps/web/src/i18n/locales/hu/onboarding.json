@@ -1,0 +1,13 @@
+{
+  "title": "Állítsd be a pénzügyeidet",
+  "description": "Három szám az induláshoz. A mintaértékek előre ki vannak töltve.",
+  "balance": "Jelenlegi egyenleg",
+  "balanceHint": "Mennyi van a számládon ma.",
+  "income": "Havi bevétel",
+  "incomeHint": "Fizetés, ösztöndíj, támogatás.",
+  "recurring": "Rendszeres költségek",
+  "recurringHint": "Lakbér, telefon, előfizetések, közlekedés.",
+  "localNotice": "Nem kell fiók. Az adatok ezen az eszközön maradnak.",
+  "submit": "Indítás",
+  "currency": "Pénznem"
+}
