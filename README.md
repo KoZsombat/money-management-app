@@ -33,7 +33,7 @@ Next, set up your environment. The repo has one `.env` at the root, shared by lo
 cp .env.example .env
 ```
 
-The defaults work for local development. Fill in `BETTER_AUTH_SECRET` with at least 32 characters (`openssl rand -base64 32` makes one) before enabling auth or sync.
+The example values work for local development. Fill in `BETTER_AUTH_SECRET` with at least 32 characters (`openssl rand -base64 32` makes one) before enabling auth or sync. `WEB_ORIGINS` is a comma-separated CORS allowlist; never use `*` with credentials.
 
 Start Postgres, then create the tables:
 
@@ -48,9 +48,9 @@ Start both apps and open the frontend:
 npm run dev
 ```
 
-The frontend runs at `http://localhost:5173` and the API health check is at `http://localhost:3000/api/health`.
+The frontend runs at `http://localhost:5173`. Liveness is at `http://localhost:3000/api/health/live` and readiness at `http://localhost:3000/api/health/ready`.
 
-The API and Drizzle read the same root `.env`. Inside Compose, `env_file` loads it and the container-specific URLs come from `BETTER_AUTH_URL_PUBLIC` and `WEB_ORIGIN_PUBLIC` (defaults: `http://localhost:8081`).
+The API and Drizzle read the same root `.env`. Inside Compose, `env_file` loads it, `TRUST_PROXY=1` is set for nginx, and the container-specific URLs come from `BETTER_AUTH_URL_PUBLIC` and `WEB_ORIGINS_PUBLIC` (defaults: `http://localhost:8081`).
 
 ## Deploying
 
@@ -61,9 +61,9 @@ cp .env.example .env   # edit the secret and public URLs
 docker compose up -d --build
 ```
 
-Web: `http://localhost:8081` · API: `http://localhost:3000/api/health`
+Web: `http://localhost:8081` · API: `http://localhost:3000/api/health/ready`
 
-Change `WEB_PORT` / `API_PORT` in the root `.env` to move the published ports. Set `BETTER_AUTH_URL_PUBLIC` and `WEB_ORIGIN_PUBLIC` to the public origin when deploying behind a domain.
+Change `WEB_PORT` / `API_PORT` in the root `.env` to move the published ports. The API port is bound to loopback because it trusts one nginx proxy hop; expose nginx, not the API, publicly. Set `BETTER_AUTH_URL_PUBLIC` and `WEB_ORIGINS_PUBLIC` to the public origin when deploying behind a domain. A production `BETTER_AUTH_SECRET` is required: Compose fails to start without one.
 
 ## Under the hood
 
@@ -75,9 +75,24 @@ React 19 and TypeScript on the front, with Tailwind CSS 4, React Router's data r
 | `apps/web/src/lib/mock-data.ts` | typed mock fixtures |
 | `apps/web/src/i18n` | English and Hungarian namespaces |
 | `packages/shared/src/schemas` | shared Zod schemas and types |
-| `apps/api/src/db/schema` | the database schema |
+| `apps/api/src/config` | validated environment schema and global config |
+| `apps/api/src/db` | global Drizzle provider and schema |
+| `apps/api/src/auth` | Better Auth instance, route, and auth throttling |
+| `apps/api/src/health` | liveness and database readiness |
 | `apps/api/drizzle` | migrations |
 | `compose.yaml` | the deployment stack |
+
+## Security baseline
+
+- Helmet security headers and a strict JSON API CSP.
+- Explicit CORS allowlist with credentials; Better Auth trusts the same origins.
+- Global 100 requests/minute/IP throttler, with 10/minute/IP and 5/minute/email limits on sign-in, sign-up, password reset, verification email, and magic-link paths. Better Auth's own limiter remains enabled.
+- Health endpoints skip authentication and throttling.
+- JSON and URL-encoded bodies are capped at 1 MB; payload errors use the same `{ code, message }` envelope.
+- Structured pino logs include request IDs and redact authorization, cookies, and request bodies.
+- Startup fails on invalid environment configuration, including weak production secrets and wildcard CORS origins.
+- Throttler counters are in memory; this deployment is single-instance.
+- `npm audit --audit-level=high` runs in CI and Dependabot keeps dependencies updated.
 
 Useful checks:
 

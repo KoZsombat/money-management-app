@@ -1,7 +1,8 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const localesDir = new URL('../src/i18n/locales/', import.meta.url);
+const localesDir = fileURLToPath(new URL('../src/i18n/locales/', import.meta.url));
 const locales = ['en', 'hu'];
 
 function flatten(value, prefix = '', keys = new Set()) {
@@ -17,11 +18,11 @@ function flatten(value, prefix = '', keys = new Set()) {
 }
 
 function read(locale, namespace) {
-  const file = join(localesDir.pathname, locale, `${namespace}.json`);
+  const file = join(localesDir, locale, `${namespace}.json`);
   return flatten(JSON.parse(readFileSync(file, 'utf8')));
 }
 
-const namespaces = readdirSync(join(localesDir.pathname, 'en'))
+const namespaces = readdirSync(join(localesDir, 'en'))
   .filter((file) => file.endsWith('.json'))
   .map((file) => file.replace(/\.json$/, ''))
   .sort();
