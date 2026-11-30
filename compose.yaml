@@ -9,6 +9,7 @@ x-api-env: &api-env
   PORT: 3000
   DATABASE_URL: postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@db:5432/${POSTGRES_DB:-money_management}
   BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?BETTER_AUTH_SECRET must be set in .env}
+  BACKUP_MASTER_KEY: ${BACKUP_MASTER_KEY:?BACKUP_MASTER_KEY must be set in .env}
   BETTER_AUTH_URL: ${BETTER_AUTH_URL_PUBLIC:-http://localhost:8081}
   WEB_ORIGINS: ${WEB_ORIGINS_PUBLIC:-http://localhost:8081}
   TRUST_PROXY: 1
