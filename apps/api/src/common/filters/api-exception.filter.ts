@@ -7,7 +7,6 @@ import {
   type LoggerService,
 } from '@nestjs/common';
 import { ThrottlerException } from '@nestjs/throttler';
-import { ZodValidationException } from 'nestjs-zod';
 import type { Request, Response } from 'express';
 
 type ErrorPayload = {
@@ -77,15 +76,6 @@ export class ApiExceptionFilter implements ExceptionFilter {
   }
 
   private toPayload(exception: unknown): ErrorPayload {
-    if (exception instanceof ZodValidationException) {
-      return {
-        status: HttpStatus.BAD_REQUEST,
-        code: 'validation_failed',
-        message: 'Validation failed',
-        fieldErrors: this.zodFieldErrors(exception),
-      };
-    }
-
     if (exception instanceof ThrottlerException) {
       return {
         status: HttpStatus.TOO_MANY_REQUESTS,
@@ -131,8 +121,12 @@ export class ApiExceptionFilter implements ExceptionFilter {
           : status === HttpStatus.NOT_FOUND
             ? 'Not found'
             : rawMessage;
+      const fieldErrors =
+        body?.fieldErrors && typeof body.fieldErrors === 'object'
+          ? (body.fieldErrors as Record<string, string>)
+          : undefined;
 
-      return { status, code, message };
+      return { status, code, message, ...(fieldErrors ? { fieldErrors } : {}) };
     }
 
     return {
@@ -140,23 +134,6 @@ export class ApiExceptionFilter implements ExceptionFilter {
       code: 'internal_error',
       message: 'Internal server error',
     };
-  }
-
-  private zodFieldErrors(exception: ZodValidationException): Record<string, string> {
-    const error = exception.getZodError() as {
-      issues?: ReadonlyArray<{
-        path?: ReadonlyArray<string | number>;
-        message: string;
-      }>;
-    };
-
-    const fieldErrors: Record<string, string> = {};
-    for (const issue of error.issues ?? []) {
-      const path = issue.path?.join('.') || '_root';
-      fieldErrors[path] ??= issue.message;
-    }
-
-    return fieldErrors;
   }
 
   private isAuthApiError(exception: unknown): exception is AuthApiError {

@@ -7,7 +7,6 @@ import express, { type ErrorRequestHandler, type Express } from 'express';
 import helmet from 'helmet';
 import type { IncomingMessage } from 'node:http';
 import { Logger } from 'nestjs-pino';
-import { ZodValidationPipe } from 'nestjs-zod';
 import { AppModule } from './app.module';
 import { requestIdMiddleware } from './common/middleware/request-id.middleware';
 
@@ -115,7 +114,6 @@ async function bootstrap() {
   app.use(express.json({ limit: '1mb' }));
   app.use(express.urlencoded({ extended: false, limit: '1mb' }));
   app.use(createBodyParserErrorHandler(logger));
-  app.useGlobalPipes(new ZodValidationPipe());
   app.setGlobalPrefix('api');
   app.enableShutdownHooks();
 

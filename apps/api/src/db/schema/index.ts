@@ -1,5 +1,6 @@
 export * from './accounts';
 export * from './auth';
+export * from './backups';
 export * from './categories';
 export * from './columns';
 export * from './enums';
@@ -8,4 +9,5 @@ export * from './income-sources';
 export * from './periods';
 export * from './recurring-items';
 export * from './transactions';
+export * from './user-keys';
 export * from './user-settings';

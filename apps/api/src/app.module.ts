@@ -6,10 +6,13 @@ import { randomUUID } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { Logger, LoggerModule } from 'nestjs-pino';
 import { AuthModule } from './auth/auth.module';
+import { BackupModule } from './backup/backup.module';
 import { ApiExceptionFilter } from './common/filters/api-exception.filter';
 import { ConfigModule } from './config/config.module';
 import { DbModule } from './db/db.module';
 import { HealthModule } from './health/health.module';
+import { SyncModule } from './sync/sync.module';
+import { UserModule } from './user/user.module';
 
 @Module({
   imports: [
@@ -66,7 +69,10 @@ import { HealthModule } from './health/health.module';
       setHeaders: true,
     }),
     AuthModule,
+    BackupModule,
     HealthModule,
+    SyncModule,
+    UserModule,
   ],
   providers: [
     {

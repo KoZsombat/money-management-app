@@ -2,21 +2,30 @@ import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
+import { CryptoModule } from '../crypto/crypto.module';
+import { UserKeyService } from '../crypto/user-key.service';
 import { AUTH, AUTH_BASE_PATH } from './auth.constants';
 import { AuthController } from './auth.controller';
 import { AuthThrottlerGuard } from './auth-throttler.guard';
+import { SessionGuard } from './session.guard';
 import type { Database } from '../db/db.module';
 import { DB } from '../db/db.module';
 import * as schema from '../db/schema';
 
 @Module({
+  imports: [CryptoModule],
   controllers: [AuthController],
   providers: [
     AuthThrottlerGuard,
+    SessionGuard,
     {
       provide: AUTH,
-      inject: [DB, ConfigService],
-      useFactory: (db: Database, config: ConfigService) => {
+      inject: [DB, ConfigService, UserKeyService],
+      useFactory: (
+        db: Database,
+        config: ConfigService,
+        userKeys: UserKeyService,
+      ) => {
         const nodeEnv = config.getOrThrow<string>('NODE_ENV');
         const baseURL = config.getOrThrow<string>('BETTER_AUTH_URL');
         const trustedProxies = config.getOrThrow<string[]>('TRUSTED_PROXY_IPS');
@@ -34,6 +43,15 @@ import * as schema from '../db/schema';
             enabled: true,
             minPasswordLength: 8,
             maxPasswordLength: 128,
+          },
+          databaseHooks: {
+            user: {
+              create: {
+                after: async (createdUser) => {
+                  await userKeys.getOrCreateKey(createdUser.id);
+                },
+              },
+            },
           },
           rateLimit: {
             enabled: true,
@@ -67,6 +85,6 @@ import * as schema from '../db/schema';
       },
     },
   ],
-  exports: [AUTH],
+  exports: [AUTH, SessionGuard],
 })
 export class AuthModule {}
