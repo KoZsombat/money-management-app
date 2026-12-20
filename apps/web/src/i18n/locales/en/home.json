@@ -5,6 +5,16 @@
   "safeToSpendPeriod": "Next {{days}} days, after bills and big costs",
   "showAmounts": "Show amounts",
   "hideAmounts": "Hide amounts",
+  "gauge": {
+    "label": "{{percent}}% of your balance is yours to spend. Status: {{status}}.",
+    "zones": {
+      "short": "Short",
+      "tight": "Tight",
+      "good": "Good",
+      "great": "Great",
+      "superb": "Superb"
+    }
+  },
   "barLabel": "Of your balance: {{safe}} safe to spend, {{bills}} in bills, {{bigCosts}} in big costs.",
   "legend": {
     "bills": "Bills",
@@ -22,8 +32,8 @@
   "heroHint": "Only money already recorded counts. Expected income is not included.",
   "quick": {
     "title": "Quick actions",
-    "import": "Import money data",
-    "add": "Add manually"
+    "add": "Add manually",
+    "goal": "Set a goal"
   },
   "afford": {
     "title": "Can I afford it?",

@@ -5,6 +5,16 @@
   "safeToSpendPeriod": "Következő {{days}} nap, a számlák és nagy kiadások után",
   "showAmounts": "Összegek megjelenítése",
   "hideAmounts": "Összegek elrejtése",
+  "gauge": {
+    "label": "Az egyenleged {{percent}}%-a marad szabadon elkölthető. Állapot: {{status}}.",
+    "zones": {
+      "short": "Hiány",
+      "tight": "Szoros",
+      "good": "Rendben",
+      "great": "Jó",
+      "superb": "Szuper"
+    }
+  },
   "barLabel": "Az egyenlegből: {{safe}} elköthető, {{bills}} számlákra, {{bigCosts}} nagy kiadásokra félretéve.",
   "legend": {
     "bills": "Számlák",
@@ -22,8 +32,8 @@
   "heroHint": "Csak a már rögzített pénz számít. A várható bevétel nem szerepel benne.",
   "quick": {
     "title": "Gyors műveletek",
-    "import": "Pénzügyi adatok importálása",
-    "add": "Hozzáadás kézzel"
+    "add": "Hozzáadás kézzel",
+    "goal": "Cél kitűzése"
   },
   "afford": {
     "title": "Megengedhetem magamnak?",

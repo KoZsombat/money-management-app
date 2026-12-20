@@ -6,6 +6,7 @@ import {
   Eye,
   EyeOff,
   Plus,
+  Target,
   TrendingUp,
   Upload,
 } from 'lucide-react';
@@ -24,6 +25,7 @@ import {
   todayLocalIso,
   type Currency,
 } from '@mm/shared';
+import { SafeSpendGauge, type SafeSpendStatus } from '../components/SafeSpendGauge';
 import { TransactionRow } from '../components/TransactionRow';
 import {
   Button,
@@ -99,20 +101,28 @@ export default function HomePage() {
     const text = format.money(valueMinor, currency);
     return hidden ? '••••' : text;
   };
-  const barTotal = Math.max(
-    balanceMinor,
-    safe.recurringMinor + safe.bigCostsMinor,
-    1,
-  );
-  const billsWidth = Math.min(100, (safe.recurringMinor / barTotal) * 100);
-  const bigWidth = Math.min(
-    100 - billsWidth,
-    (safe.bigCostsMinor / barTotal) * 100,
-  );
-  const safeWidth =
-    safe.safeToSpendMinor > 0
-      ? Math.min(100, (safe.safeToSpendMinor / barTotal) * 100)
+  const safePct =
+    balanceMinor > 0
+      ? Math.max(0, Math.min(100, (safe.safeToSpendMinor / balanceMinor) * 100))
       : 0;
+  const safeStatus: SafeSpendStatus =
+    negative || safePct < 15
+      ? 'short'
+      : safePct < 35
+        ? 'tight'
+        : safePct < 55
+          ? 'good'
+          : safePct < 75
+            ? 'great'
+            : 'superb';
+  const gaugeLabels: Record<SafeSpendStatus, string> = {
+    short: t('gauge.zones.short'),
+    tight: t('gauge.zones.tight'),
+    good: t('gauge.zones.good'),
+    great: t('gauge.zones.great'),
+    superb: t('gauge.zones.superb'),
+  };
+  const statusLabel = gaugeLabels[safeStatus];
 
   const handleAfford = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -136,23 +146,21 @@ export default function HomePage() {
       <PageHeader
         title={t('title')}
         subtitle={t('subtitle', { days: WINDOW_DAYS })}
-        action={
-          <LinkButton to="/import" icon={<Upload size={16} aria-hidden />}>
-            {tc('nav.import')}
-          </LinkButton>
-        }
       />
 
       <section
-        className="hero-card grid gap-4"
+        className="hero-card grid gap-5"
         data-testid="safe-card"
         data-source="Computed from local accounts, transactions and reserves"
       >
         <div className="flex items-start justify-between gap-3">
-          <div>
-            <p className="text-[13px] hero-subtle">{t('safeToSpend')}</p>
+          <div className="min-w-0">
+            <p className="flex items-center gap-2 text-[13px] hero-subtle">
+              <span className="hero-pulse-dot" aria-hidden />
+              {t('safeToSpend')}
+            </p>
             <p
-              className={`money-hero mt-1 text-[40px] sm:text-[48px] ${
+              className={`money-hero mt-1.5 text-[40px] sm:text-[48px] ${
                 negative ? 'hero-negative' : ''
               }`}
               data-testid="safe-amount"
@@ -177,60 +185,51 @@ export default function HomePage() {
           </button>
         </div>
 
-        <div
-          className="bar-track"
-          role="img"
-          aria-label={t('barLabel', {
-            safe: money(Math.max(0, safe.safeToSpendMinor)),
-            bills: money(safe.recurringMinor),
-            bigCosts: money(safe.bigCostsMinor),
-          })}
-        >
-          <span className="bar-seg bar-bills" style={{ width: `${billsWidth}%` }} />
-          <span className="bar-seg bar-big" style={{ width: `${bigWidth}%` }} />
-          <span className="bar-seg bar-safe" style={{ width: `${safeWidth}%` }} />
-        </div>
-        <div className="flex flex-wrap gap-3 text-xs hero-subtle" aria-hidden>
-          <span>
-            <span className="mr-1.5 inline-block size-2 rounded-[2px] bg-[var(--hero-bills)]" />
-            {t('legend.bills')}
-          </span>
-          <span>
-            <span className="mr-1.5 inline-block size-2 rounded-[2px] bg-[var(--hero-big)]" />
-            {t('legend.bigCosts')}
-          </span>
-          <span>
-            <span className="mr-1.5 inline-block size-2 rounded-[2px] bg-[var(--hero-safe)]" />
-            {t('legend.yours')}
-          </span>
-        </div>
+        <div className="grid items-center gap-4 sm:grid-cols-[minmax(0,252px)_minmax(0,1fr)] sm:gap-6">
+          <SafeSpendGauge
+            percent={safePct}
+            status={safeStatus}
+            labels={gaugeLabels}
+            ariaLabel={t('gauge.label', {
+              percent: Math.round(safePct),
+              status: statusLabel,
+            })}
+          >
+            <span className="gauge-percent" data-testid="safe-percent">
+              {`${Math.round(safePct)}%`}
+            </span>
+            <span className="gauge-status" data-testid="safe-status">
+              {statusLabel}
+            </span>
+          </SafeSpendGauge>
 
-        <dl className="grid gap-1 border-t border-[var(--hero-track)] pt-3">
-          <div className="flex items-baseline justify-between gap-4 text-sm">
-            <dt className="hero-subtle">{t('breakdown.balance')}</dt>
-            <dd className="money font-medium">{money(safe.balanceMinor)}</dd>
-          </div>
-          <div className="flex items-baseline justify-between gap-4 text-sm">
-            <dt className="hero-subtle">{t('breakdown.bills')}</dt>
-            <dd className="money font-medium">
-              {hidden
-                ? '••••'
-                : `${safe.recurringMinor > 0 ? '\u2212' : ''}${format.money(safe.recurringMinor, currency)}`}
-            </dd>
-          </div>
-          <div className="flex items-baseline justify-between gap-4 text-sm">
-            <dt className="hero-subtle">{t('breakdown.bigCosts')}</dt>
-            <dd className="money font-medium">
-              {hidden
-                ? '••••'
-                : `${safe.bigCostsMinor > 0 ? '\u2212' : ''}${format.money(safe.bigCostsMinor, currency)}`}
-            </dd>
-          </div>
-          <div className="mt-1 flex items-baseline justify-between gap-4 border-t border-[var(--hero-track)] pt-2 text-sm font-semibold">
-            <dt>{t('breakdown.safe')}</dt>
-            <dd className="money">{money(safe.safeToSpendMinor)}</dd>
-          </div>
-        </dl>
+          <dl className="grid gap-1 sm:border-l sm:border-[var(--hero-track)] sm:pl-6">
+            <div className="flex items-baseline justify-between gap-4 text-sm">
+              <dt className="hero-subtle">{t('breakdown.balance')}</dt>
+              <dd className="money font-medium">{money(safe.balanceMinor)}</dd>
+            </div>
+            <div className="flex items-baseline justify-between gap-4 text-sm">
+              <dt className="hero-subtle">{t('breakdown.bills')}</dt>
+              <dd className="money font-medium">
+                {hidden
+                  ? '••••'
+                  : `${safe.recurringMinor > 0 ? '\u2212' : ''}${format.money(safe.recurringMinor, currency)}`}
+              </dd>
+            </div>
+            <div className="flex items-baseline justify-between gap-4 text-sm">
+              <dt className="hero-subtle">{t('breakdown.bigCosts')}</dt>
+              <dd className="money font-medium">
+                {hidden
+                  ? '••••'
+                  : `${safe.bigCostsMinor > 0 ? '\u2212' : ''}${format.money(safe.bigCostsMinor, currency)}`}
+              </dd>
+            </div>
+            <div className="mt-1 flex items-baseline justify-between gap-4 border-t border-[var(--hero-track)] pt-2 text-sm font-semibold">
+              <dt>{t('breakdown.safe')}</dt>
+              <dd className="money">{money(safe.safeToSpendMinor)}</dd>
+            </div>
+          </dl>
+        </div>
 
         <p className="text-[13px] hero-subtle" data-testid="safe-hint">
           {negative
@@ -248,6 +247,24 @@ export default function HomePage() {
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-start">
         <div className="grid gap-4">
+          <Card className="p-4">
+            <SectionTitle title={t('quick.title')} />
+            <div className="grid grid-cols-2 gap-2">
+              <Link to="/transactions/new" className="quick-tile quick-tile-main">
+                <span className="quick-tile-icon">
+                  <Plus size={18} aria-hidden />
+                </span>
+                <span>{t('quick.add')}</span>
+              </Link>
+              <Link to="/goals" className="quick-tile">
+                <span className="quick-tile-icon quick-tile-icon-accent">
+                  <Target size={18} aria-hidden />
+                </span>
+                <span>{t('quick.goal')}</span>
+              </Link>
+            </div>
+          </Card>
+
           <Card className="p-4">
             <SectionTitle title={t('afford.title')} hint={t('afford.hint')} />
             <form className="flex flex-wrap gap-2" onSubmit={handleAfford}>
@@ -408,27 +425,6 @@ export default function HomePage() {
         </div>
 
         <div className="grid gap-4">
-          <Card className="p-4">
-            <SectionTitle title={t('quick.title')} />
-            <div className="flex flex-wrap gap-2">
-              <LinkButton
-                to="/import"
-                icon={<Upload size={16} aria-hidden />}
-                className="flex-1"
-              >
-                {t('quick.import')}
-              </LinkButton>
-              <LinkButton
-                to="/transactions/new"
-                variant="secondary"
-                icon={<Plus size={16} aria-hidden />}
-                className="flex-1"
-              >
-                {t('quick.add')}
-              </LinkButton>
-            </div>
-          </Card>
-
           <Card className="p-4">
             <SectionTitle
               title={t('forecast.title')}

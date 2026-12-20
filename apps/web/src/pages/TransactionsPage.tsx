@@ -70,15 +70,7 @@ export default function TransactionsPage() {
 
   return (
     <div className="grid gap-4">
-      <PageHeader
-        title={t('title')}
-        subtitle={t('subtitle')}
-        action={
-          <LinkButton to="/import" icon={<Upload size={16} aria-hidden />}>
-            {tc('actions.import')}
-          </LinkButton>
-        }
-      />
+      <PageHeader title={t('title')} subtitle={t('subtitle')} />
 
       {noticeCode ? (
         <Notice tone="success">{t(`notice.${noticeCode}`)}</Notice>
