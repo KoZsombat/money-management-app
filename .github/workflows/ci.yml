@@ -26,7 +26,13 @@ jobs:
         run: sh scripts/setup-local-env.sh
 
       - name: Start database and migrate
-        run: docker compose up -d db && npm run db:migrate
+        run: |
+          docker compose up -d db
+          for _ in $(seq 1 40); do
+            [ "$(docker inspect -f '{{.State.Health.Status}}' money-management-db 2>/dev/null || true)" = healthy ] && break
+            sleep 1
+          done
+          npm run db:migrate
 
       - name: Doctor and full verification
         env:
