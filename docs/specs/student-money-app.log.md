@@ -23,8 +23,17 @@ panel: 0
 tokens: not measured
 wall: not measured
 
+- auth backend + data layer | local .env via scripts/setup-local-env.sh (ports 55432/3210/5240; 3000/3100/5173 were held by other local apps); `npm run db:migrate` applied; `bash scripts/auth-check.sh` -> sign-up, session, sign-in, sign-out ok; shared+api typecheck ok. Web typecheck pending T4-T7 page rewrite | yes
+- Exemplar | apps/web/src/lib/data.tsx mirrors db.ts Dexie conventions; no separate golden file for data layer | yes
+
+## Cost T3
+budget: standard
+panel: 0
+tokens: not measured
+wall: not measured
+
 ## Resume
 - branch: spec/student-money-app
-- last green check: `npm run build -w @mm/shared && node --test tests/calc.test.mjs` -> 16/16 pass (exit 0)
-- next task: T3 — Auth backend + per-user local data layer
+- last green check: `npm run typecheck -w @mm/shared && npm run typecheck -w @mm/api && bash scripts/auth-check.sh` -> ok (web typecheck pending page rewrite)
+- next task: T4 — Design system, app shell, landing + auth screens
 - open question: none
