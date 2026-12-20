@@ -67,8 +67,6 @@ export function SafeSpendGauge({
           />
         ) : null}
 
-        <circle cx={CENTER} cy={CENTER} r={48} fill="var(--tone-light)" />
-
         <line
           x1={tx1}
           y1={ty1}

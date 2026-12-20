@@ -387,27 +387,26 @@
   }
 
   .gauge-percent {
-    color: var(--hero-on-safe);
-    font-size: 24px;
+    color: var(--hero-text);
+    font-size: 18px;
     font-weight: 600;
     line-height: 1;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.02em;
     font-variant-numeric: proportional-nums;
   }
 
   @media (min-width: 640px) {
     .gauge-percent {
-      font-size: 27px;
+      font-size: 20px;
     }
   }
 
   .gauge-status {
     margin-top: 2px;
-    color: var(--hero-on-safe);
+    color: var(--hero-muted);
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 500;
     line-height: 1.2;
-    opacity: 0.76;
   }
 
   .quick-tile {
