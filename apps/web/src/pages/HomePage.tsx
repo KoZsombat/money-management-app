@@ -143,31 +143,25 @@ export default function HomePage() {
 
   return (
     <div className="grid gap-4">
-      <PageHeader
-        title={t('title')}
-        subtitle={t('subtitle', { days: WINDOW_DAYS })}
-      />
+      <PageHeader title={t('title')} />
 
       <section
-        className="hero-card grid gap-5"
+        className="hero-card grid gap-3"
         data-testid="safe-card"
         data-source="Computed from local accounts, transactions and reserves"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="flex items-center gap-2 text-[13px] hero-subtle">
-              <span className="hero-pulse-dot" aria-hidden />
-              {t('safeToSpend')}
-            </p>
+            <p className="text-[13px] hero-subtle">{t('safeToSpend')}</p>
             <p
-              className={`money-hero mt-1.5 text-[40px] sm:text-[48px] ${
+              className={`money-hero mt-0.5 text-[32px] sm:text-[38px] ${
                 negative ? 'hero-negative' : ''
               }`}
               data-testid="safe-amount"
             >
               {money(safe.safeToSpendMinor)}
             </p>
-            <p className="mt-1 text-xs hero-subtle">
+            <p className="mt-0.5 text-xs hero-subtle">
               {t('safeToSpendPeriod', { days: WINDOW_DAYS })}
             </p>
           </div>
@@ -185,11 +179,10 @@ export default function HomePage() {
           </button>
         </div>
 
-        <div className="grid items-center gap-4 sm:grid-cols-[minmax(0,252px)_minmax(0,1fr)] sm:gap-6">
+        <div className="grid grid-cols-[120px_minmax(0,1fr)] items-center gap-3 sm:grid-cols-[156px_minmax(0,1fr)] sm:gap-6">
           <SafeSpendGauge
             percent={safePct}
             status={safeStatus}
-            labels={gaugeLabels}
             ariaLabel={t('gauge.label', {
               percent: Math.round(safePct),
               status: statusLabel,
@@ -204,34 +197,38 @@ export default function HomePage() {
           </SafeSpendGauge>
 
           <dl className="grid gap-1 sm:border-l sm:border-[var(--hero-track)] sm:pl-6">
-            <div className="flex items-baseline justify-between gap-4 text-sm">
+            <div className="flex items-baseline justify-between gap-2 text-[12px] sm:gap-4 sm:text-sm">
               <dt className="hero-subtle">{t('breakdown.balance')}</dt>
-              <dd className="money font-medium">{money(safe.balanceMinor)}</dd>
+              <dd className="money whitespace-nowrap font-medium">
+                {money(safe.balanceMinor)}
+              </dd>
             </div>
-            <div className="flex items-baseline justify-between gap-4 text-sm">
+            <div className="flex items-baseline justify-between gap-2 text-[12px] sm:gap-4 sm:text-sm">
               <dt className="hero-subtle">{t('breakdown.bills')}</dt>
-              <dd className="money font-medium">
+              <dd className="money whitespace-nowrap font-medium">
                 {hidden
                   ? '••••'
                   : `${safe.recurringMinor > 0 ? '\u2212' : ''}${format.money(safe.recurringMinor, currency)}`}
               </dd>
             </div>
-            <div className="flex items-baseline justify-between gap-4 text-sm">
+            <div className="flex items-baseline justify-between gap-2 text-[12px] sm:gap-4 sm:text-sm">
               <dt className="hero-subtle">{t('breakdown.bigCosts')}</dt>
-              <dd className="money font-medium">
+              <dd className="money whitespace-nowrap font-medium">
                 {hidden
                   ? '••••'
                   : `${safe.bigCostsMinor > 0 ? '\u2212' : ''}${format.money(safe.bigCostsMinor, currency)}`}
               </dd>
             </div>
-            <div className="mt-1 flex items-baseline justify-between gap-4 border-t border-[var(--hero-track)] pt-2 text-sm font-semibold">
-              <dt>{t('breakdown.safe')}</dt>
-              <dd className="money">{money(safe.safeToSpendMinor)}</dd>
+            <div className="mt-0.5 flex items-baseline justify-between gap-2 border-t border-[var(--hero-track)] pt-1.5 text-[12px] font-semibold sm:gap-4 sm:text-sm">
+              <dt className="whitespace-nowrap">{t('breakdown.safe')}</dt>
+              <dd className="money whitespace-nowrap">
+                {money(safe.safeToSpendMinor)}
+              </dd>
             </div>
           </dl>
         </div>
 
-        <p className="text-[13px] hero-subtle" data-testid="safe-hint">
+        <p className="text-xs hero-subtle" data-testid="safe-hint">
           {negative
             ? t('shortBy', {
                 amount: money(Math.abs(safe.safeToSpendMinor)),
@@ -242,7 +239,7 @@ export default function HomePage() {
                 days: WINDOW_DAYS,
               })}
         </p>
-        <p className="text-xs hero-subtle">{t('heroHint')}</p>
+        <p className="text-[11px] hero-subtle">{t('heroHint')}</p>
       </section>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-start">

@@ -12,7 +12,7 @@
 - Visitor 5-second job: get "my bills are already off-limits" and start an account.
 - Retention stance: none — no streaks, points, leaderboards or notifications; gamification is goal milestones naming real amounts.
 - Colour mode: golden-angle
-- Visual direction: clean, quick, candid — Revolut structure with Cash App green confidence; one repeated mechanism: the committed-vs-yours bar carving bills out of the balance.
+- Visual direction: clean, quick, candid — Revolut structure with Cash App green confidence; one repeated mechanism: the circular safe-to-spend gauge (75% arc, rotated with bottom opening) on Home, and the committed-vs-yours bar on landing.
 - Category conventions: every amount has period + unit, sign/icon not colour alone, negative state spelled out.
 
 ## Stack
@@ -35,7 +35,7 @@
 - Argument order: hero (register + live example) → how the number works (ruled 3 rows: money in automatically, bills reserved, safe to spend) → helpers (forecast, can I afford, alerts) as asymmetric rows with real computed snippets → privacy/control band → closing register CTA; no testimonial/pricing/stats.
 - Section rhythm: split hero, ruled 3-row ledger, asymmetric feature rows, full-bleed deep-green closing band; no 3-card grid.
 - Shell decisions: logo + Sign in only in nav; left-aligned type; compact density; example card labelled "Example"; mobile stacks headline, form, then example card; fold contains headline, lead, form and safe number.
-- Signature move: the committed-vs-yours bar inside the deep-green safe-to-spend card — bills are visibly carved out of the balance; live on landing and Home.
+- Signature move: the circular safe-to-spend gauge inside the flat deep-green card — 75% arc with tick and flat mint centre showing the share of balance that is yours; landing keeps the segmentation bar. No gradients, glows or decorative motion.
 - Content objects → layout: the live example calculation (balance 320,000 Ft − bills = safe to spend) is the hero visual itself, computed with the shared calc code, not a decorative card.
 - Differences from closest exemplar: new app, no previous site; layout follows this brief only.
 
@@ -60,6 +60,8 @@ Overrides of house defaults:
 - allow pill radius 999px for segments/chips (Cash App quick actions, thumb targets).
 - allow deep-green `--tone-dark` hero tile (the one committed colour band).
 - allow accent on the bar treatment (meaning: money already reserved).
+allow: slop/pulse
+(allow rationale: loading skeleton pulse and one-time milestone pop only; no decorative looping in app chrome or hero.)
 
 ## Decisions log
 | Decision | Options (recommended marked) | Tradeoffs | Stakes | Chosen | Why others lost |
