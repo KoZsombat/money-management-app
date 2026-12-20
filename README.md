@@ -15,7 +15,7 @@ A student money app built around one question: what can I actually spend? Money 
 - **Goals**: reverse calculator (required monthly/weekly), four scenarios, milestones at 25/50/75/100% with real amounts.
 - **Transactions**: live filters, totals, edit category/merchant/date/note, delete, manual add fallback.
 - **Settings**: English/Hungarian, fixed currency, starting balance, JSON export, delete-all with confirmation, sign out.
-- **Design**: clean Revolut/Cash App style with `#00b867`, light/dark, sidebar on desktop and bottom tabs on mobile. `STYLE.md` records the design system.
+- **Design**: clean Revolut/Cash App style with `#00b867`, light/dark, sidebar on desktop and bottom tabs on mobile.
 - Installs as a PWA (Workbox app shell + share target).
 
 ## Running it locally
@@ -90,7 +90,6 @@ React 19 + TypeScript + Vite 8 + Tailwind CSS 4 + Dexie 4 + i18next on the front
 | `apps/api/src/bank` | GoCardless provider + auth-gated Nest endpoints |
 | `tests/` | Node test-runner suites for calc and the bank adapter |
 | `scripts/` | Env setup, auth check, browser smoke, ACCEPT |
-| `docs/specs/student-money-app.md` | Spec and acceptance criteria |
 
 ## License
 
