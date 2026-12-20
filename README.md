@@ -52,14 +52,16 @@ Without credentials the Import screen says bank linking is not configured; CSV a
 ## Checks
 
 ```bash
+npm run doctor             # Node, Docker, Chrome, .env, DB and ports
+npm run verify             # full gate: types, lint, format, build, tests, auth, smoke
 npm run typecheck          # every workspace
+npm run lint && npm run format:check
 npm run build              # shared, API and web (includes i18n check)
-npm run i18n:check -w @mm/web
-node --test tests/calc.test.mjs         # shared calculations/parsers
-node --test tests/bank-adapter.test.mjs # GoCardless adapter contract
-bash scripts/auth-check.sh              # Better Auth round-trip against Postgres
-node scripts/smoke-ui.mjs --stage all   # headless Chrome flows, 1440 + 390
-bash scripts/accept.sh                  # everything above
+npm test                   # calc/parser + bank-adapter contract tests
+npm run test:web           # EN/HU i18n parity
+npm run test:auth          # Better Auth round-trip against Postgres
+npm run test:e2e           # headless Chrome flows, 1440 + 390
+bash scripts/accept.sh     # compatibility wrapper for verify.sh
 ```
 
 `scripts/smoke-ui.mjs` starts the DB/API/web stack if needed, drives system Chrome over CDP, and fails on assertions or console errors. It uses the ports from `.env`.

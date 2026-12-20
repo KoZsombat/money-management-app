@@ -22,7 +22,9 @@
     "accept": "bash scripts/accept.sh",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "doctor": "sh scripts/doctor.sh",
+    "verify": "sh verify.sh"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
