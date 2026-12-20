@@ -328,6 +328,15 @@ test('CSV parser handles quoted cells, delimiters, mapping and row errors', () =
   assert.equal(row.candidate.categoryKey, 'food');
   assert.match(row.candidate.importHash, /^csv:/);
 
+  const eurRow = mapCsvRow(
+    ['2026-12-01', '12.50', 'Cafe', 'EUR'],
+    mapping,
+    { defaultCurrency: 'HUF', today: TODAY },
+  );
+  assert.equal(eurRow.ok, true);
+  assert.equal(eurRow.candidate.amountMinor, 1250);
+  assert.equal(eurRow.candidate.currency, 'EUR');
+
   const creditRow = mapCsvRow(
     ['2026-12-02', '150 000', 'Salary', 'HUF', 'credit'],
     {
@@ -576,6 +585,18 @@ test('month-end forecast uses trailing spend and counts remaining bills', () => 
   assert.equal(noHistory.projectedBalanceMinor, -30000);
   assert.equal(noHistory.shortfallMinor, 30000);
   assert.equal(noHistory.runsOutOn, null);
+
+  const runningOut = forecastMonthEnd({
+    balanceMinor: 3000,
+    transactions: [tx({ amountMinor: 5000, occurredOn: TODAY })],
+    bills: [],
+    bigCosts: [],
+    today: TODAY,
+  });
+  assert.equal(runningOut.averageDailySpendMinor, 357);
+  assert.equal(runningOut.projectedBalanceMinor, -927);
+  assert.equal(runningOut.shortfallMinor, 927);
+  assert.equal(runningOut.runsOutOn, '2026-12-28');
 });
 
 test('affordability helper returns yes, careful and no verdicts', () => {

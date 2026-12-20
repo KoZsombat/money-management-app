@@ -604,16 +604,18 @@ function createActions(db: AppDatabase): AppActions {
     async deleteAllData(): Promise<void> {
       await db.transaction(
         'rw',
-        db.accounts,
-        db.categories,
-        db.transactions,
-        db.recurringItems,
-        db.incomeSources,
-        db.periods,
-        db.bigCosts,
-        db.goals,
-        db.profile,
-        db.prefs,
+        [
+          db.accounts,
+          db.categories,
+          db.transactions,
+          db.recurringItems,
+          db.incomeSources,
+          db.periods,
+          db.bigCosts,
+          db.goals,
+          db.profile,
+          db.prefs,
+        ],
         async () => {
           await Promise.all([
             db.accounts.clear(),
@@ -747,4 +749,13 @@ export function useData(): DataContextValue {
   const value = useContext(DataContext);
   if (!value) throw new Error('useData must be used inside DataProvider');
   return value;
+}
+
+/** For screens rendered behind the profile gate, where local data is ready. */
+export function useAppData(): { data: AppSnapshot; actions: AppActions } {
+  const value = useData();
+  if (value.status !== 'ready' || !value.data) {
+    throw new Error('useAppData used before local data is ready');
+  }
+  return { data: value.data, actions: value.actions };
 }

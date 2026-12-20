@@ -1,16 +1,88 @@
 {
   "title": "Kezdőlap",
-  "subtitle": "Helyi adataid áttekintése",
-  "safeToSpend": "Biztonságosan elkölthető",
-  "safeToSpendHint": "Egyenleg + bevétel − rendszeres költségek − 30 napon belüli nagy kiadások.",
-  "breakdown": "Részletezés",
-  "balance": "Egyenleg",
-  "income": "Bevétel",
-  "recurring": "Rendszeres költségek",
-  "bigCosts": "Nagy kiadások (30 nap)",
-  "upcoming": "Közelgő",
-  "upcomingHint": "Következő 30 nap",
-  "currentPeriod": "Aktuális időszak",
-  "recent": "Legutóbbi tranzakciók",
-  "noTransactions": "Még nincsenek tranzakciók."
+  "subtitle": "Elköthető összeg a következő {{days}} napra",
+  "safeToSpend": "Elköthető összeg",
+  "safeToSpendPeriod": "Következő {{days}} nap, a számlák és nagy kiadások után",
+  "showAmounts": "Összegek megjelenítése",
+  "hideAmounts": "Összegek elrejtése",
+  "barLabel": "Az egyenlegből: {{safe}} elköthető, {{bills}} számlákra, {{bigCosts}} nagy kiadásokra félretéve.",
+  "legend": {
+    "bills": "Számlák",
+    "bigCosts": "Nagy kiadások",
+    "yours": "A tiéd"
+  },
+  "breakdown": {
+    "balance": "Egyenleg",
+    "bills": "Esedékes számlák",
+    "bigCosts": "Esedékes nagy kiadások",
+    "safe": "Elköthető összeg"
+  },
+  "dailyAllowance": "Körülbelül {{amount}} naponta a következő {{days}} napra.",
+  "shortBy": "Hiányzik {{amount}} — a következő {{days}} napban esedékes számlák és nagy kiadások meghaladják az egyenleged.",
+  "heroHint": "Csak a már rögzített pénz számít. A várható bevétel nem szerepel benne.",
+  "quick": {
+    "title": "Gyors műveletek",
+    "import": "Pénzügyi adatok importálása",
+    "add": "Hozzáadás kézzel"
+  },
+  "afford": {
+    "title": "Megengedhetem magamnak?",
+    "hint": "A mai elköthető összeghez mérve.",
+    "label": "Vásárlás összege",
+    "placeholder": "12 000",
+    "check": "Ellenőrzés",
+    "invalid": "Adj meg egy 0-nál nagyobb összeget.",
+    "yes": "Igen, marad {{amount}} ({{daily}} naponta).",
+    "careful": "Óvatosan, marad {{amount}} ({{daily}} naponta).",
+    "no": "Még nem, ez {{short}} összeggel meghaladja az elköthetőt."
+  },
+  "alerts": {
+    "title": "Érdemes megnézni",
+    "empty": "Nem találtunk áremelést vagy ismételt terhelést.",
+    "priceRise": "{{merchant}} {{percent}}%-kal drágult",
+    "priceRiseBody": "Utolsó terhelés {{current}}, előtte {{previous}}.",
+    "duplicate": "Lehetséges ismételt terhelés: {{merchant}}",
+    "duplicateBody": "{{amount}} terhelve {{date}} és {{date2}} napján."
+  },
+  "recent": {
+    "title": "Legutóbbi tranzakciók",
+    "emptyTitle": "Még nincsenek tranzakciók",
+    "empty": "Importálj banki üzenetet vagy kivonatot, hogy itt lásd a költéseket."
+  },
+  "forecast": {
+    "title": "Hol leszel a hónap végén?",
+    "hint": "A korábbi költési ütem vetítve {{date}} napjáig, mínusz a még esedékes számlák és nagy kiadások. Új bevétel nélkül.",
+    "average": "Napi költés (utolsó 14 nap)",
+    "daysLeft": "Hátralévő napok ebben a hónapban",
+    "bills": "Még esedékes számlák",
+    "bigCosts": "Még esedékes nagy kiadások",
+    "projected": "Várható összeg a hónap végén",
+    "ok": "Jó úton vagy, új bevétel nélkül is.",
+    "shortfall": "Várható hiány: {{amount}}.",
+    "runsOut": "Körülbelül {{date}} táján elfogy a pénz."
+  },
+  "bills": {
+    "title": "Félretett számlák",
+    "monthlyTotal": "{{amount}} havonta fix számlákra",
+    "manage": "Kezelés",
+    "empty": "Még nincsenek számlák. Importálj kivonatot vagy adj hozzá egyet a Tervben.",
+    "detected": "Automatikus",
+    "scheduled": "Ütemezett",
+    "more": "Még {{count}} a Tervben"
+  },
+  "upcoming": {
+    "title": "Esedékes, következő 30 nap",
+    "empty": "A következő 30 napban semmi nem esedékes.",
+    "overdue": "Lejárt",
+    "bigCost": "Nagy kiadás",
+    "due": "esedékes: {{date}}"
+  },
+  "baseline": {
+    "title": "E havi alap",
+    "hint": "Havi értékre normálva az ütemeidből.",
+    "income": "Bevétel havonta",
+    "bills": "Fix számlák havonta",
+    "setAside": "Féléves félretétel",
+    "left": "Marad havonta"
+  }
 }

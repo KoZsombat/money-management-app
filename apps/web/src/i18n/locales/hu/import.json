@@ -1,0 +1,95 @@
+{
+  "title": "Importálás",
+  "subtitle": "Hozd be a banki adatokat anélkül, hogy minden vásárlást beírnél.",
+  "tabsLabel": "Importálás módja",
+  "tabs": {
+    "message": "Banki üzenet",
+    "csv": "CSV-kivonat",
+    "bank": "Bank összekapcsolása"
+  },
+  "message": {
+    "title": "Illessz be banki üzenetet",
+    "hint": "Illessz be egy SMS-t vagy értesítést a bankodtól. Nézd át a felismert eredményt mentés előtt.",
+    "label": "Banki SMS vagy értesítés",
+    "placeholder": "Kártyás vásárlás: 4 200 Ft, LIDL MAGYARORSZÁG, 2026.12.20.",
+    "parse": "Üzenet feldolgozása",
+    "parsed": "Feldolgozva, ellenőrizd és mentsd",
+    "autoCategory": "Automatikus kategória",
+    "amount": "Összeg",
+    "kind": "Típus",
+    "merchant": "Kereskedő",
+    "date": "Dátum",
+    "category": "Kategória",
+    "save": "Tranzakció mentése",
+    "saved": "Tranzakció hozzáadva.",
+    "duplicate": "Ezt az üzenetet már elmentetted.",
+    "shareHint": "Androidon a megosztás menüből közvetlenül a Pénznek oszthatod a banki értesítést; itt nyílik meg kitöltött szöveggel.",
+    "errors": {
+      "empty": "Előbb illeszd be az üzenet szövegét.",
+      "no_amount": "Nem találtunk tranzakciós összeget. Adj meg egy összeget, például 4 200 Ft.",
+      "no_currency": "Add meg az összeg pénznemét (Ft, HUF, EUR vagy USD).",
+      "invalid_amount": "Az összeg nem számként olvasható. Ellenőrizd az üzenetet.",
+      "save": "Nem sikerült elmenteni a tranzakciót. Próbáld újra."
+    }
+  },
+  "csv": {
+    "title": "CSV-kivonat importálása",
+    "hint": "Töltsd fel vagy illeszd be a bankod CSV-exportját. Az automatikusan felismert oszlopokat importálás előtt módosíthatod.",
+    "file": "CSV-fájl kiválasztása",
+    "pasteLabel": "Vagy illessz be CSV-szöveget",
+    "placeholder": "Dátum;Összeg;Leírás;Pénznem\n2026-12-01;-4500;Lidl;HUF",
+    "previewAction": "Sorok előnézete",
+    "delimiter": "Elválasztó",
+    "mapTitle": "Oszlopok hozzárendelése",
+    "map": {
+      "date": "Dátum",
+      "amount": "Összeg",
+      "description": "Leírás",
+      "currency": "Pénznem",
+      "type": "Típus",
+      "debit": "Terhelés",
+      "credit": "Jóváírás"
+    },
+    "defaultCurrency": "Alapértelmezett pénznem",
+    "none": "Nincs a fájlban",
+    "previewTitle": "Előnézet",
+    "rows": "{{count}} érvényes sor a megjelenített {{total}} sorból",
+    "invalidRows": "{{count}} érvénytelen sor",
+    "invalidRow": "A(z) {{row}}. sor érvénytelen",
+    "empty": "Válassz CSV-fájlt vagy illessz be sorokat az előnézethez.",
+    "unknownMerchant": "Ismeretlen kereskedő",
+    "import": "{{count}} tranzakció importálása",
+    "imported": "Importálva: {{imported}}, kihagyva {{duplicates}} ismétlődés, {{invalid}} érvénytelen sor.",
+    "reasons": {
+      "date": "Hiányzó vagy érvénytelen dátum",
+      "amount": "Hiányzó vagy érvénytelen összeg",
+      "currency": "Ismeretlen pénznem"
+    },
+    "errors": {
+      "parse": "Nem sikerült beolvasni a CSV-t. Ellenőrizd az elválasztót és a fejlécsort."
+    }
+  },
+  "bank": {
+    "title": "Bankszámla összekapcsolása",
+    "unconfiguredTitle": "A bankösszekapcsolás nincs beállítva ezen a szerveren",
+    "unconfiguredBody": "Az open bankinghez szolgáltatói hitelesítő adatok kellenek az API-n. Most CSV-kivonatot importálhatsz vagy banki üzenetet oszthatsz meg.",
+    "unconfiguredHint": "A CSV- és üzenetimport szolgáltatói adatok nélkül is működik.",
+    "configuredHint": "Válaszd ki a bankod, fejezd be a hozzájárulást a böngészőben, majd szinkronizáld a számlákat és tranzakciókat ebbe a böngészőbe.",
+    "country": "Országkód",
+    "load": "Bankok betöltése",
+    "institution": "Bank",
+    "connect": "Banki hozzájárulás megnyitása",
+    "loading": "Betöltés…",
+    "syncing": "Számlák és tranzakciók szinkronizálása…",
+    "sync": "Banki kapcsolat",
+    "synced": "Importálva {{imported}} tranzakció, kihagyva {{duplicates}} ismétlődés.",
+    "retry": "Újrapróbálás",
+    "backToImport": "Vissza az importáláshoz",
+    "errors": {
+      "status": "Nem sikerült beolvasni a banki beállítást. Próbáld újra.",
+      "load": "Nem sikerült betölteni a bankokat. Próbáld újra.",
+      "connect": "Nem sikerült elindítani a banki hozzájárulást. Próbáld újra.",
+      "sync": "Nem sikerült befejezni a banki szinkront. Próbáld újra."
+    }
+  }
+}

@@ -1,6 +1,6 @@
 {
   "title": "Transactions",
-  "subtitle": "All mock records",
+  "subtitle": "Imported and manual records",
   "filters": "Filters",
   "kind": "Type",
   "category": "Category",
@@ -8,14 +8,22 @@
   "to": "To",
   "search": "Search",
   "searchPlaceholder": "Merchant or note",
-  "clear": "Clear filters",
   "expenses": "Expenses",
   "income": "Income",
-  "records": "records",
-  "empty": "No transactions yet.",
+  "records": "{{count}} records",
+  "listTitle": "All transactions",
+  "addManual": "Add manually",
+  "emptyTitle": "No transactions yet",
+  "empty": "Import a bank message or CSV statement; manual add is here when you need it.",
+  "noMatchTitle": "No matching transactions",
+  "noMatch": "Try a different search, category or date range.",
+  "notice": {
+    "saved": "Transaction saved.",
+    "deleted": "Transaction deleted."
+  },
   "new": {
     "title": "Add transaction",
-    "subtitle": "Fast add wireframe. No data is saved.",
+    "subtitle": "Use this only when importing is not handy.",
     "kind": "Type",
     "amount": "Amount",
     "amountPlaceholder": "4 200",
@@ -26,5 +34,20 @@
     "note": "Note",
     "notePlaceholder": "Weekly shop",
     "submit": "Save transaction"
+  },
+  "edit": {
+    "title": "Edit transaction",
+    "subtitle": "Fix the category, merchant or details.",
+    "delete": "Delete transaction",
+    "deleteConfirmTitle": "Delete this transaction?",
+    "deleteConfirmBody": "Your balance and safe to spend will change.",
+    "notFound": "This transaction no longer exists.",
+    "backToList": "Back to transactions"
+  },
+  "errors": {
+    "amount": "Enter an amount above 0.",
+    "date": "Pick a date.",
+    "save": "Could not save the transaction. Try again.",
+    "noAccount": "Your account is missing. Sign out and start setup again."
   }
 }

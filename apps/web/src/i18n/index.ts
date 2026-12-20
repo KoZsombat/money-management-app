@@ -5,8 +5,10 @@ import type { Language } from '@mm/shared';
 
 export const NAMESPACES = [
   'common',
+  'landing',
   'home',
   'transactions',
+  'import',
   'plan',
   'goals',
   'settings',

@@ -1,6 +1,6 @@
 {
   "title": "Tranzakciók",
-  "subtitle": "Minden mintaadat",
+  "subtitle": "Importált és kézi rekordok",
   "filters": "Szűrők",
   "kind": "Típus",
   "category": "Kategória",
@@ -8,14 +8,22 @@
   "to": "Eddig",
   "search": "Keresés",
   "searchPlaceholder": "Kereskedő vagy megjegyzés",
-  "clear": "Szűrők törlése",
   "expenses": "Kiadások",
-  "income": "Bevétel",
-  "records": "tétel",
-  "empty": "Még nincsenek tranzakciók.",
+  "income": "Bevételek",
+  "records": "{{count}} rekord",
+  "listTitle": "Minden tranzakció",
+  "addManual": "Hozzáadás kézzel",
+  "emptyTitle": "Még nincsenek tranzakciók",
+  "empty": "Importálj banki üzenetet vagy CSV-kivonatot; a kézi hozzáadás itt van, ha szükséged van rá.",
+  "noMatchTitle": "Nincs találat",
+  "noMatch": "Próbálj más keresést, kategóriát vagy dátumtartományt.",
+  "notice": {
+    "saved": "Tranzakció elmentve.",
+    "deleted": "Tranzakció törölve."
+  },
   "new": {
     "title": "Tranzakció hozzáadása",
-    "subtitle": "Gyors felviteli vázlat. Nem mentődik adat.",
+    "subtitle": "Csak akkor használd, ha az importálás nem kényelmes.",
     "kind": "Típus",
     "amount": "Összeg",
     "amountPlaceholder": "4 200",
@@ -26,5 +34,20 @@
     "note": "Megjegyzés",
     "notePlaceholder": "Heti bevásárlás",
     "submit": "Tranzakció mentése"
+  },
+  "edit": {
+    "title": "Tranzakció szerkesztése",
+    "subtitle": "Javítsd a kategóriát, a kereskedőt vagy a részleteket.",
+    "delete": "Tranzakció törlése",
+    "deleteConfirmTitle": "Törlöd ezt a tranzakciót?",
+    "deleteConfirmBody": "Az egyenleg és az elköthető összeg is változik.",
+    "notFound": "Ez a tranzakció már nem létezik.",
+    "backToList": "Vissza a tranzakciókhoz"
+  },
+  "errors": {
+    "amount": "Adj meg egy 0-nál nagyobb összeget.",
+    "date": "Válassz dátumot.",
+    "save": "Nem sikerült elmenteni a tranzakciót. Próbáld újra.",
+    "noAccount": "Hiányzik a számlád. Jelentkezz ki, és kezdd újra a beállítást."
   }
 }

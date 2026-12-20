@@ -1,18 +1,143 @@
 {
   "title": "Terv",
-  "subtitle": "Időszakok (félévek) és nagy kiadások",
-  "periods": "Időszakok",
-  "current": "Aktuális",
-  "upcoming": "Közelgő",
-  "bigCosts": "Nagy kiadások",
-  "summary": "Összegzés",
-  "due": "Esedékes: {{date}}",
-  "totalBigCosts": "Nagy kiadások összesen",
-  "monthlySetAside": "Félretétel havonta",
-  "periodIncome": "Bevétel az időszakban",
-  "remaining": "Marad a nagy kiadások után",
-  "months": "{{count}} hónap",
-  "noBigCosts": "Nincs nagy kiadás ebben az időszakban.",
-  "paid": "Kifizetve",
-  "unpaid": "Nincs kifizetve"
+  "subtitle": "Számlák, bevétel és féléves kiadások",
+  "tabs": {
+    "bills": "Számlák",
+    "income": "Bevétel",
+    "semesters": "Félévek"
+  },
+  "cadence": {
+    "weekly": "Hetente",
+    "biweekly": "Kéthetente",
+    "monthly": "Havonta",
+    "quarterly": "Negyedévente",
+    "semiannual": "Félévente",
+    "yearly": "Évente",
+    "irregular": "Rendhagyó"
+  },
+  "errors": {
+    "name": "Adj nevet neki.",
+    "amount": "Adj meg egy 0-nál nagyobb összeget.",
+    "date": "Válassz dátumot.",
+    "save": "Nem sikerült elmenteni a módosítást. Próbáld újra."
+  },
+  "bills": {
+    "title": "Számlák és előfizetések",
+    "hint": "Az előzményeidből felismert és az itt felvett ütemezett számlák. Az aktív számlák az elköthető összeg előtt félre vannak téve.",
+    "monthlyTotal": "Havi összesen: {{amount}}",
+    "emptyTitle": "Még nincsenek számlák",
+    "empty": "Importálj kivonatot vagy banki üzenetet, és az ismétlődő terhelések automatikusan megjelennek itt.",
+    "auto": "Automatikus",
+    "scheduled": "Ütemezett",
+    "paused": "Szüneteltetve",
+    "nextDue": "következő: {{date}}",
+    "overdue": "lejárt",
+    "markPaid": "Fizetve",
+    "paidToday": "Kifizetve és kiadásként rögzítve.",
+    "pause": "Szüneteltetés: {{name}}",
+    "resume": "Folytatás: {{name}}",
+    "pauseShort": "Szünet",
+    "resumeShort": "Folytatás",
+    "remove": "Törlés: {{name}}",
+    "dismiss": "Elrejtés: {{name}}",
+    "dismissShort": "Elrejtés",
+    "dismissed": "Elrejtve, már nincs félretéve.",
+    "dismissedTitle": "Elrejtett felismert számlák",
+    "restore": "Visszaállítás",
+    "restored": "Visszaállítva, újra félretéve.",
+    "added": "Ütemezett számla hozzáadva.",
+    "removed": "Ütemezett számla törölve.",
+    "form": {
+      "title": "Ütemezett számla hozzáadása",
+      "name": "Név",
+      "namePlaceholder": "Lakbér",
+      "amount": "Összeg",
+      "cadence": "Gyakoriság",
+      "nextDueOn": "Következő esedékesség",
+      "category": "Kategória",
+      "submit": "Számla hozzáadása"
+    },
+    "detectHint": "A felismert számlák az új tranzakciókkal frissülnek. Rejtsd el az egyiket, ha nem akarod félretenni."
+  },
+  "income": {
+    "title": "Bevétel",
+    "hint": "Az aktív bevételek havi értékre vannak normálva az alaphoz és a féléves tervhez.",
+    "monthlyTotal": "Havi bevétel: {{amount}}",
+    "emptyTitle": "Még nincs bevétel",
+    "empty": "Add hozzá a fizetést, az ösztöndíjat vagy a támogatást, hogy a havi alap tudja, mi érkezik.",
+    "paused": "Szüneteltetve",
+    "perMonth": "hó",
+    "pause": "Szüneteltetés",
+    "resume": "Folytatás",
+    "added": "Bevétel hozzáadva.",
+    "removed": "Bevétel törölve.",
+    "form": {
+      "title": "Bevétel hozzáadása",
+      "name": "Név",
+      "namePlaceholder": "Részmunka",
+      "amount": "Összeg alkalmanként",
+      "cadence": "Gyakoriság",
+      "submit": "Bevétel hozzáadása"
+    }
+  },
+  "semesters": {
+    "emptyPeriodsTitle": "Még nincsenek félévek",
+    "emptyPeriods": "Add hozzá a mostani féléved, hogy megtervezd a tandíjat, a kauciót vagy egy laptopot. A következő 30 napban esedékes nagy kiadások félre vannak téve az elköthető összegből, a többi havi félretétel lesz.",
+    "status": {
+      "current": "Jelenlegi",
+      "upcoming": "Következő",
+      "past": "Korábbi"
+    },
+    "deletePeriod": "Félév törlése",
+    "summary": {
+      "total": "Nagy kiadások összesen",
+      "unpaid": "Még kifizetetlen",
+      "setAside": "Havonta félretétel",
+      "income": "Bevétel a félévben",
+      "remaining": "Marad a nagy kiadások után",
+      "monthsLeft": "{{count}} hónap van hátra",
+      "months": "{{count}} hónap a félévben"
+    },
+    "bigCosts": "Nagy kiadások",
+    "noBigCosts": "Ebben a félévben nincsenek nagy kiadások.",
+    "due": "Esedékes: {{date}}",
+    "overdue": "lejárt",
+    "paid": "Kifizetve",
+    "unpaid": "Kifizetetlen",
+    "markPaid": "Fizetve",
+    "paidToday": "Kifizetve és kiadásként rögzítve.",
+    "deletePeriodConfirmTitle": "Törlöd ezt a félévet?",
+    "deletePeriodConfirmBody": "A nagy kiadásai is törlődnek. Az importált tranzakciók megmaradnak.",
+    "deleteCostConfirmTitle": "Törlöd ezt a nagy kiadást?",
+    "deleteCostConfirmBody": "Ezután már nem lesz félretéve az elköthető összegből.",
+    "form": {
+      "title": "Félév hozzáadása",
+      "label": "Megnevezés",
+      "labelPlaceholder": "2026 ősz",
+      "startsOn": "Kezdete",
+      "endsOn": "Vége",
+      "submit": "Félév hozzáadása"
+    },
+    "costForm": {
+      "title": "Nagy kiadás hozzáadása",
+      "needPeriod": "Előbb adj hozzá egy félévet.",
+      "period": "Félév",
+      "name": "Név",
+      "namePlaceholder": "Tandíj",
+      "amount": "Összeg",
+      "dueOn": "Esedékesség",
+      "category": "Kategória",
+      "submit": "Nagy kiadás hozzáadása"
+    },
+    "errors": {
+      "label": "Adj nevet a félévnek.",
+      "dates": "Válassz kezdő és záró dátumot, a záró legyen későbbi.",
+      "name": "Adj nevet a kiadásnak.",
+      "amount": "Adj meg egy 0-nál nagyobb összeget.",
+      "date": "Válassz esedékességi dátumot.",
+      "save": "Nem sikerült elmenteni a módosítást. Próbáld újra."
+    },
+    "periodAdded": "Félév hozzáadva.",
+    "costAdded": "Nagy kiadás hozzáadva."
+  }
 }

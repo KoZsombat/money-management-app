@@ -1,0 +1,74 @@
+{
+  "nav": {
+    "signIn": "Sign in"
+  },
+  "title": "Know what you can spend",
+  "lead": "Money sets aside rent, phone, subscriptions and semester costs first, then shows the part that is really yours. Bring in a bank statement or share a payment message instead of typing every purchase.",
+  "example": {
+    "label": "Safe to spend, example",
+    "period": "Next 30 days, after bills and big costs",
+    "barLabel": "Example of {{safe}}: {{bills}} in bills and {{bigCosts}} in big costs are set aside.",
+    "legend": {
+      "bills": "Bills",
+      "bigCosts": "Big costs",
+      "yours": "Yours"
+    },
+    "balance": "Balance",
+    "billsDue": "Bills due",
+    "bigCostsDue": "Big costs due",
+    "rent": "Rent",
+    "phone": "Phone",
+    "streaming": "Streaming",
+    "books": "Books and materials",
+    "toggleHint": "Untick a bill to see the safe number move. These are example values."
+  },
+  "how": {
+    "kicker": "How the number works",
+    "title": "Three moves, no spreadsheet",
+    "rows": {
+      "arrive": {
+        "title": "Money arrives automatically",
+        "body": "Paste or share a bank message, upload a CSV statement, or link a bank where open banking is configured. Rules sort each row into a category for you."
+      },
+      "reserve": {
+        "title": "Bills are already off-limits",
+        "body": "Recurring merchants are detected from your history and reserved for the next 30 days before anything is called safe. Price rises and duplicate charges get flagged."
+      },
+      "yours": {
+        "title": "The rest is genuinely yours",
+        "body": "Safe to spend is your recorded balance minus bills and big costs due in the next 30 days. Expected salary is never counted. Check a purchase or see where month-end lands."
+      }
+    }
+  },
+  "imports": {
+    "kicker": "Bring money in",
+    "title": "Stop typing every purchase",
+    "message": {
+      "title": "Share or paste a bank message",
+      "body": "Paste a bank SMS or notification and review the parsed amount, merchant and category before saving. On Android, share it straight from your bank app."
+    },
+    "csv": {
+      "title": "Import a CSV statement",
+      "body": "Upload or paste your bank's CSV export. Columns are matched automatically and can be adjusted, invalid rows are counted, and re-imports skip duplicates."
+    },
+    "bank": {
+      "title": "Link a bank account",
+      "body": "When open banking is configured on the server, connect your bank, finish consent there and pull accounts and transactions into this browser."
+    },
+    "sampleLabel": "Example message",
+    "sampleMessage": "Card purchase 4 200 Ft, LIDL, 2026.12.20. Balance: 315 800 Ft.",
+    "sampleCategory": "Food",
+    "sampleMerchant": "Merchant: LIDL",
+    "sampleDate": "Date: 20 Dec 2026",
+    "sampleNote": "Example only. The real parser handles English and Hungarian messages."
+  },
+  "privacy": {
+    "title": "Your money stays in this browser",
+    "body": "Finance records are stored on this device with an account for sign-in, not in a central ledger. Export everything as JSON or delete it from Settings whenever you want. English and Hungarian are built in, and the app installs as a PWA.",
+    "note": "Sign-in account, local finance data"
+  },
+  "cta": {
+    "submit": "Create free account"
+  },
+  "footer": "Example figures illustrate the calculation. Money keeps your finance data in this browser."
+}

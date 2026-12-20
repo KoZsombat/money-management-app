@@ -1,13 +1,33 @@
 {
-  "title": "Állítsd be a pénzügyeidet",
-  "description": "Három szám az induláshoz. A mintaértékek előre ki vannak töltve.",
-  "balance": "Jelenlegi egyenleg",
-  "balanceHint": "Mennyi van a számládon ma.",
-  "income": "Havi bevétel",
-  "incomeHint": "Fizetés, ösztöndíj, támogatás.",
-  "recurring": "Rendszeres költségek",
-  "recurringHint": "Lakbér, telefon, előfizetések, közlekedés.",
-  "localNotice": "Nem kell fiók. Az adatok ezen az eszközön maradnak.",
-  "submit": "Indítás",
-  "currency": "Pénznem"
+  "title": "Állítsd be a pénzedet",
+  "step": "{{current}}. lépés a {{total}}ból",
+  "steps": {
+    "balance": {
+      "title": "Mennyi van ma a számládon?",
+      "hint": "Az elköthető összegbe csak a már a számládon lévő pénz számít bele.",
+      "label": "Jelenlegi egyenleg",
+      "placeholder": "320 000",
+      "currency": "Pénznem"
+    },
+    "income": {
+      "title": "Mennyi érkezik havonta?",
+      "hint": "Fizetés, ösztöndíj, támogatás. Ha nem vagy biztos benne, hagyd üresen vagy írj 0-t; később a Tervben hozzáadhatod.",
+      "label": "Havi bevétel",
+      "placeholder": "150 000"
+    },
+    "bring": {
+      "title": "Hozd be az előzményeidet",
+      "hint": "Importálj banki üzenetet vagy CSV-kivonatot következőként. Kihagyhatod, és az egyenlegedből már látni fogod az első elköthető összeget."
+    }
+  },
+  "buttons": {
+    "next": "Tovább",
+    "back": "Vissza",
+    "import": "Előzmények importálása",
+    "skip": "Kihagyom most"
+  },
+  "errors": {
+    "amountInvalid": "Adj meg egy érvényes, legalább 0 összeget.",
+    "submitFailed": "Nem sikerült elmenteni a beállítást. Próbáld újra."
+  }
 }

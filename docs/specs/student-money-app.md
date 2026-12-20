@@ -85,29 +85,29 @@ Each task is implemented test-first where logic exists, kept inside its files, a
   - `lib/db.ts`: per-user Dexie DB with tables/indexes, default category seeding; `lib/data.tsx`: `DataProvider` with Dexie `liveQuery` state + typed write actions (transactions, recurringItems, incomeSources, periods, bigCosts, goals, profile, prefs).
   - `scripts/auth-check.sh`: ensures DB, migrates, starts API if needed, asserts sign-up → session → sign-in → sign-out via `/api/auth/*`.
   - Acceptance: `npm run typecheck && bash scripts/auth-check.sh` exits 0.
-- [ ] **T4 — Design system, app shell, landing + auth screens**
+- [x] **T4 — Design system, app shell, landing + auth screens**
   - Tokens in `index.css` (light/dark, system) + UI primitives (button, field, segmented, dialog, toast, progress, skeleton, empty/error); app shell with desktop sidebar + mobile bottom nav.
   - Landing at `/` (registration + live example safe-to-spend card), `/login`, guards (signed out → landing, no profile → onboarding, profile → `/home`), session loading skeleton.
   - `scripts/smoke-ui.mjs` (zero-dep Chrome CDP, starts servers when needed) with `--stage auth`: landing → register → onboarding route; screenshots 1440 + 390; zero console errors.
   - Acceptance: `npm run typecheck && npm run build -w @mm/web && node scripts/smoke-ui.mjs --stage auth` exits 0.
-- [ ] **T5 — Onboarding**
+- [x] **T5 — Onboarding**
   - 3 steps (balance+currency, monthly income, import-or-skip) with progress/back/validation, creating profile/account/income/categories; existing profile redirects home. Import button routes to `/import` after saving.
   - Smoke `--stage onboarding`: fresh register → complete onboarding → real safe-to-spend visible on `/home`.
   - Acceptance: `npm run typecheck && node scripts/smoke-ui.mjs --stage onboarding` exits 0.
-- [ ] **T6 — Ingestion: CSV, message parser, share target, auto-categorize**
+- [x] **T6 — Ingestion: CSV, message parser, share target, auto-categorize**
   - `/import` page with statement tab (file + paste CSV, mapping selects, preview, invalid-row count, dedupe import), message tab (paste → parsed preview → save, editable category/kind/date), source badges; `/share` route feeding shared text into the message preview; auto-category applied on import.
   - Smoke `--stage import`: paste a HU bank SMS → preview → save → appears in transactions; import a CSV (with a duplicate row on second import) → dedupe holds; invalid text shows error.
   - Acceptance: `npm run typecheck && node scripts/smoke-ui.mjs --stage import` exits 0.
-- [ ] **T7 — Working product screens: Home helpers, Transactions, Plan, Goals, Settings**
+- [x] **T7 — Working product screens: Home helpers, Transactions, Plan, Goals, Settings**
   - Home: hero safe-to-spend with hide toggle, breakdown, committed-vs-yours bar, daily allowance, negative state, monthly baseline, month-end forecast, afford helper, alerts, detected bills, upcoming, recent. Transactions: filters/totals, edit category/merchant/date/note, delete confirm, quiet manual add fallback. Plan: Bills (auto + scheduled, dismiss/pause, monthly total), Income CRUD, Semesters (periods, big costs, set-aside math, mark paid). Goals: CRUD, contribute, reverse calculator, scenarios, milestones + capped celebration. Settings: language, fixed currency, starting balance, identity/sign-out, JSON export, delete-all dialog. Remove `mock-data.ts`.
   - Smoke `--stage app`: seed via import → home number equals expected (auto-detected subscription reserved) → afford helper + forecast + price-rise alert → edit transaction → plan big cost/income → goal calculator/scenario → export download → sign out/in persists.
   - Acceptance: `npm run typecheck && node scripts/smoke-ui.mjs --stage app` exits 0.
-- [ ] **T8 — Open-banking adapter (GoCardless) + contract tests**
+- [x] **T8 — Open-banking adapter (GoCardless) + contract tests**
   - API: env-gated GoCardless provider (`/token/new/`, institutions, requisitions, balances, transactions; configurable base URL), NestJS endpoints `/api/bank/status`, `/api/bank/institutions`, `/api/bank/requisitions`, `/api/bank/requisitions/:id/sync` gated by Better Auth session; normalized response matching shared bank types.
   - Contract test `tests/bank-adapter.test.mjs` against a local fake GoCardless server: auth token, institution list, requisition create, linked sync maps balances/booked transactions, error mapping.
   - Web: `/import` bank section shows honest unconfigured state (tested in smoke), and configured flow (institution select → link → `/bank/callback` → sync → local import) with loading/error states.
   - Acceptance: `node --test tests/bank-adapter.test.mjs && npm run typecheck` exits 0.
-- [ ] **T9 — i18n, accessibility, responsive + design audit**
+- [x] **T9 — i18n, accessibility, responsive + design audit**
   - All new strings in EN + HU; keyboard/focus/contrast/reduced-motion pass; `check.mjs` light+dark at 1440×900 and 390×844 against dev server; fix lint findings; manifest colours + `share_target`; save screenshots under `docs/evidence/student-money-app/`.
   - Acceptance: `npm run i18n:check -w @mm/web && npm run build` exits 0; check.mjs passes and evidence files exist.
 - [ ] **T10 — ACCEPT harness, review, evidence, log**
