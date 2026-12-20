@@ -74,7 +74,13 @@ export type NewTransactionInput = {
 export type TransactionPatch = Partial<
   Pick<
     LocalTransaction,
-    'kind' | 'amountMinor' | 'currency' | 'categoryKey' | 'occurredOn' | 'merchant' | 'note'
+    | 'kind'
+    | 'amountMinor'
+    | 'currency'
+    | 'categoryKey'
+    | 'occurredOn'
+    | 'merchant'
+    | 'note'
   >
 >;
 
@@ -133,7 +139,9 @@ export type ExportBundle = {
 
 export type AppActions = {
   completeOnboarding(input: OnboardingInput): Promise<void>;
-  createTransaction(input: NewTransactionInput): Promise<{ duplicate: boolean }>;
+  createTransaction(
+    input: NewTransactionInput,
+  ): Promise<{ duplicate: boolean }>;
   updateTransaction(id: string, patch: TransactionPatch): Promise<void>;
   deleteTransaction(id: string): Promise<void>;
   importTransactions(
@@ -149,7 +157,13 @@ export type AppActions = {
     patch: Partial<
       Pick<
         LocalRecurringItem,
-        'name' | 'amountMinor' | 'currency' | 'cadence' | 'nextDueOn' | 'categoryKey' | 'isActive'
+        | 'name'
+        | 'amountMinor'
+        | 'currency'
+        | 'cadence'
+        | 'nextDueOn'
+        | 'categoryKey'
+        | 'isActive'
       >
     >,
   ): Promise<void>;
@@ -159,7 +173,10 @@ export type AppActions = {
   updateIncomeSource(
     id: string,
     patch: Partial<
-      Pick<LocalIncomeSource, 'name' | 'amountMinor' | 'currency' | 'cadence' | 'isActive'>
+      Pick<
+        LocalIncomeSource,
+        'name' | 'amountMinor' | 'currency' | 'cadence' | 'isActive'
+      >
     >,
   ): Promise<void>;
   deleteIncomeSource(id: string): Promise<void>;
@@ -172,7 +189,9 @@ export type AppActions = {
   addBigCost(input: BigCostInput): Promise<void>;
   updateBigCost(
     id: string,
-    patch: Partial<Pick<LocalBigCost, 'name' | 'amountMinor' | 'dueOn' | 'categoryKey'>>,
+    patch: Partial<
+      Pick<LocalBigCost, 'name' | 'amountMinor' | 'dueOn' | 'categoryKey'>
+    >,
   ): Promise<void>;
   markBigCostPaid(id: string, today: string): Promise<void>;
   deleteBigCost(id: string): Promise<void>;
@@ -182,7 +201,12 @@ export type AppActions = {
     patch: Partial<
       Pick<
         LocalGoal,
-        'name' | 'targetAmountMinor' | 'currentAmountMinor' | 'currency' | 'targetDate' | 'status'
+        | 'name'
+        | 'targetAmountMinor'
+        | 'currentAmountMinor'
+        | 'currency'
+        | 'targetDate'
+        | 'status'
       >
     >,
   ): Promise<void>;
@@ -323,8 +347,14 @@ function createActions(db: AppDatabase): AppActions {
       return { duplicate: false };
     },
 
-    async updateTransaction(id: string, patch: TransactionPatch): Promise<void> {
-      await db.transactions.update(id, { ...patch, updatedAt: new Date().toISOString() });
+    async updateTransaction(
+      id: string,
+      patch: TransactionPatch,
+    ): Promise<void> {
+      await db.transactions.update(id, {
+        ...patch,
+        updatedAt: new Date().toISOString(),
+      });
     },
 
     async deleteTransaction(id: string): Promise<void> {
@@ -348,68 +378,64 @@ function createActions(db: AppDatabase): AppActions {
       accounts: BankAccount[],
       rows: ImportRow[],
     ): Promise<{ imported: number; duplicates: number }> {
-      return db.transaction(
-        'rw',
-        db.accounts,
-        db.transactions,
-        async () => {
-          const primary = await firstAccount(db);
-          const currency = primary.currency;
-          if (
-            accounts.some((account) => account.currency !== currency) ||
-            rows.some((row) => row.currency !== currency)
-          ) {
-            throw new Error('currency_mismatch');
+      return db.transaction('rw', db.accounts, db.transactions, async () => {
+        const primary = await firstAccount(db);
+        const currency = primary.currency;
+        if (
+          accounts.some((account) => account.currency !== currency) ||
+          rows.some((row) => row.currency !== currency)
+        ) {
+          throw new Error('currency_mismatch');
+        }
+        const result = await importRows(db, rows);
+        const now = new Date().toISOString();
+        const allTransactions = await db.transactions.toArray();
+        let bankNetMinor = 0;
+        for (const transaction of allTransactions) {
+          if (transaction.deletedAt || transaction.source !== 'bank') continue;
+          bankNetMinor +=
+            transaction.kind === 'income'
+              ? transaction.amountMinor
+              : -transaction.amountMinor;
+        }
+        for (let index = 0; index < accounts.length; index += 1) {
+          const synced = accounts[index]!;
+          if (synced.balanceMinor === null) continue;
+          if (index === 0) {
+            await db.accounts.update(primary.id, {
+              openingBalanceMinor: synced.balanceMinor - bankNetMinor,
+              updatedAt: now,
+            });
+            continue;
           }
-          const result = await importRows(db, rows);
-          const now = new Date().toISOString();
-          const allTransactions = await db.transactions.toArray();
-          let bankNetMinor = 0;
-          for (const transaction of allTransactions) {
-            if (transaction.deletedAt || transaction.source !== 'bank') continue;
-            bankNetMinor +=
-              transaction.kind === 'income'
-                ? transaction.amountMinor
-                : -transaction.amountMinor;
+          const displayName = (
+            synced.name ??
+            synced.iban ??
+            `Bank account ${synced.id.slice(0, 6)}`
+          ).trim();
+          const existing = (await db.accounts.toArray()).find(
+            (account) =>
+              account.id !== primary.id && account.name === displayName,
+          );
+          if (existing) {
+            await db.accounts.update(existing.id, {
+              openingBalanceMinor: synced.balanceMinor,
+              updatedAt: now,
+            });
+          } else {
+            await db.accounts.add({
+              ...meta(now),
+              id: crypto.randomUUID(),
+              name: displayName,
+              type: 'bank',
+              currency: synced.currency,
+              openingBalanceMinor: synced.balanceMinor,
+              isArchived: false,
+            });
           }
-          for (let index = 0; index < accounts.length; index += 1) {
-            const synced = accounts[index]!;
-            if (synced.balanceMinor === null) continue;
-            if (index === 0) {
-              await db.accounts.update(primary.id, {
-                openingBalanceMinor: synced.balanceMinor - bankNetMinor,
-                updatedAt: now,
-              });
-              continue;
-            }
-            const displayName = (
-              synced.name ??
-              synced.iban ??
-              `Bank account ${synced.id.slice(0, 6)}`
-            ).trim();
-            const existing = (await db.accounts.toArray()).find(
-              (account) => account.id !== primary.id && account.name === displayName,
-            );
-            if (existing) {
-              await db.accounts.update(existing.id, {
-                openingBalanceMinor: synced.balanceMinor,
-                updatedAt: now,
-              });
-            } else {
-              await db.accounts.add({
-                ...meta(now),
-                id: crypto.randomUUID(),
-                name: displayName,
-                type: 'bank',
-                currency: synced.currency,
-                openingBalanceMinor: synced.balanceMinor,
-                isArchived: false,
-              });
-            }
-          }
-          return result;
-        },
-      );
+        }
+        return result;
+      });
     },
 
     async addRecurringItem(input: RecurringInput): Promise<void> {
@@ -436,11 +462,20 @@ function createActions(db: AppDatabase): AppActions {
       patch: Partial<
         Pick<
           LocalRecurringItem,
-          'name' | 'amountMinor' | 'currency' | 'cadence' | 'nextDueOn' | 'categoryKey' | 'isActive'
+          | 'name'
+          | 'amountMinor'
+          | 'currency'
+          | 'cadence'
+          | 'nextDueOn'
+          | 'categoryKey'
+          | 'isActive'
         >
       >,
     ): Promise<void> {
-      await db.recurringItems.update(id, { ...patch, updatedAt: new Date().toISOString() });
+      await db.recurringItems.update(id, {
+        ...patch,
+        updatedAt: new Date().toISOString(),
+      });
     },
 
     async deleteRecurringItem(id: string): Promise<void> {
@@ -449,38 +484,48 @@ function createActions(db: AppDatabase): AppActions {
 
     async markBillPaid(bill: EffectiveBill, today: string): Promise<void> {
       const now = new Date().toISOString();
-      await db.transaction('rw', db.accounts, db.transactions, db.recurringItems, async () => {
-        const account = await firstAccount(db);
-        const marker = `bill:${bill.id}:${today}`;
-        const already = await db.transactions
-          .filter((tx) => tx.importHash === marker)
-          .count();
-        if (already === 0) {
-          await db.transactions.add({
-            ...meta(now),
-            id: crypto.randomUUID(),
-            accountId: account.id,
-            categoryKey: bill.categoryKey,
-            kind: 'expense',
-            amountMinor: bill.amountMinor,
-            currency: bill.currency,
-            occurredOn: today,
-            merchant: bill.name,
-            note: null,
-            source: 'manual',
-            importHash: marker,
-          });
-        }
-        if (bill.source === 'scheduled' && bill.scheduledId) {
-          const item = await db.recurringItems.get(bill.scheduledId);
-          if (item) {
-            await db.recurringItems.update(item.id, {
-              nextDueOn: nextDueAfterPaid(item.nextDueOn, item.cadence, today),
-              updatedAt: now,
+      await db.transaction(
+        'rw',
+        db.accounts,
+        db.transactions,
+        db.recurringItems,
+        async () => {
+          const account = await firstAccount(db);
+          const marker = `bill:${bill.id}:${today}`;
+          const already = await db.transactions
+            .filter((tx) => tx.importHash === marker)
+            .count();
+          if (already === 0) {
+            await db.transactions.add({
+              ...meta(now),
+              id: crypto.randomUUID(),
+              accountId: account.id,
+              categoryKey: bill.categoryKey,
+              kind: 'expense',
+              amountMinor: bill.amountMinor,
+              currency: bill.currency,
+              occurredOn: today,
+              merchant: bill.name,
+              note: null,
+              source: 'manual',
+              importHash: marker,
             });
           }
-        }
-      });
+          if (bill.source === 'scheduled' && bill.scheduledId) {
+            const item = await db.recurringItems.get(bill.scheduledId);
+            if (item) {
+              await db.recurringItems.update(item.id, {
+                nextDueOn: nextDueAfterPaid(
+                  item.nextDueOn,
+                  item.cadence,
+                  today,
+                ),
+                updatedAt: now,
+              });
+            }
+          }
+        },
+      );
     },
 
     async addIncomeSource(input: IncomeSourceInput): Promise<void> {
@@ -497,16 +542,28 @@ function createActions(db: AppDatabase): AppActions {
 
     async updateIncomeSource(
       id: string,
-      patch: Partial<Pick<LocalIncomeSource, 'name' | 'amountMinor' | 'currency' | 'cadence' | 'isActive'>>,
+      patch: Partial<
+        Pick<
+          LocalIncomeSource,
+          'name' | 'amountMinor' | 'currency' | 'cadence' | 'isActive'
+        >
+      >,
     ): Promise<void> {
-      await db.incomeSources.update(id, { ...patch, updatedAt: new Date().toISOString() });
+      await db.incomeSources.update(id, {
+        ...patch,
+        updatedAt: new Date().toISOString(),
+      });
     },
 
     async deleteIncomeSource(id: string): Promise<void> {
       await db.incomeSources.delete(id);
     },
 
-    async addPeriod(input: { label: string; startsOn: string; endsOn: string }): Promise<void> {
+    async addPeriod(input: {
+      label: string;
+      startsOn: string;
+      endsOn: string;
+    }): Promise<void> {
       await db.periods.add({
         ...meta(),
         id: crypto.randomUUID(),
@@ -540,32 +597,46 @@ function createActions(db: AppDatabase): AppActions {
 
     async updateBigCost(
       id: string,
-      patch: Partial<Pick<LocalBigCost, 'name' | 'amountMinor' | 'dueOn' | 'categoryKey'>>,
+      patch: Partial<
+        Pick<LocalBigCost, 'name' | 'amountMinor' | 'dueOn' | 'categoryKey'>
+      >,
     ): Promise<void> {
-      await db.bigCosts.update(id, { ...patch, updatedAt: new Date().toISOString() });
+      await db.bigCosts.update(id, {
+        ...patch,
+        updatedAt: new Date().toISOString(),
+      });
     },
 
     async markBigCostPaid(id: string, today: string): Promise<void> {
-      await db.transaction('rw', db.accounts, db.bigCosts, db.transactions, async () => {
-        const cost = await db.bigCosts.get(id);
-        if (!cost || cost.isPaid) return;
-        const account = await firstAccount(db);
-        await db.bigCosts.update(id, { isPaid: true, updatedAt: new Date().toISOString() });
-        await db.transactions.add({
-          ...meta(),
-          id: crypto.randomUUID(),
-          accountId: account.id,
-          categoryKey: cost.categoryKey,
-          kind: 'expense',
-          amountMinor: cost.amountMinor,
-          currency: cost.currency,
-          occurredOn: today,
-          merchant: cost.name,
-          note: `Big cost: ${cost.name}`,
-          source: 'manual',
-          importHash: `bigcost:${cost.id}`,
-        });
-      });
+      await db.transaction(
+        'rw',
+        db.accounts,
+        db.bigCosts,
+        db.transactions,
+        async () => {
+          const cost = await db.bigCosts.get(id);
+          if (!cost || cost.isPaid) return;
+          const account = await firstAccount(db);
+          await db.bigCosts.update(id, {
+            isPaid: true,
+            updatedAt: new Date().toISOString(),
+          });
+          await db.transactions.add({
+            ...meta(),
+            id: crypto.randomUUID(),
+            accountId: account.id,
+            categoryKey: cost.categoryKey,
+            kind: 'expense',
+            amountMinor: cost.amountMinor,
+            currency: cost.currency,
+            occurredOn: today,
+            merchant: cost.name,
+            note: `Big cost: ${cost.name}`,
+            source: 'manual',
+            importHash: `bigcost:${cost.id}`,
+          });
+        },
+      );
     },
 
     async deleteBigCost(id: string): Promise<void> {
@@ -588,10 +659,21 @@ function createActions(db: AppDatabase): AppActions {
     async updateGoal(
       id: string,
       patch: Partial<
-        Pick<LocalGoal, 'name' | 'targetAmountMinor' | 'currentAmountMinor' | 'currency' | 'targetDate' | 'status'>
+        Pick<
+          LocalGoal,
+          | 'name'
+          | 'targetAmountMinor'
+          | 'currentAmountMinor'
+          | 'currency'
+          | 'targetDate'
+          | 'status'
+        >
       >,
     ): Promise<void> {
-      await db.goals.update(id, { ...patch, updatedAt: new Date().toISOString() });
+      await db.goals.update(id, {
+        ...patch,
+        updatedAt: new Date().toISOString(),
+      });
     },
 
     async contributeToGoal(id: string, amountMinor: number): Promise<void> {
@@ -618,7 +700,9 @@ function createActions(db: AppDatabase): AppActions {
       });
     },
 
-    async updatePrefs(patch: Partial<Pick<Prefs, 'hiddenAmounts' | 'dismissedDetected'>>): Promise<void> {
+    async updatePrefs(
+      patch: Partial<Pick<Prefs, 'hiddenAmounts' | 'dismissedDetected'>>,
+    ): Promise<void> {
       const existing = (await db.prefs.get('prefs')) ?? DEFAULT_PREFS;
       await db.prefs.put({
         ...existing,
@@ -644,7 +728,9 @@ function createActions(db: AppDatabase): AppActions {
       await db.prefs.put({
         ...existing,
         id: 'prefs',
-        dismissedDetected: existing.dismissedDetected.filter((item) => item !== key),
+        dismissedDetected: existing.dismissedDetected.filter(
+          (item) => item !== key,
+        ),
         updatedAt: new Date().toISOString(),
       });
     },
@@ -803,7 +889,8 @@ export function DataProvider({
       });
       subscription = observable.subscribe({
         next: (snapshot) => {
-          if (active) setState({ status: 'ready', data: snapshot, error: null });
+          if (active)
+            setState({ status: 'ready', data: snapshot, error: null });
         },
         error: (error: unknown) => {
           if (active) {

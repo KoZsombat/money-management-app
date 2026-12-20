@@ -18,6 +18,8 @@ export interface BankProviderPort {
   isConfigured(): boolean;
   getStatus(): BankStatus;
   getInstitutions(country: string): Promise<BankInstitution[]>;
-  createRequisition(input: BankRequisitionCreateInput): Promise<BankRequisition>;
+  createRequisition(
+    input: BankRequisitionCreateInput,
+  ): Promise<BankRequisition>;
   sync(requisitionId: string): Promise<BankSyncResponse>;
 }

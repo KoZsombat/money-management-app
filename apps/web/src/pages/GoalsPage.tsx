@@ -83,7 +83,10 @@ export default function GoalsPage() {
       minorToAmountInput(selectedGoal.targetAmountMinor, selectedGoal.currency),
     );
     setCalcSaved(
-      minorToAmountInput(selectedGoal.currentAmountMinor, selectedGoal.currency),
+      minorToAmountInput(
+        selectedGoal.currentAmountMinor,
+        selectedGoal.currency,
+      ),
     );
     setCalcDate(selectedGoal.targetDate ?? addMonths(today, 6));
     setContributeInput('');
@@ -99,7 +102,12 @@ export default function GoalsPage() {
   const handleAddGoal = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setStatus(null);
-    const nextErrors: { name?: string; target?: string; saved?: string; date?: string } = {};
+    const nextErrors: {
+      name?: string;
+      target?: string;
+      saved?: string;
+      date?: string;
+    } = {};
     const targetMinor = parseAmountToMinor(targetInput, currency);
     const savedMinor =
       savedInput.trim() === '' ? 0 : parseAmountToMinor(savedInput, currency);
@@ -160,7 +168,8 @@ export default function GoalsPage() {
             !milestonesFor({
               targetAmountMinor: target,
               currentAmountMinor: savedBefore,
-            }).find((previous) => previous.percent === milestone.percent)?.reached,
+            }).find((previous) => previous.percent === milestone.percent)
+              ?.reached,
         )
         .pop();
       if (crossed) {
@@ -192,7 +201,9 @@ export default function GoalsPage() {
       id: selectedGoal.id,
       targetMinor,
       savedMinor: Math.max(0, savedMinor),
-      targetDate: isIsoDate(calcDate) ? calcDate : selectedGoal.targetDate ?? addMonths(today, 6),
+      targetDate: isIsoDate(calcDate)
+        ? calcDate
+        : (selectedGoal.targetDate ?? addMonths(today, 6)),
       today,
       currency: calcCurrency,
     });
@@ -207,7 +218,10 @@ export default function GoalsPage() {
     setEditErrors({});
   };
 
-  const saveGoalEdit = async (event: FormEvent<HTMLFormElement>, goal: LocalGoal) => {
+  const saveGoalEdit = async (
+    event: FormEvent<HTMLFormElement>,
+    goal: LocalGoal,
+  ) => {
     event.preventDefault();
     setStatus(null);
     const nextErrors: {
@@ -218,7 +232,9 @@ export default function GoalsPage() {
     } = {};
     const targetMinor = parseAmountToMinor(editTarget, goal.currency);
     const savedMinor =
-      editSaved.trim() === '' ? 0 : parseAmountToMinor(editSaved, goal.currency);
+      editSaved.trim() === ''
+        ? 0
+        : parseAmountToMinor(editSaved, goal.currency);
     if (!editName.trim()) nextErrors.name = t('errors.name');
     if (targetMinor === null || targetMinor <= 0) {
       nextErrors.target = t('errors.target');
@@ -253,7 +269,10 @@ export default function GoalsPage() {
       return t('milestones.next', {
         percent: progress.nextMilestone.percent,
         amount: format.money(progress.nextMilestone.amountMinor, currency),
-        remaining: format.money(progress.nextMilestone.remainingToMinor, currency),
+        remaining: format.money(
+          progress.nextMilestone.remainingToMinor,
+          currency,
+        ),
       });
     }
     return t('milestones.done');
@@ -291,7 +310,9 @@ export default function GoalsPage() {
                           {t('goalProgress', { name: goal.name })}
                         </p>
                         {progress.achieved ? (
-                          <span className="chip chip-main">{t('achieved')}</span>
+                          <span className="chip chip-main">
+                            {t('achieved')}
+                          </span>
                         ) : null}
                       </div>
                       <p className="mt-1 text-xs text-muted">
@@ -348,7 +369,9 @@ export default function GoalsPage() {
                             className="input"
                             value={editName}
                             data-testid="goal-edit-name"
-                            onChange={(event) => setEditName(event.target.value)}
+                            onChange={(event) =>
+                              setEditName(event.target.value)
+                            }
                           />
                         </Field>
                         <Field
@@ -362,7 +385,9 @@ export default function GoalsPage() {
                             inputMode="decimal"
                             value={editTarget}
                             data-testid="goal-edit-target"
-                            onChange={(event) => setEditTarget(event.target.value)}
+                            onChange={(event) =>
+                              setEditTarget(event.target.value)
+                            }
                           />
                         </Field>
                         <Field
@@ -376,7 +401,9 @@ export default function GoalsPage() {
                             inputMode="decimal"
                             value={editSaved}
                             data-testid="goal-edit-saved"
-                            onChange={(event) => setEditSaved(event.target.value)}
+                            onChange={(event) =>
+                              setEditSaved(event.target.value)
+                            }
                           />
                         </Field>
                         <Field
@@ -390,15 +417,14 @@ export default function GoalsPage() {
                             type="date"
                             value={editDate}
                             data-testid="goal-edit-date"
-                            onChange={(event) => setEditDate(event.target.value)}
+                            onChange={(event) =>
+                              setEditDate(event.target.value)
+                            }
                           />
                         </Field>
                       </div>
                       <div className="flex flex-wrap gap-2">
-                        <Button
-                          type="submit"
-                          data-testid="goal-edit-save"
-                        >
+                        <Button type="submit" data-testid="goal-edit-save">
                           {tc('actions.save')}
                         </Button>
                         <Button
@@ -411,7 +437,10 @@ export default function GoalsPage() {
                       </div>
                     </form>
                   ) : null}
-                  <ProgressBar percent={progress.percent} label={t('progress')} />
+                  <ProgressBar
+                    percent={progress.percent}
+                    label={t('progress')}
+                  />
                   <div className="flex flex-wrap justify-between gap-2 text-xs text-muted">
                     <span>
                       {t('saved')}:{' '}
@@ -453,9 +482,17 @@ export default function GoalsPage() {
 
       <Card className="grid gap-4 p-4 sm:p-5">
         <SectionTitle title={t('form.title')} />
-        <form className="grid gap-3" onSubmit={(event) => void handleAddGoal(event)} noValidate>
+        <form
+          className="grid gap-3"
+          onSubmit={(event) => void handleAddGoal(event)}
+          noValidate
+        >
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label={t('form.name')} htmlFor="goal-name" error={formErrors.name}>
+            <Field
+              label={t('form.name')}
+              htmlFor="goal-name"
+              error={formErrors.name}
+            >
               <input
                 id="goal-name"
                 className="input"
@@ -495,7 +532,11 @@ export default function GoalsPage() {
                 onChange={(event) => setSavedInput(event.target.value)}
               />
             </Field>
-            <Field label={t('form.date')} htmlFor="goal-date" error={formErrors.date}>
+            <Field
+              label={t('form.date')}
+              htmlFor="goal-date"
+              error={formErrors.date}
+            >
               <input
                 id="goal-date"
                 className="input"
@@ -577,7 +618,10 @@ export default function GoalsPage() {
                       className="money mt-1 text-xl font-semibold"
                       data-testid="goal-plan-monthly"
                     >
-                      {format.money(calcPlan.requiredMonthlyMinor, calcPlan.currency)}
+                      {format.money(
+                        calcPlan.requiredMonthlyMinor,
+                        calcPlan.currency,
+                      )}
                     </p>
                   </div>
                   <div className="rounded-row bg-bg-subtle p-3">
@@ -586,7 +630,10 @@ export default function GoalsPage() {
                       className="money mt-1 text-xl font-semibold"
                       data-testid="goal-plan-weekly"
                     >
-                      {format.money(calcPlan.requiredWeeklyMinor, calcPlan.currency)}
+                      {format.money(
+                        calcPlan.requiredWeeklyMinor,
+                        calcPlan.currency,
+                      )}
                     </p>
                   </div>
                 </div>
@@ -613,7 +660,10 @@ export default function GoalsPage() {
                   </div>
                 </dl>
                 <div className="overflow-x-auto">
-                  <table className="w-full border-collapse text-left text-sm" data-testid="goal-scenarios">
+                  <table
+                    className="w-full border-collapse text-left text-sm"
+                    data-testid="goal-scenarios"
+                  >
                     <thead>
                       <tr className="border-b border-border">
                         <th className="py-2 pr-3 text-xs font-medium text-muted">
@@ -640,10 +690,16 @@ export default function GoalsPage() {
                             {t(`scenariosList.${scenario.key}`)}
                           </td>
                           <td className="money py-2 pr-3 text-right">
-                            {format.money(scenario.monthlyMinor, calcPlan.currency)}
+                            {format.money(
+                              scenario.monthlyMinor,
+                              calcPlan.currency,
+                            )}
                           </td>
                           <td className="money py-2 pr-3 text-right">
-                            {format.money(scenario.weeklyMinor, calcPlan.currency)}
+                            {format.money(
+                              scenario.weeklyMinor,
+                              calcPlan.currency,
+                            )}
                           </td>
                           <td className="money py-2 text-right">
                             {calcPlan.achieved
@@ -689,14 +745,13 @@ export default function GoalsPage() {
                       value={contributeInput}
                       placeholder="10 000"
                       data-testid="goal-contribute-input"
-                      onChange={(event) => setContributeInput(event.target.value)}
+                      onChange={(event) =>
+                        setContributeInput(event.target.value)
+                      }
                     />
                   </Field>
                 </div>
-                <Button
-                  type="submit"
-                  data-testid="goal-contribute-submit"
-                >
+                <Button type="submit" data-testid="goal-contribute-submit">
                   {t('contribute.submit')}
                 </Button>
               </form>

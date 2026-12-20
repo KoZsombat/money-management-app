@@ -22,30 +22,36 @@ function lazyPage(
   });
 }
 
-const LandingPage = lazyPage(['landing', 'auth'], () =>
-  import('./pages/LandingPage'),
+const LandingPage = lazyPage(
+  ['landing', 'auth'],
+  () => import('./pages/LandingPage'),
 );
 const SignInPage = lazyPage(['auth'], () => import('./pages/auth/SignInPage'));
 const SignUpPage = lazyPage(['auth'], () => import('./pages/auth/SignUpPage'));
-const OnboardingPage = lazyPage(['onboarding'], () =>
-  import('./pages/OnboardingPage'),
+const OnboardingPage = lazyPage(
+  ['onboarding'],
+  () => import('./pages/OnboardingPage'),
 );
 const HomePage = lazyPage(['home'], () => import('./pages/HomePage'));
-const TransactionsPage = lazyPage(['transactions'], () =>
-  import('./pages/TransactionsPage'),
+const TransactionsPage = lazyPage(
+  ['transactions'],
+  () => import('./pages/TransactionsPage'),
 );
-const TransactionNewPage = lazyPage(['transactions'], () =>
-  import('./pages/TransactionNewPage'),
+const TransactionNewPage = lazyPage(
+  ['transactions'],
+  () => import('./pages/TransactionNewPage'),
 );
 const ImportPage = lazyPage(['import'], () => import('./pages/ImportPage'));
 const SharePage = lazyPage([], () => import('./pages/SharePage'));
-const BankCallbackPage = lazyPage(['import'], () =>
-  import('./pages/BankCallbackPage'),
+const BankCallbackPage = lazyPage(
+  ['import'],
+  () => import('./pages/BankCallbackPage'),
 );
 const PlanPage = lazyPage(['plan'], () => import('./pages/PlanPage'));
 const GoalsPage = lazyPage(['goals'], () => import('./pages/GoalsPage'));
-const SettingsPage = lazyPage(['settings'], () =>
-  import('./pages/SettingsPage'),
+const SettingsPage = lazyPage(
+  ['settings'],
+  () => import('./pages/SettingsPage'),
 );
 const NotFoundPage = lazyPage([], () => import('./pages/NotFoundPage'));
 
@@ -59,9 +65,7 @@ function RoutedErrorBoundary({ children }: { children: ReactNode }) {
   const location = useLocation();
 
   return (
-    <AppErrorBoundary key={location.pathname}>
-      {children}
-    </AppErrorBoundary>
+    <AppErrorBoundary key={location.pathname}>{children}</AppErrorBoundary>
   );
 }
 

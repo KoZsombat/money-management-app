@@ -57,9 +57,7 @@ export default function ImportPage() {
   );
   const initialText = searchParams.get('text') ?? '';
   const [messageText, setMessageText] = useState(initialText);
-  const [autoParse, setAutoParse] = useState(
-    initialText.trim().length > 0,
-  );
+  const [autoParse, setAutoParse] = useState(initialText.trim().length > 0);
 
   return (
     <div className="grid gap-4">
@@ -70,7 +68,11 @@ export default function ImportPage() {
           value={tab}
           onChange={setTab}
           items={[
-            { value: 'message', label: t('tabs.message'), testId: 'import-tab-message' },
+            {
+              value: 'message',
+              label: t('tabs.message'),
+              testId: 'import-tab-message',
+            },
             { value: 'csv', label: t('tabs.csv'), testId: 'import-tab-csv' },
             { value: 'bank', label: t('tabs.bank'), testId: 'import-tab-bank' },
           ]}
@@ -127,7 +129,12 @@ function MessageImport({
     source?: 'manual' | 'csv' | 'bank' | 'parsed';
     importHash?: string | null;
   }) => Promise<{ duplicate: boolean }>;
-  categories: { id: string; key: string; name: string; kind: 'expense' | 'income' }[];
+  categories: {
+    id: string;
+    key: string;
+    name: string;
+    kind: 'expense' | 'income';
+  }[];
 }) {
   const { t } = useTranslation('import');
   const { t: tc } = useTranslation();
@@ -141,9 +148,10 @@ function MessageImport({
   const [occurredOn, setOccurredOn] = useState(today);
   const [categoryKey, setCategoryKey] = useState('other');
   const [saving, setSaving] = useState(false);
-  const [status, setStatus] = useState<
-    { tone: 'success' | 'warning' | 'error'; text: string } | null
-  >(null);
+  const [status, setStatus] = useState<{
+    tone: 'success' | 'warning' | 'error';
+    text: string;
+  } | null>(null);
 
   const autoParsedRef = useRef<string | null>(null);
   const activeCategories = categories
@@ -274,7 +282,11 @@ function MessageImport({
         <Card className="grid gap-4 p-4 sm:p-5" data-testid="message-preview">
           <SectionTitle
             title={t('message.parsed')}
-            aside={<span className="chip chip-main">{t('message.autoCategory')}</span>}
+            aside={
+              <span className="chip chip-main">
+                {t('message.autoCategory')}
+              </span>
+            }
           />
           <div className="grid gap-3 sm:grid-cols-2">
             <Field
@@ -298,19 +310,34 @@ function MessageImport({
                   value={kind}
                   onChange={(next) => {
                     setKind(next);
-                    const options = categories.filter((category) => category.kind === next);
-                    if (!options.some((category) => category.key === categoryKey)) {
+                    const options = categories.filter(
+                      (category) => category.kind === next,
+                    );
+                    if (
+                      !options.some((category) => category.key === categoryKey)
+                    ) {
                       setCategoryKey(options[0]?.key ?? 'other');
                     }
                   }}
                   items={[
-                    { value: 'expense', label: tc('kind.expense'), testId: 'preview-kind-expense' },
-                    { value: 'income', label: tc('kind.income'), testId: 'preview-kind-income' },
+                    {
+                      value: 'expense',
+                      label: tc('kind.expense'),
+                      testId: 'preview-kind-expense',
+                    },
+                    {
+                      value: 'income',
+                      label: tc('kind.income'),
+                      testId: 'preview-kind-income',
+                    },
                   ]}
                 />
               </div>
             </div>
-            <Field label={t('message.merchant')} htmlFor="preview-merchant-input">
+            <Field
+              label={t('message.merchant')}
+              htmlFor="preview-merchant-input"
+            >
               <input
                 id="preview-merchant-input"
                 className="input"
@@ -329,7 +356,10 @@ function MessageImport({
                 onChange={(event) => setOccurredOn(event.target.value)}
               />
             </Field>
-            <Field label={t('message.category')} htmlFor="preview-category-input">
+            <Field
+              label={t('message.category')}
+              htmlFor="preview-category-input"
+            >
               <select
                 id="preview-category-input"
                 className="input"
@@ -339,7 +369,9 @@ function MessageImport({
               >
                 {activeCategories.map((category) => (
                   <option key={category.id} value={category.key}>
-                    {tc(`categories.${category.key}`, { defaultValue: category.name })}
+                    {tc(`categories.${category.key}`, {
+                      defaultValue: category.name,
+                    })}
                   </option>
                 ))}
               </select>
@@ -408,8 +440,7 @@ function CsvImport({
   const [importing, setImporting] = useState(false);
 
   const allRows = useMemo(
-    () =>
-      mapCsvRows(dataRows, mapping, { defaultCurrency, today }),
+    () => mapCsvRows(dataRows, mapping, { defaultCurrency, today }),
     [dataRows, mapping, defaultCurrency, today],
   );
   const previewRows = useMemo(
@@ -436,7 +467,11 @@ function CsvImport({
     }
     const first = parsed.rows[0] ?? [];
     const inferred = inferCsvMapping(first);
-    const looksHeader = inferred.date >= 0 || inferred.amount >= 0 || inferred.debit >= 0 || inferred.credit >= 0;
+    const looksHeader =
+      inferred.date >= 0 ||
+      inferred.amount >= 0 ||
+      inferred.debit >= 0 ||
+      inferred.credit >= 0;
     setDelimiter(parsed.delimiter === '\t' ? 'tab' : parsed.delimiter);
     setHeader(first);
     setDataRows(looksHeader ? parsed.rows.slice(1) : parsed.rows);
@@ -566,7 +601,9 @@ function CsvImport({
             </span>
           ) : null}
         </div>
-        {parseError ? <Notice tone="error">{t('csv.errors.parse')}</Notice> : null}
+        {parseError ? (
+          <Notice tone="error">{t('csv.errors.parse')}</Notice>
+        ) : null}
       </Card>
 
       {analyzed ? (
@@ -576,12 +613,23 @@ function CsvImport({
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {mappingField('date', t('csv.map.date'), 'csv-map-date')}
               {mappingField('amount', t('csv.map.amount'), 'csv-map-amount')}
-              {mappingField('description', t('csv.map.description'), 'csv-map-description')}
-              {mappingField('currency', t('csv.map.currency'), 'csv-map-currency')}
+              {mappingField(
+                'description',
+                t('csv.map.description'),
+                'csv-map-description',
+              )}
+              {mappingField(
+                'currency',
+                t('csv.map.currency'),
+                'csv-map-currency',
+              )}
               {mappingField('type', t('csv.map.type'), 'csv-map-type')}
               {mappingField('debit', t('csv.map.debit'), 'csv-map-debit')}
               {mappingField('credit', t('csv.map.credit'), 'csv-map-credit')}
-              <Field label={t('csv.defaultCurrency')} htmlFor="csv-default-currency">
+              <Field
+                label={t('csv.defaultCurrency')}
+                htmlFor="csv-default-currency"
+              >
                 <select
                   id="csv-default-currency"
                   className="input"
@@ -610,7 +658,10 @@ function CsvImport({
               })}
               aside={
                 invalidCount > 0 ? (
-                  <span className="chip chip-accent" data-testid="csv-invalid-count">
+                  <span
+                    className="chip chip-accent"
+                    data-testid="csv-invalid-count"
+                  >
                     {t('csv.invalidRows', { count: invalidCount })}
                   </span>
                 ) : null
@@ -640,7 +691,9 @@ function CsvImport({
                         </span>
                         <span
                           className={`money shrink-0 font-medium ${
-                            row.candidate.kind === 'income' ? 'text-main' : 'text-text'
+                            row.candidate.kind === 'income'
+                              ? 'text-main'
+                              : 'text-text'
                           }`}
                         >
                           {row.candidate.kind === 'income' ? '+' : '−'}
@@ -705,7 +758,9 @@ function BankImport() {
   const loadStatus = async () => {
     setStatusError(false);
     try {
-      const response = await fetch('/api/bank/status', { credentials: 'include' });
+      const response = await fetch('/api/bank/status', {
+        credentials: 'include',
+      });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       setStatus(bankStatusSchema.parse(await response.json()));
     } catch {

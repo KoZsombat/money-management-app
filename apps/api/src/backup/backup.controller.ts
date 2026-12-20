@@ -13,7 +13,11 @@ import {
 } from '@nestjs/common';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { SessionGuard, type AuthenticatedUser } from '../auth/session.guard';
-import { BackupService, type BackupSnapshot, type BackupSummary } from './backup.service';
+import {
+  BackupService,
+  type BackupSnapshot,
+  type BackupSummary,
+} from './backup.service';
 
 @Controller('backups')
 @UseGuards(SessionGuard)
@@ -21,13 +25,17 @@ export class BackupController {
   constructor(private readonly backups: BackupService) {}
 
   @Post()
-  create(@CurrentUser() currentUser: AuthenticatedUser): Promise<BackupSummary> {
+  create(
+    @CurrentUser() currentUser: AuthenticatedUser,
+  ): Promise<BackupSummary> {
     return this.backups.create(currentUser.id);
   }
 
   @Get()
   @Header('Cache-Control', 'no-store')
-  list(@CurrentUser() currentUser: AuthenticatedUser): Promise<BackupSummary[]> {
+  list(
+    @CurrentUser() currentUser: AuthenticatedUser,
+  ): Promise<BackupSummary[]> {
     return this.backups.list(currentUser.id);
   }
 

@@ -69,8 +69,16 @@ export default function PlanPage() {
           value={tab}
           onChange={setTab}
           items={[
-            { value: 'bills', label: t('tabs.bills'), testId: 'plan-tab-bills' },
-            { value: 'income', label: t('tabs.income'), testId: 'plan-tab-income' },
+            {
+              value: 'bills',
+              label: t('tabs.bills'),
+              testId: 'plan-tab-bills',
+            },
+            {
+              value: 'income',
+              label: t('tabs.income'),
+              testId: 'plan-tab-income',
+            },
             {
               value: 'semesters',
               label: t('tabs.semesters'),
@@ -99,7 +107,9 @@ function BillsTab() {
   const categories = useMemo(
     () =>
       [...data.categories]
-        .filter((category) => category.kind === 'expense' && !category.isArchived)
+        .filter(
+          (category) => category.kind === 'expense' && !category.isArchived,
+        )
         .sort((a, b) => a.sortOrder - b.sortOrder),
     [data.categories],
   );
@@ -138,7 +148,9 @@ function BillsTab() {
   const [editAmount, setEditAmount] = useState('');
   const [editCadence, setEditCadence] = useState<Cadence>('monthly');
   const [editNextDue, setEditNextDue] = useState(today);
-  const [editCategory, setEditCategory] = useState(categories[0]?.key ?? 'other');
+  const [editCategory, setEditCategory] = useState(
+    categories[0]?.key ?? 'other',
+  );
   const [editErrors, setEditErrors] = useState<{
     name?: string;
     amount?: string;
@@ -256,10 +268,7 @@ function BillsTab() {
           }
         />
         {effectiveBills.length === 0 ? (
-          <EmptyState
-            title={t('bills.emptyTitle')}
-            body={t('bills.empty')}
-          />
+          <EmptyState title={t('bills.emptyTitle')} body={t('bills.empty')} />
         ) : (
           <ul className="grid gap-2" data-testid="plan-bills-list">
             {effectiveBills.map((bill) => (
@@ -275,7 +284,9 @@ function BillsTab() {
                     </span>
                     <span
                       className={`chip ${
-                        bill.source === 'detected' ? 'chip-main' : 'chip-neutral'
+                        bill.source === 'detected'
+                          ? 'chip-main'
+                          : 'chip-neutral'
                       }`}
                     >
                       {bill.source === 'detected'
@@ -283,7 +294,9 @@ function BillsTab() {
                         : t('bills.scheduled')}
                     </span>
                     {!bill.isActive ? (
-                      <span className="chip chip-neutral">{t('bills.paused')}</span>
+                      <span className="chip chip-neutral">
+                        {t('bills.paused')}
+                      </span>
                     ) : null}
                   </div>
                   <p className="mt-1 text-xs text-muted">
@@ -348,7 +361,9 @@ function BillsTab() {
                           })
                         }
                       >
-                        {bill.isActive ? t('bills.pauseShort') : t('bills.resumeShort')}
+                        {bill.isActive
+                          ? t('bills.pauseShort')
+                          : t('bills.resumeShort')}
                       </Button>
                       <Button
                         variant="ghost"
@@ -357,7 +372,9 @@ function BillsTab() {
                         loading={busy === `delete-${bill.id}`}
                         onClick={() =>
                           void runAction(`delete-${bill.id}`, async () => {
-                            await actions.deleteRecurringItem(bill.scheduledId!);
+                            await actions.deleteRecurringItem(
+                              bill.scheduledId!,
+                            );
                             setStatus({
                               tone: 'success',
                               text: t('bills.removed'),
@@ -387,7 +404,9 @@ function BillsTab() {
                     </Button>
                   )}
                 </div>
-                {bill.source === 'scheduled' && bill.scheduledId && editingId === bill.id ? (
+                {bill.source === 'scheduled' &&
+                bill.scheduledId &&
+                editingId === bill.id ? (
                   <form
                     className="grid gap-3 border-t border-border-subtle pt-3 sm:col-span-2"
                     onSubmit={(event) => void saveBillEdit(event, bill)}
@@ -419,7 +438,9 @@ function BillsTab() {
                           inputMode="decimal"
                           value={editAmount}
                           data-testid="bill-edit-amount"
-                          onChange={(event) => setEditAmount(event.target.value)}
+                          onChange={(event) =>
+                            setEditAmount(event.target.value)
+                          }
                         />
                       </Field>
                       <Field
@@ -453,7 +474,9 @@ function BillsTab() {
                           type="date"
                           value={editNextDue}
                           data-testid="bill-edit-due"
-                          onChange={(event) => setEditNextDue(event.target.value)}
+                          onChange={(event) =>
+                            setEditNextDue(event.target.value)
+                          }
                         />
                       </Field>
                       <Field
@@ -465,7 +488,9 @@ function BillsTab() {
                           className="input"
                           value={editCategory}
                           data-testid="bill-edit-category"
-                          onChange={(event) => setEditCategory(event.target.value)}
+                          onChange={(event) =>
+                            setEditCategory(event.target.value)
+                          }
                         >
                           {categories.map((category) => (
                             <option key={category.id} value={category.key}>
@@ -497,7 +522,9 @@ function BillsTab() {
         )}
         {dismissedDetected.length > 0 ? (
           <div className="border-t border-border-subtle pt-3">
-            <p className="text-[13px] text-muted">{t('bills.dismissedTitle')}</p>
+            <p className="text-[13px] text-muted">
+              {t('bills.dismissedTitle')}
+            </p>
             <ul className="mt-2 grid gap-1">
               {dismissedDetected.map((bill) => (
                 <li
@@ -511,7 +538,10 @@ function BillsTab() {
                     onClick={() =>
                       void runAction(`restore-${bill.id}`, async () => {
                         await actions.restoreDetected(bill.key);
-                        setStatus({ tone: 'success', text: t('bills.restored') });
+                        setStatus({
+                          tone: 'success',
+                          text: t('bills.restored'),
+                        });
                       })
                     }
                   >
@@ -525,10 +555,21 @@ function BillsTab() {
       </Card>
 
       <Card className="grid gap-4 p-4 sm:p-5">
-        <SectionTitle title={t('bills.form.title')} hint={t('bills.detectHint')} />
-        <form className="grid gap-3" onSubmit={(event) => void handleAdd(event)} noValidate>
+        <SectionTitle
+          title={t('bills.form.title')}
+          hint={t('bills.detectHint')}
+        />
+        <form
+          className="grid gap-3"
+          onSubmit={(event) => void handleAdd(event)}
+          noValidate
+        >
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label={t('bills.form.name')} htmlFor="bill-name" error={errors.name}>
+            <Field
+              label={t('bills.form.name')}
+              htmlFor="bill-name"
+              error={errors.name}
+            >
               <input
                 id="bill-name"
                 className="input"
@@ -568,7 +609,11 @@ function BillsTab() {
                 ))}
               </select>
             </Field>
-            <Field label={t('bills.form.nextDueOn')} htmlFor="bill-due" error={errors.date}>
+            <Field
+              label={t('bills.form.nextDueOn')}
+              htmlFor="bill-due"
+              error={errors.date}
+            >
               <input
                 id="bill-due"
                 className="input"
@@ -588,7 +633,9 @@ function BillsTab() {
               >
                 {categories.map((category) => (
                   <option key={category.id} value={category.key}>
-                    {tc(`categories.${category.key}`, { defaultValue: category.name })}
+                    {tc(`categories.${category.key}`, {
+                      defaultValue: category.name,
+                    })}
                   </option>
                 ))}
               </select>
@@ -633,7 +680,8 @@ function IncomeTab() {
   const monthlyIncome = data.incomeSources
     .filter((source) => source.isActive)
     .reduce(
-      (sum, source) => sum + normalizeMonthly(source.amountMinor, source.cadence),
+      (sum, source) =>
+        sum + normalizeMonthly(source.amountMinor, source.cadence),
       0,
     );
 
@@ -748,7 +796,9 @@ function IncomeTab() {
                       {source.name}
                     </span>
                     {!source.isActive ? (
-                      <span className="chip chip-neutral">{t('income.paused')}</span>
+                      <span className="chip chip-neutral">
+                        {t('income.paused')}
+                      </span>
                     ) : null}
                   </div>
                   <p className="mt-1 text-xs text-muted">
@@ -797,7 +847,10 @@ function IncomeTab() {
                     onClick={() =>
                       void runAction(`delete-${source.id}`, async () => {
                         await actions.deleteIncomeSource(source.id);
-                        setStatus({ tone: 'success', text: t('income.removed') });
+                        setStatus({
+                          tone: 'success',
+                          text: t('income.removed'),
+                        });
                       })
                     }
                   >
@@ -836,7 +889,9 @@ function IncomeTab() {
                           inputMode="decimal"
                           value={editAmount}
                           data-testid="income-edit-amount"
-                          onChange={(event) => setEditAmount(event.target.value)}
+                          onChange={(event) =>
+                            setEditAmount(event.target.value)
+                          }
                         />
                       </Field>
                       <Field
@@ -882,9 +937,17 @@ function IncomeTab() {
 
       <Card className="grid gap-4 p-4 sm:p-5">
         <SectionTitle title={t('income.form.title')} />
-        <form className="grid gap-3" onSubmit={(event) => void handleAdd(event)} noValidate>
+        <form
+          className="grid gap-3"
+          onSubmit={(event) => void handleAdd(event)}
+          noValidate
+        >
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label={t('income.form.name')} htmlFor="income-name" error={errors.name}>
+            <Field
+              label={t('income.form.name')}
+              htmlFor="income-name"
+              error={errors.name}
+            >
               <input
                 id="income-name"
                 className="input"
@@ -957,7 +1020,9 @@ function SemestersTab() {
   const categories = useMemo(
     () =>
       [...data.categories]
-        .filter((category) => category.kind === 'expense' && !category.isArchived)
+        .filter(
+          (category) => category.kind === 'expense' && !category.isArchived,
+        )
         .sort((a, b) => a.sortOrder - b.sortOrder),
     [data.categories],
   );
@@ -981,7 +1046,9 @@ function SemestersTab() {
   const [costName, setCostName] = useState('');
   const [costAmount, setCostAmount] = useState('');
   const [costDueOn, setCostDueOn] = useState(today);
-  const [costCategory, setCostCategory] = useState(categories[0]?.key ?? 'other');
+  const [costCategory, setCostCategory] = useState(
+    categories[0]?.key ?? 'other',
+  );
   const [costErrors, setCostErrors] = useState<{
     name?: string;
     amount?: string;
@@ -994,7 +1061,11 @@ function SemestersTab() {
     setStatus(null);
     const nextErrors: { label?: string; dates?: string } = {};
     if (!periodLabel.trim()) nextErrors.label = t('semesters.errors.label');
-    if (!isIsoDate(periodStart) || !isIsoDate(periodEnd) || periodEnd <= periodStart) {
+    if (
+      !isIsoDate(periodStart) ||
+      !isIsoDate(periodEnd) ||
+      periodEnd <= periodStart
+    ) {
       nextErrors.dates = t('semesters.errors.dates');
     }
     if (Object.keys(nextErrors).length > 0) {
@@ -1086,7 +1157,11 @@ function SemestersTab() {
       ) : (
         <div className="grid gap-3" data-testid="plan-semesters">
           {plans.map(({ period, status: periodStatus, summary, bigCosts }) => (
-            <Card key={period.id} className="grid gap-3 p-4 sm:p-5" data-testid="semester-row">
+            <Card
+              key={period.id}
+              className="grid gap-3 p-4 sm:p-5"
+              data-testid="semester-row"
+            >
               <SectionTitle
                 title={period.label}
                 hint={format.monthRange(period.startsOn, period.endsOn)}
@@ -1094,7 +1169,9 @@ function SemestersTab() {
                   <div className="flex items-center gap-2">
                     <span
                       className={`chip ${
-                        periodStatus === 'current' ? 'chip-main' : 'chip-neutral'
+                        periodStatus === 'current'
+                          ? 'chip-main'
+                          : 'chip-neutral'
                       }`}
                     >
                       {t(`semesters.status.${periodStatus}`)}
@@ -1103,7 +1180,9 @@ function SemestersTab() {
                       variant="ghost"
                       icon={<Trash2 size={15} aria-hidden />}
                       aria-label={`${t('semesters.deletePeriod')}: ${period.label}`}
-                      onClick={() => setConfirm({ kind: 'period', id: period.id })}
+                      onClick={() =>
+                        setConfirm({ kind: 'period', id: period.id })
+                      }
                     >
                       {tc('actions.delete')}
                     </Button>
@@ -1112,21 +1191,33 @@ function SemestersTab() {
               />
               <dl className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <dt className="text-xs text-muted">{t('semesters.summary.total')}</dt>
+                  <dt className="text-xs text-muted">
+                    {t('semesters.summary.total')}
+                  </dt>
                   <dd className="money mt-0.5 text-lg font-semibold">
                     {format.money(summary.totalBigCostsMinor, summary.currency)}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-muted">{t('semesters.summary.unpaid')}</dt>
+                  <dt className="text-xs text-muted">
+                    {t('semesters.summary.unpaid')}
+                  </dt>
                   <dd className="money mt-0.5 text-lg font-semibold">
-                    {format.money(summary.unpaidBigCostsMinor, summary.currency)}
+                    {format.money(
+                      summary.unpaidBigCostsMinor,
+                      summary.currency,
+                    )}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-muted">{t('semesters.summary.setAside')}</dt>
+                  <dt className="text-xs text-muted">
+                    {t('semesters.summary.setAside')}
+                  </dt>
                   <dd className="money mt-0.5 text-lg font-semibold">
-                    {format.money(summary.monthlySetAsideMinor, summary.currency)}
+                    {format.money(
+                      summary.monthlySetAsideMinor,
+                      summary.currency,
+                    )}
                   </dd>
                   <p className="text-xs text-muted">
                     {t('semesters.summary.monthsLeft', {
@@ -1135,7 +1226,9 @@ function SemestersTab() {
                   </p>
                 </div>
                 <div>
-                  <dt className="text-xs text-muted">{t('semesters.summary.income')}</dt>
+                  <dt className="text-xs text-muted">
+                    {t('semesters.summary.income')}
+                  </dt>
                   <dd className="money mt-0.5 text-lg font-semibold">
                     {format.money(summary.incomeMinor, summary.currency)}
                   </dd>
@@ -1146,7 +1239,9 @@ function SemestersTab() {
                   </p>
                 </div>
                 <div>
-                  <dt className="text-xs text-muted">{t('semesters.summary.remaining')}</dt>
+                  <dt className="text-xs text-muted">
+                    {t('semesters.summary.remaining')}
+                  </dt>
                   <dd
                     className={`money mt-0.5 text-lg font-semibold ${
                       summary.remainingMinor < 0 ? 'text-danger' : ''
@@ -1157,9 +1252,13 @@ function SemestersTab() {
                 </div>
               </dl>
               <div className="border-t border-border-subtle pt-3">
-                <h3 className="text-sm font-semibold">{t('semesters.bigCosts')}</h3>
+                <h3 className="text-sm font-semibold">
+                  {t('semesters.bigCosts')}
+                </h3>
                 {bigCosts.length === 0 ? (
-                  <p className="mt-1 text-sm text-muted">{t('semesters.noBigCosts')}</p>
+                  <p className="mt-1 text-sm text-muted">
+                    {t('semesters.noBigCosts')}
+                  </p>
                 ) : (
                   <ul className="mt-2 grid gap-2">
                     {bigCosts.map((cost) => (
@@ -1175,7 +1274,9 @@ function SemestersTab() {
                               {cost.name}
                             </p>
                             <p className="text-xs text-muted">
-                              {t('semesters.due', { date: format.date(cost.dueOn) })}
+                              {t('semesters.due', {
+                                date: format.date(cost.dueOn),
+                              })}
                               {!cost.isPaid && cost.dueOn < today
                                 ? ` · ${t('semesters.overdue')}`
                                 : ''}
@@ -1216,7 +1317,9 @@ function SemestersTab() {
                             variant="ghost"
                             icon={<Trash2 size={15} aria-hidden />}
                             aria-label={`${tc('actions.delete')}: ${cost.name}`}
-                            onClick={() => setConfirm({ kind: 'cost', id: cost.id })}
+                            onClick={() =>
+                              setConfirm({ kind: 'cost', id: cost.id })
+                            }
                           >
                             {tc('actions.delete')}
                           </Button>
@@ -1254,7 +1357,10 @@ function SemestersTab() {
               />
             </Field>
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label={t('semesters.form.startsOn')} htmlFor="period-start">
+              <Field
+                label={t('semesters.form.startsOn')}
+                htmlFor="period-start"
+              >
                 <input
                   id="period-start"
                   className="input"
@@ -1306,7 +1412,10 @@ function SemestersTab() {
               onSubmit={(event) => void handleAddCost(event)}
               noValidate
             >
-              <Field label={t('semesters.costForm.period')} htmlFor="bigcost-period">
+              <Field
+                label={t('semesters.costForm.period')}
+                htmlFor="bigcost-period"
+              >
                 <select
                   id="bigcost-period"
                   className="input"
@@ -1365,7 +1474,10 @@ function SemestersTab() {
                     onChange={(event) => setCostDueOn(event.target.value)}
                   />
                 </Field>
-                <Field label={t('semesters.costForm.category')} htmlFor="bigcost-category">
+                <Field
+                  label={t('semesters.costForm.category')}
+                  htmlFor="bigcost-category"
+                >
                   <select
                     id="bigcost-category"
                     className="input"

@@ -28,15 +28,19 @@ export default function SettingsPage() {
   const today = todayLocalIso();
 
   const [balanceInput, setBalanceInput] = useState(() =>
-    account ? minorToAmountInput(account.openingBalanceMinor, account.currency) : '',
+    account
+      ? minorToAmountInput(account.openingBalanceMinor, account.currency)
+      : '',
   );
   const [balanceError, setBalanceError] = useState<string | null>(null);
-  const [balanceStatus, setBalanceStatus] = useState<
-    { tone: 'success' | 'error'; text: string } | null
-  >(null);
-  const [dataStatus, setDataStatus] = useState<
-    { tone: 'success' | 'error'; text: string } | null
-  >(null);
+  const [balanceStatus, setBalanceStatus] = useState<{
+    tone: 'success' | 'error';
+    text: string;
+  } | null>(null);
+  const [dataStatus, setDataStatus] = useState<{
+    tone: 'success' | 'error';
+    text: string;
+  } | null>(null);
   const [accountError, setAccountError] = useState<string | null>(null);
   const [signingOut, setSigningOut] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);

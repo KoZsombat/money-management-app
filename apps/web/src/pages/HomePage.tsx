@@ -25,7 +25,10 @@ import {
   todayLocalIso,
   type Currency,
 } from '@mm/shared';
-import { SafeSpendGauge, type SafeSpendStatus } from '../components/SafeSpendGauge';
+import {
+  SafeSpendGauge,
+  type SafeSpendStatus,
+} from '../components/SafeSpendGauge';
 import { TransactionRow } from '../components/TransactionRow';
 import {
   Button,
@@ -171,11 +174,13 @@ export default function HomePage() {
             aria-label={hidden ? t('showAmounts') : t('hideAmounts')}
             aria-pressed={hidden}
             data-testid="toggle-hide-amounts"
-            onClick={() =>
-              void actions.updatePrefs({ hiddenAmounts: !hidden })
-            }
+            onClick={() => void actions.updatePrefs({ hiddenAmounts: !hidden })}
           >
-            {hidden ? <EyeOff size={18} aria-hidden /> : <Eye size={18} aria-hidden />}
+            {hidden ? (
+              <EyeOff size={18} aria-hidden />
+            ) : (
+              <Eye size={18} aria-hidden />
+            )}
           </button>
         </div>
 
@@ -247,7 +252,10 @@ export default function HomePage() {
           <Card className="p-4">
             <SectionTitle title={t('quick.title')} />
             <div className="grid grid-cols-2 gap-2">
-              <Link to="/transactions/new" className="quick-tile quick-tile-main">
+              <Link
+                to="/transactions/new"
+                className="quick-tile quick-tile-main"
+              >
                 <span className="quick-tile-icon">
                   <Plus size={18} aria-hidden />
                 </span>
@@ -281,7 +289,11 @@ export default function HomePage() {
                   setAffordError(null);
                 }}
               />
-              <Button type="submit" variant="secondary" data-testid="afford-submit">
+              <Button
+                type="submit"
+                variant="secondary"
+                data-testid="afford-submit"
+              >
                 {t('afford.check')}
               </Button>
             </form>
@@ -316,9 +328,7 @@ export default function HomePage() {
               title={t('alerts.title')}
               aside={
                 alerts.length > 0 ? (
-                  <span className="chip chip-accent">
-                    {alerts.length}
-                  </span>
+                  <span className="chip chip-accent">{alerts.length}</span>
                 ) : null
               }
             />
@@ -471,7 +481,9 @@ export default function HomePage() {
               data-testid="forecast-verdict"
             >
               {forecast.runsOutOn
-                ? t('forecast.runsOut', { date: format.date(forecast.runsOutOn) })
+                ? t('forecast.runsOut', {
+                    date: format.date(forecast.runsOutOn),
+                  })
                 : forecast.shortfallMinor > 0
                   ? t('forecast.shortfall', {
                       amount: money(forecast.shortfallMinor),
@@ -510,7 +522,9 @@ export default function HomePage() {
                       </span>
                       <span
                         className={`chip ${
-                          bill.source === 'detected' ? 'chip-main' : 'chip-neutral'
+                          bill.source === 'detected'
+                            ? 'chip-main'
+                            : 'chip-neutral'
                         }`}
                       >
                         {bill.source === 'detected'
@@ -573,7 +587,10 @@ export default function HomePage() {
           </Card>
 
           <Card className="p-4">
-            <SectionTitle title={t('baseline.title')} hint={t('baseline.hint')} />
+            <SectionTitle
+              title={t('baseline.title')}
+              hint={t('baseline.hint')}
+            />
             <dl className="grid">
               <div className="ledger-row text-sm">
                 <dt className="text-muted">{t('baseline.income')}</dt>

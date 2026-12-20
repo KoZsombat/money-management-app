@@ -20,7 +20,9 @@ export const DEFAULT_CATEGORY_DEFS: DefaultCategory[] = [
   { key: 'refund', name: 'Refund', kind: 'income', sortOrder: 10 },
 ];
 
-export function buildDefaultCategories(now = new Date().toISOString()): LocalCategory[] {
+export function buildDefaultCategories(
+  now = new Date().toISOString(),
+): LocalCategory[] {
   return DEFAULT_CATEGORY_DEFS.map((definition) => ({
     id: crypto.randomUUID(),
     updatedAt: now,

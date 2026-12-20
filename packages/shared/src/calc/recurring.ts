@@ -107,7 +107,9 @@ export function detectRecurring(
   for (const transaction of transactions) {
     if (transaction.deletedAt || transaction.kind !== 'expense') continue;
     if (transaction.amountMinor <= 0) continue;
-    const key = normalizeMerchant(transaction.merchant ?? transaction.note ?? '');
+    const key = normalizeMerchant(
+      transaction.merchant ?? transaction.note ?? '',
+    );
     if (!key) continue;
     const list = groups.get(key);
     if (list) list.push(transaction);
@@ -152,7 +154,8 @@ export function detectRecurring(
     const previousAmountMinor = previous?.amountMinor ?? null;
     const rawIncrease =
       previousAmountMinor && previousAmountMinor > 0
-        ? ((latest.amountMinor - previousAmountMinor) / previousAmountMinor) * 100
+        ? ((latest.amountMinor - previousAmountMinor) / previousAmountMinor) *
+          100
         : null;
     const priceIncrease = rawIncrease !== null && rawIncrease >= 5;
     const priceIncreasePercent =

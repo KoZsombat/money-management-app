@@ -1,7 +1,12 @@
 import type { CategoryKind, Currency } from '../schemas/enums.js';
 import { categorize } from './categories.js';
 import { daysInMonth, isIsoDate, todayLocalIso } from './dates.js';
-import { fnv1a, normalizeMerchant, normalizeText, parseAmountToMinor } from './money.js';
+import {
+  fnv1a,
+  normalizeMerchant,
+  normalizeText,
+  parseAmountToMinor,
+} from './money.js';
 
 export type CsvDelimiter = ',' | ';' | '\t';
 
@@ -87,17 +92,61 @@ export function parseCsv(text: string): {
 }
 
 const HEADER_PATTERNS: Record<keyof CsvMapping, string[]> = {
-  date: ['date', 'datum', 'bookingdate', 'transactiondate', 'valuedate', 'konyvelesdatuma', 'tranzakciodatum'],
+  date: [
+    'date',
+    'datum',
+    'bookingdate',
+    'transactiondate',
+    'valuedate',
+    'konyvelesdatuma',
+    'tranzakciodatum',
+  ],
   amount: ['amount', 'osszeg', 'value', 'ertek', 'sum', 'transactionamount'],
-  description: ['description', 'leiras', 'merchant', 'payee', 'name', 'partner', 'kereskedo', 'narrative', 'memo', 'details', 'reszletek', 'transaction', 'tranzakcio', 'kozlemeny', 'subject', 'text', 'szoveg'],
+  description: [
+    'description',
+    'leiras',
+    'merchant',
+    'payee',
+    'name',
+    'partner',
+    'kereskedo',
+    'narrative',
+    'memo',
+    'details',
+    'reszletek',
+    'transaction',
+    'tranzakcio',
+    'kozlemeny',
+    'subject',
+    'text',
+    'szoveg',
+  ],
   currency: ['currency', 'penznem', 'deviza'],
   type: ['type', 'tipus', 'direction', 'irany', 'transactiontype', 'crdr'],
-  debit: ['debit', 'terheles', 'kiadas', 'withdrawal', 'koltes', 'outflow', 'money out'],
-  credit: ['credit', 'jovairas', 'bevetel', 'deposit', 'bejovo', 'inflow', 'money in'],
+  debit: [
+    'debit',
+    'terheles',
+    'kiadas',
+    'withdrawal',
+    'koltes',
+    'outflow',
+    'money out',
+  ],
+  credit: [
+    'credit',
+    'jovairas',
+    'bevetel',
+    'deposit',
+    'bejovo',
+    'inflow',
+    'money in',
+  ],
 };
 
 export function inferCsvMapping(header: string[]): CsvMapping {
-  const normalized = header.map((cell) => normalizeText(cell).replace(/\s+/g, ''));
+  const normalized = header.map((cell) =>
+    normalizeText(cell).replace(/\s+/g, ''),
+  );
   const mapping: CsvMapping = {
     date: -1,
     amount: -1,
@@ -146,12 +195,12 @@ function parseCsvDate(raw: string): string | null {
   if (!value) return null;
   if (isIsoDate(value)) return value;
 
-  let match = value.match(/^(\d{4})[.\/](\d{1,2})[.\/](\d{1,2})$/);
+  let match = value.match(/^(\d{4})[./](\d{1,2})[./](\d{1,2})$/);
   if (match) {
     const iso = `${match[1]}-${String(Number(match[2])).padStart(2, '0')}-${String(Number(match[3])).padStart(2, '0')}`;
     return isIsoDate(iso) ? iso : null;
   }
-  match = value.match(/^(\d{1,2})[.\/](\d{1,2})[.\/](\d{4})$/);
+  match = value.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})$/);
   if (match) {
     const first = Number(match[1]);
     const second = Number(match[2]);
@@ -170,18 +219,50 @@ function parseCsvCurrency(raw: string, fallback: Currency): Currency | null {
   const value = raw.trim();
   if (!value) return fallback;
   if (/^(huf|ft)$/i.test(value) || /ft|forint/i.test(value)) return 'HUF';
-  if (/^(eur|€)$/i.test(value) || /eur/i.test(value) || value.includes('€')) return 'EUR';
-  if (/^(usd|\$)$/i.test(value) || /usd/i.test(value) || value.includes('$')) return 'USD';
+  if (/^(eur|€)$/i.test(value) || /eur/i.test(value) || value.includes('€'))
+    return 'EUR';
+  if (/^(usd|\$)$/i.test(value) || /usd/i.test(value) || value.includes('$'))
+    return 'USD';
   return null;
 }
 
 function looksIncomeType(raw: string): boolean | null {
   const value = normalizeText(raw);
   if (!value) return null;
-  const income = ['credit', 'income', 'jovairas', 'bevetel', 'deposit', 'inflow', 'cr', 'be', 'in'];
-  const expense = ['debit', 'expense', 'kiadas', 'terheles', 'withdrawal', 'outflow', 'dr', 'ki', 'out'];
-  if (income.some((token) => value === token || ` ${value} `.includes(` ${token} `))) return true;
-  if (expense.some((token) => value === token || ` ${value} `.includes(` ${token} `))) return false;
+  const income = [
+    'credit',
+    'income',
+    'jovairas',
+    'bevetel',
+    'deposit',
+    'inflow',
+    'cr',
+    'be',
+    'in',
+  ];
+  const expense = [
+    'debit',
+    'expense',
+    'kiadas',
+    'terheles',
+    'withdrawal',
+    'outflow',
+    'dr',
+    'ki',
+    'out',
+  ];
+  if (
+    income.some(
+      (token) => value === token || ` ${value} `.includes(` ${token} `),
+    )
+  )
+    return true;
+  if (
+    expense.some(
+      (token) => value === token || ` ${value} `.includes(` ${token} `),
+    )
+  )
+    return false;
   return null;
 }
 
@@ -190,7 +271,8 @@ export function mapCsvRow(
   mapping: CsvMapping,
   options?: { defaultCurrency?: Currency; today?: string },
 ): CsvRowResult {
-  const cell = (index: number): string => (index >= 0 ? (row[index] ?? '').trim() : '');
+  const cell = (index: number): string =>
+    index >= 0 ? (row[index] ?? '').trim() : '';
 
   const occurredOn = parseCsvDate(cell(mapping.date));
   if (!occurredOn) return { ok: false, reason: 'date' };

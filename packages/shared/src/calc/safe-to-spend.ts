@@ -52,7 +52,10 @@ export function computeBalance(
   }
   for (const transaction of transactions) {
     if (transaction.deletedAt) continue;
-    balance += transaction.kind === 'income' ? transaction.amountMinor : -transaction.amountMinor;
+    balance +=
+      transaction.kind === 'income'
+        ? transaction.amountMinor
+        : -transaction.amountMinor;
   }
   return balance;
 }
@@ -131,8 +134,7 @@ export function computeSafeToSpend(input: {
     input.bills[0]?.currency ??
     input.bigCosts[0]?.currency ??
     'HUF';
-  const safeToSpendMinor =
-    input.balanceMinor - recurringMinor - bigCostsMinor;
+  const safeToSpendMinor = input.balanceMinor - recurringMinor - bigCostsMinor;
   const dailyAllowanceMinor =
     safeToSpendMinor > 0 ? Math.floor(safeToSpendMinor / windowDays) : 0;
 
@@ -170,7 +172,8 @@ export function computeMonthlyBaseline(input: {
     monthlyIncomeMinor,
     fixedBillsMinor,
     setAsideMinor: input.setAsideMinor,
-    leftPerMonthMinor: monthlyIncomeMinor - fixedBillsMinor - input.setAsideMinor,
+    leftPerMonthMinor:
+      monthlyIncomeMinor - fixedBillsMinor - input.setAsideMinor,
     currency:
       input.currency ??
       input.incomeSources[0]?.currency ??

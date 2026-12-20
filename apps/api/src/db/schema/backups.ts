@@ -1,4 +1,12 @@
-import { bigint, index, integer, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import {
+  bigint,
+  index,
+  integer,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+} from 'drizzle-orm/pg-core';
 import { user } from './auth';
 
 /**
@@ -16,7 +24,9 @@ export const backups = pgTable(
     keyVersion: integer('key_version').notNull(),
     payload: text('payload').notNull(),
     byteSize: bigint('byte_size', { mode: 'number' }).notNull(),
-    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
   },
   (t) => [index('backups_user_created_idx').on(t.userId, t.createdAt)],
 );

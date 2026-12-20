@@ -29,8 +29,7 @@ export default function TransactionsPage() {
   const format = useFormat();
   const location = useLocation();
   const { data } = useAppData();
-  const noticeCode = (location.state as { notice?: NoticeCode } | null)
-    ?.notice;
+  const noticeCode = (location.state as { notice?: NoticeCode } | null)?.notice;
 
   const [kind, setKind] = useState<'all' | CategoryKind>('all');
   const [categoryKey, setCategoryKey] = useState('all');
@@ -44,7 +43,11 @@ export default function TransactionsPage() {
   );
 
   const hasFilters =
-    kind !== 'all' || categoryKey !== 'all' || from !== '' || to !== '' || query !== '';
+    kind !== 'all' ||
+    categoryKey !== 'all' ||
+    from !== '' ||
+    to !== '' ||
+    query !== '';
 
   const filtered = filterTransactions(data.transactions, {
     kind,
@@ -53,10 +56,7 @@ export default function TransactionsPage() {
     to: to || undefined,
     query,
   });
-  const totals = transactionTotals(
-    filtered,
-    data.profile?.currency ?? 'HUF',
-  );
+  const totals = transactionTotals(filtered, data.profile?.currency ?? 'HUF');
   const currency = data.profile?.currency ?? 'HUF';
   const hasAny = data.transactions.length > 0;
 
@@ -162,19 +162,28 @@ export default function TransactionsPage() {
         <dl className="grid divide-y divide-border-subtle sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           <div className="pb-3 sm:pb-0 sm:pr-4">
             <dt className="text-xs text-muted">{tc('ui.total')}</dt>
-            <dd className="money mt-1 text-xl font-semibold" data-testid="totals-count">
+            <dd
+              className="money mt-1 text-xl font-semibold"
+              data-testid="totals-count"
+            >
               {t('records', { count: totals.count })}
             </dd>
           </div>
           <div className="py-3 sm:px-4 sm:py-0">
             <dt className="text-xs text-muted">{t('expenses')}</dt>
-            <dd className="money mt-1 text-xl font-semibold" data-testid="totals-expenses">
+            <dd
+              className="money mt-1 text-xl font-semibold"
+              data-testid="totals-expenses"
+            >
               {format.money(totals.expensesMinor, currency)}
             </dd>
           </div>
           <div className="pt-3 sm:pl-4 sm:pt-0">
             <dt className="text-xs text-muted">{t('income')}</dt>
-            <dd className="money mt-1 text-xl font-semibold text-main" data-testid="totals-income">
+            <dd
+              className="money mt-1 text-xl font-semibold text-main"
+              data-testid="totals-income"
+            >
               {format.money(totals.incomeMinor, currency)}
             </dd>
           </div>
@@ -217,10 +226,7 @@ export default function TransactionsPage() {
         ) : (
           <ul data-testid="transactions-list">
             {filtered.map((transaction) => (
-              <TransactionRow
-                key={transaction.id}
-                transaction={transaction}
-              />
+              <TransactionRow key={transaction.id} transaction={transaction} />
             ))}
           </ul>
         )}

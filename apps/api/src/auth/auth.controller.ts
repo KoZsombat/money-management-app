@@ -7,14 +7,20 @@ import { AuthThrottlerGuard } from './auth-throttler.guard';
 @Controller('auth')
 @UseGuards(AuthThrottlerGuard)
 export class AuthController {
-  private readonly handler: (request: Request, response: Response) => Promise<void>;
+  private readonly handler: (
+    request: Request,
+    response: Response,
+  ) => Promise<void>;
 
   constructor(@Inject(AUTH) auth: AuthHandler) {
     this.handler = toNodeHandler(auth);
   }
 
   @All(['', '*path'])
-  async handle(@Req() request: Request, @Res() response: Response): Promise<void> {
+  async handle(
+    @Req() request: Request,
+    @Res() response: Response,
+  ): Promise<void> {
     await this.handler(request, response);
   }
 }

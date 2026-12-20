@@ -411,10 +411,7 @@ test('sync maps accounts, preferred balances and booked transactions', async (t)
 test('sync throws bank.not_ready when requisition is not linked', async (t) => {
   const fake = await startFakeGoCardless(t, (req, res) => {
     if (tokenHandler()(req, res)) return;
-    if (
-      req.method === 'GET' &&
-      req.url === '/api/v2/requisitions/req-new/'
-    ) {
+    if (req.method === 'GET' && req.url === '/api/v2/requisitions/req-new/') {
       json(res, 200, { id: 'req-new', status: 'CR', accounts: [] });
       return;
     }
@@ -672,11 +669,8 @@ async function expectHttpError(promiseFactory, status, code, checkBody) {
 }
 
 test('controller maps status, validation and provider errors', async () => {
-  const {
-    BankController,
-    BankSessionGuard,
-    requireBankSession,
-  } = await loadControllerModules();
+  const { BankController, BankSessionGuard, requireBankSession } =
+    await loadControllerModules();
 
   const unconfigured = createControllerFixture(BankController, {
     configured: false,

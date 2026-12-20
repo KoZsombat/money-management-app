@@ -81,24 +81,24 @@ Change `WEB_PORT` / `API_PORT` in the root `.env` to move the published ports. T
 
 React 19 + TypeScript + Vite 8 + Tailwind CSS 4 + Dexie 4 + i18next on the front; NestJS 11 + PostgreSQL + Drizzle ORM + Better Auth (and an env-gated GoCardless adapter) on the back. Shared Zod schemas and pure calculation/parsing modules live in `packages/shared`.
 
-| Where | What's there |
-| --- | --- |
-| `apps/web/src/pages` | Landing, auth, onboarding, home, import, transactions, plan, goals, settings |
-| `apps/web/src/lib/data.tsx`, `db.ts` | Per-user Dexie database, live state and typed actions |
-| `packages/shared/src/calc` | Safe-to-spend, recurring detection, parsers, forecast, goals, periods, alerts |
-| `packages/shared/src/schemas` | Shared Zod schemas, bank contracts |
-| `apps/api/src/bank` | GoCardless provider + auth-gated Nest endpoints |
-| `apps/api/src/config` | Validated environment schema and global config |
-| `apps/api/src/db` | Global Drizzle provider and schema |
-| `apps/api/src/auth` | Better Auth instance, route, session guard and auth throttling |
-| `apps/api/src/crypto` | Per-user AES-256 data-encryption keys wrapped by `BACKUP_MASTER_KEY` |
-| `apps/api/src/backup` | Encrypted per-user snapshots readable only with the user's key |
-| `apps/api/src/user` | Physical, cascading account deletion |
-| `apps/api/src/health` | Liveness and database readiness |
-| `apps/api/drizzle` | Migrations |
-| `compose.yaml` | Deployment stack |
-| `tests/` | Node test-runner suites for calc and the bank adapter |
-| `scripts/` | Env setup, auth check, browser smoke, ACCEPT |
+| Where                                | What's there                                                                  |
+| ------------------------------------ | ----------------------------------------------------------------------------- |
+| `apps/web/src/pages`                 | Landing, auth, onboarding, home, import, transactions, plan, goals, settings  |
+| `apps/web/src/lib/data.tsx`, `db.ts` | Per-user Dexie database, live state and typed actions                         |
+| `packages/shared/src/calc`           | Safe-to-spend, recurring detection, parsers, forecast, goals, periods, alerts |
+| `packages/shared/src/schemas`        | Shared Zod schemas, bank contracts                                            |
+| `apps/api/src/bank`                  | GoCardless provider + auth-gated Nest endpoints                               |
+| `apps/api/src/config`                | Validated environment schema and global config                                |
+| `apps/api/src/db`                    | Global Drizzle provider and schema                                            |
+| `apps/api/src/auth`                  | Better Auth instance, route, session guard and auth throttling                |
+| `apps/api/src/crypto`                | Per-user AES-256 data-encryption keys wrapped by `BACKUP_MASTER_KEY`          |
+| `apps/api/src/backup`                | Encrypted per-user snapshots readable only with the user's key                |
+| `apps/api/src/user`                  | Physical, cascading account deletion                                          |
+| `apps/api/src/health`                | Liveness and database readiness                                               |
+| `apps/api/drizzle`                   | Migrations                                                                    |
+| `compose.yaml`                       | Deployment stack                                                              |
+| `tests/`                             | Node test-runner suites for calc and the bank adapter                         |
+| `scripts/`                           | Env setup, auth check, browser smoke, ACCEPT                                  |
 
 ## Sync API
 
@@ -115,7 +115,16 @@ Both routes require the Better Auth session cookie and only ever touch the curre
 ```json
 {
   "changes": [
-    { "table": "accounts", "record": { "id": "…", "updatedAt": "…", "deletedAt": null, "syncState": "synced", "name": "Cash" } }
+    {
+      "table": "accounts",
+      "record": {
+        "id": "…",
+        "updatedAt": "…",
+        "deletedAt": null,
+        "syncState": "synced",
+        "name": "Cash"
+      }
+    }
   ],
   "cursor": 42,
   "hasMore": false
@@ -129,7 +138,17 @@ Use one cursor across all tables. The cursor is global because every domain tabl
 ```json
 {
   "changes": [
-    { "table": "accounts", "op": "upsert", "record": { "id": "…", "updatedAt": "…", "deletedAt": null, "syncState": "pending", "name": "Cash" } }
+    {
+      "table": "accounts",
+      "op": "upsert",
+      "record": {
+        "id": "…",
+        "updatedAt": "…",
+        "deletedAt": null,
+        "syncState": "pending",
+        "name": "Cash"
+      }
+    }
   ]
 }
 ```
@@ -140,7 +159,15 @@ Use one cursor across all tables. The cursor is global because every domain tabl
 {
   "cursor": 43,
   "applied": 1,
-  "rejected": [{ "index": 0, "table": "accounts", "id": "…", "reason": "stale", "message": "Record is not newer" }]
+  "rejected": [
+    {
+      "index": 0,
+      "table": "accounts",
+      "id": "…",
+      "reason": "stale",
+      "message": "Record is not newer"
+    }
+  ]
 }
 ```
 

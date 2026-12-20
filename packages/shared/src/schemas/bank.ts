@@ -62,6 +62,8 @@ export type BankInstitution = z.infer<typeof bankInstitutionSchema>;
 export type BankRequisitionInput = z.infer<typeof bankRequisitionInputSchema>;
 export type BankRequisition = z.infer<typeof bankRequisitionSchema>;
 export type BankAccount = z.infer<typeof bankAccountSchema>;
-export type BankImportedTransaction = z.infer<typeof bankImportedTransactionSchema>;
+export type BankImportedTransaction = z.infer<
+  typeof bankImportedTransactionSchema
+>;
 export type BankSyncResponse = z.infer<typeof bankSyncResponseSchema>;
 export type BankSyncRequest = z.infer<typeof bankSyncRequestSchema>;

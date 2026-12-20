@@ -26,4 +26,8 @@ export const cadence = pgEnum('cadence', [
 
 export const recurringKind = pgEnum('recurring_kind', ['expense', 'income']);
 
-export const goalStatus = pgEnum('goal_status', ['active', 'achieved', 'archived']);
+export const goalStatus = pgEnum('goal_status', [
+  'active',
+  'achieved',
+  'archived',
+]);

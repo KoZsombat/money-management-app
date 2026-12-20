@@ -21,21 +21,13 @@ import {
   type BankSyncResponse,
 } from '@mm/shared';
 import { BANK_PROVIDER, type BankProviderPort } from './bank-provider';
-import {
-  BankSessionGuard,
-  createBankHttpError,
-} from './bank-session.guard';
-import {
-  BankNotConfiguredError,
-  BankNotReadyError,
-} from './gocardless';
+import { BankSessionGuard, createBankHttpError } from './bank-session.guard';
+import { BankNotConfiguredError, BankNotReadyError } from './gocardless';
 
 @Controller('bank')
 @UseGuards(BankSessionGuard)
 export class BankController {
-  constructor(
-    @Inject(BANK_PROVIDER) private readonly bank: BankProviderPort,
-  ) {}
+  constructor(@Inject(BANK_PROVIDER) private readonly bank: BankProviderPort) {}
 
   @Get('status')
   status(): BankStatus {
@@ -48,7 +40,9 @@ export class BankController {
   ): Promise<BankInstitution[]> {
     this.requireConfigured();
     const raw = country === undefined ? 'HU' : country;
-    const normalized = (typeof raw === 'string' ? raw : '').trim().toUpperCase();
+    const normalized = (typeof raw === 'string' ? raw : '')
+      .trim()
+      .toUpperCase();
     if (!/^[A-Z]{2}$/.test(normalized)) {
       throw createBankHttpError(400, 'bank.invalid_country');
     }

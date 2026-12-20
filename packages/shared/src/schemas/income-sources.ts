@@ -16,8 +16,7 @@ const incomeSourceFields = {
 
 export const localIncomeSourceSchema =
   localRecordSchema.extend(incomeSourceFields);
-export const incomeSourceSchema =
-  serverRecordSchema.extend(incomeSourceFields);
+export const incomeSourceSchema = serverRecordSchema.extend(incomeSourceFields);
 export const incomeSourceInputSchema = z.object(incomeSourceFields);
 
 export type LocalIncomeSource = z.infer<typeof localIncomeSourceSchema>;

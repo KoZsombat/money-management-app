@@ -175,23 +175,38 @@ test('minor-unit amount parsing and merchant normalisation', () => {
   assert.equal(parseAmountToMinor('1,234.56', 'USD'), 123456);
   assert.equal(parseAmountToMinor('abc', 'HUF'), null);
   assert.equal(parseAmountToMinor('', 'HUF'), null);
-  assert.equal(normalizeMerchant('  LIDL  Magyarország! '), 'lidl magyarorszag');
+  assert.equal(
+    normalizeMerchant('  LIDL  Magyarország! '),
+    'lidl magyarorszag',
+  );
   assert.equal(normalizeMerchant(null), '');
 });
 
 test('category rules cover EN and HU keywords and income kinds', () => {
   assert.equal(categorize({ merchant: 'LIDL', kind: 'expense' }), 'food');
   assert.equal(categorize({ merchant: 'BKK', kind: 'expense' }), 'transport');
-  assert.equal(categorize({ note: 'December rent', kind: 'expense' }), 'housing');
+  assert.equal(
+    categorize({ note: 'December rent', kind: 'expense' }),
+    'housing',
+  );
   assert.equal(categorize({ merchant: 'Patika', kind: 'expense' }), 'health');
   assert.equal(categorize({ merchant: 'Libri', kind: 'expense' }), 'study');
   assert.equal(categorize({ merchant: 'Spotify', kind: 'expense' }), 'fun');
-  assert.equal(categorize({ merchant: 'Unknown shop', kind: 'expense' }), 'other');
-  assert.equal(categorize({ merchant: 'Part-time job', kind: 'income' }), 'salary');
+  assert.equal(
+    categorize({ merchant: 'Unknown shop', kind: 'expense' }),
+    'other',
+  );
+  assert.equal(
+    categorize({ merchant: 'Part-time job', kind: 'income' }),
+    'salary',
+  );
   assert.equal(categorize({ merchant: 'Gift', kind: 'income' }), 'gift');
   assert.equal(categorize({ merchant: 'Refund', kind: 'income' }), 'refund');
   assert.equal(categorize({ merchant: 'Lakbér', kind: 'expense' }), 'housing');
-  assert.equal(categorize({ merchant: 'Gyógyszertár', kind: 'expense' }), 'health');
+  assert.equal(
+    categorize({ merchant: 'Gyógyszertár', kind: 'expense' }),
+    'health',
+  );
 });
 
 test('cadence normalisation and occurrences in a 30-day window', () => {
@@ -203,26 +218,24 @@ test('cadence normalisation and occurrences in a 30-day window', () => {
   assert.equal(normalizeMonthly(12000, 'yearly'), 1000);
   assert.equal(normalizeMonthly(12000, 'irregular'), 0);
 
-  assert.deepEqual(
-    occurrencesWithin('2026-12-25', 'monthly', TODAY, 30),
-    ['2026-12-25'],
-  );
-  assert.deepEqual(
-    occurrencesWithin('2026-12-22', 'weekly', TODAY, 30),
-    ['2026-12-22', '2026-12-29', '2027-01-05', '2027-01-12', '2027-01-19'],
-  );
-  assert.deepEqual(
-    occurrencesWithin('2026-12-01', 'monthly', TODAY, 30),
-    ['2026-12-01', '2027-01-01'],
-  );
-  assert.deepEqual(
-    occurrencesWithin('2026-12-01', 'irregular', TODAY, 30),
-    ['2026-12-01'],
-  );
-  assert.deepEqual(
-    occurrencesWithin('2027-02-01', 'monthly', TODAY, 30),
-    [],
-  );
+  assert.deepEqual(occurrencesWithin('2026-12-25', 'monthly', TODAY, 30), [
+    '2026-12-25',
+  ]);
+  assert.deepEqual(occurrencesWithin('2026-12-22', 'weekly', TODAY, 30), [
+    '2026-12-22',
+    '2026-12-29',
+    '2027-01-05',
+    '2027-01-12',
+    '2027-01-19',
+  ]);
+  assert.deepEqual(occurrencesWithin('2026-12-01', 'monthly', TODAY, 30), [
+    '2026-12-01',
+    '2027-01-01',
+  ]);
+  assert.deepEqual(occurrencesWithin('2026-12-01', 'irregular', TODAY, 30), [
+    '2026-12-01',
+  ]);
+  assert.deepEqual(occurrencesWithin('2027-02-01', 'monthly', TODAY, 30), []);
 
   assert.equal(nextDueAfterPaid('2026-12-18', 'monthly', TODAY), '2027-01-18');
   assert.equal(nextDueAfterPaid('2026-12-20', 'monthly', TODAY), '2027-01-20');
@@ -304,7 +317,12 @@ test('CSV parser handles quoted cells, delimiters, mapping and row errors', () =
   );
   assert.equal(quoted.rows[1][2], 'LIDL, Budapest');
 
-  const mapping = inferCsvMapping(['Date', 'Amount', 'Description', 'Currency']);
+  const mapping = inferCsvMapping([
+    'Date',
+    'Amount',
+    'Description',
+    'Currency',
+  ]);
   assert.equal(mapping.date, 0);
   assert.equal(mapping.amount, 1);
   assert.equal(mapping.description, 2);
@@ -319,7 +337,12 @@ test('CSV parser handles quoted cells, delimiters, mapping and row errors', () =
   assert.equal(huMapping.description, 2);
   assert.equal(huMapping.currency, 3);
 
-  const splitMapping = inferCsvMapping(['Date', 'Debit', 'Credit', 'Description']);
+  const splitMapping = inferCsvMapping([
+    'Date',
+    'Debit',
+    'Credit',
+    'Description',
+  ]);
   assert.equal(splitMapping.amount, -1);
   assert.equal(splitMapping.debit, 1);
   assert.equal(splitMapping.credit, 2);
@@ -338,11 +361,10 @@ test('CSV parser handles quoted cells, delimiters, mapping and row errors', () =
   assert.equal(row.candidate.categoryKey, 'food');
   assert.match(row.candidate.importHash, /^csv:/);
 
-  const eurRow = mapCsvRow(
-    ['2026-12-01', '12.50', 'Cafe', 'EUR'],
-    mapping,
-    { defaultCurrency: 'HUF', today: TODAY },
-  );
+  const eurRow = mapCsvRow(['2026-12-01', '12.50', 'Cafe', 'EUR'], mapping, {
+    defaultCurrency: 'HUF',
+    today: TODAY,
+  });
   assert.equal(eurRow.ok, true);
   assert.equal(eurRow.candidate.amountMinor, 1250);
   assert.equal(eurRow.candidate.currency, 'EUR');
@@ -383,16 +405,14 @@ test('CSV parser handles quoted cells, delimiters, mapping and row errors', () =
     { ok: false, reason: 'amount' },
   );
 
-  const a = mapCsvRow(
-    ['2026-12-01', '-4500', 'Lidl', 'HUF'],
-    mapping,
-    { defaultCurrency: 'HUF', today: TODAY },
-  ).candidate;
-  const b = mapCsvRow(
-    ['2026-12-02', '-1200', 'BKK', 'HUF'],
-    mapping,
-    { defaultCurrency: 'HUF', today: TODAY },
-  ).candidate;
+  const a = mapCsvRow(['2026-12-01', '-4500', 'Lidl', 'HUF'], mapping, {
+    defaultCurrency: 'HUF',
+    today: TODAY,
+  }).candidate;
+  const b = mapCsvRow(['2026-12-02', '-1200', 'BKK', 'HUF'], mapping, {
+    defaultCurrency: 'HUF',
+    today: TODAY,
+  }).candidate;
   const dedup = dedupeCandidates([a.importHash], [a, b, b]);
   assert.equal(dedup.accepted.length, 1);
   assert.equal(dedup.duplicates, 2);
@@ -430,19 +450,69 @@ test('CSV parser handles quoted cells, delimiters, mapping and row errors', () =
 
 test('recurring detection finds subscriptions, price rises, ignores groceries', () => {
   const txs = [
-    tx({ merchant: 'Spotify', amountMinor: 2500, categoryKey: 'fun', occurredOn: '2026-10-12' }),
-    tx({ merchant: 'Spotify', amountMinor: 2500, categoryKey: 'fun', occurredOn: '2026-11-12' }),
-    tx({ merchant: 'Spotify', amountMinor: 3000, categoryKey: 'fun', occurredOn: '2026-12-12' }),
-    tx({ merchant: 'Rent', amountMinor: 90000, categoryKey: 'housing', occurredOn: '2026-10-02' }),
-    tx({ merchant: 'Rent', amountMinor: 90000, categoryKey: 'housing', occurredOn: '2026-11-02' }),
-    tx({ merchant: 'Rent', amountMinor: 90000, categoryKey: 'housing', occurredOn: '2026-12-02' }),
+    tx({
+      merchant: 'Spotify',
+      amountMinor: 2500,
+      categoryKey: 'fun',
+      occurredOn: '2026-10-12',
+    }),
+    tx({
+      merchant: 'Spotify',
+      amountMinor: 2500,
+      categoryKey: 'fun',
+      occurredOn: '2026-11-12',
+    }),
+    tx({
+      merchant: 'Spotify',
+      amountMinor: 3000,
+      categoryKey: 'fun',
+      occurredOn: '2026-12-12',
+    }),
+    tx({
+      merchant: 'Rent',
+      amountMinor: 90000,
+      categoryKey: 'housing',
+      occurredOn: '2026-10-02',
+    }),
+    tx({
+      merchant: 'Rent',
+      amountMinor: 90000,
+      categoryKey: 'housing',
+      occurredOn: '2026-11-02',
+    }),
+    tx({
+      merchant: 'Rent',
+      amountMinor: 90000,
+      categoryKey: 'housing',
+      occurredOn: '2026-12-02',
+    }),
     tx({ merchant: 'Lidl', amountMinor: 5430, occurredOn: '2026-11-08' }),
     tx({ merchant: 'Lidl', amountMinor: 7240, occurredOn: '2026-11-20' }),
     tx({ merchant: 'Lidl', amountMinor: 4860, occurredOn: '2026-11-28' }),
-    tx({ merchant: 'Gym', amountMinor: 8000, categoryKey: 'health', occurredOn: '2026-11-08' }),
-    tx({ merchant: 'Gym', amountMinor: 8000, categoryKey: 'health', occurredOn: '2026-12-08' }),
-    tx({ merchant: 'Salary', kind: 'income', amountMinor: 150000, occurredOn: '2026-11-26' }),
-    tx({ merchant: 'Salary', kind: 'income', amountMinor: 150000, occurredOn: '2026-12-26' }),
+    tx({
+      merchant: 'Gym',
+      amountMinor: 8000,
+      categoryKey: 'health',
+      occurredOn: '2026-11-08',
+    }),
+    tx({
+      merchant: 'Gym',
+      amountMinor: 8000,
+      categoryKey: 'health',
+      occurredOn: '2026-12-08',
+    }),
+    tx({
+      merchant: 'Salary',
+      kind: 'income',
+      amountMinor: 150000,
+      occurredOn: '2026-11-26',
+    }),
+    tx({
+      merchant: 'Salary',
+      kind: 'income',
+      amountMinor: 150000,
+      occurredOn: '2026-12-26',
+    }),
   ];
   const detected = detectRecurring(txs, { today: TODAY });
   const byKey = Object.fromEntries(detected.map((d) => [d.key, d]));
@@ -501,25 +571,80 @@ test('recurring survives one off-cadence charge and alerts on a >25% price rise'
 
 test('effective bills merge scheduled + detected without double counting', () => {
   const scheduled = [
-    bill({ name: 'Rent', amountMinor: 90000, nextDueOn: '2026-12-25', key: 'rent' }),
-    bill({ name: 'Gym', amountMinor: 8000, isActive: false, nextDueOn: '2026-12-28' }),
+    bill({
+      name: 'Rent',
+      amountMinor: 90000,
+      nextDueOn: '2026-12-25',
+      key: 'rent',
+    }),
+    bill({
+      name: 'Gym',
+      amountMinor: 8000,
+      isActive: false,
+      nextDueOn: '2026-12-28',
+    }),
   ];
   const detected = [
-    { id: 'detected:rent', key: 'rent', name: 'RENT', amountMinor: 90000, currency: 'HUF', cadence: 'monthly', nextDueOn: '2026-12-25', categoryKey: 'housing', previousAmountMinor: 90000, lastChargedOn: '2026-11-25', occurrences: 3, priceIncrease: false, priceIncreasePercent: 0 },
-    { id: 'detected:spotify', key: 'spotify', name: 'Spotify', amountMinor: 3000, currency: 'HUF', cadence: 'monthly', nextDueOn: '2026-12-12', categoryKey: 'fun', previousAmountMinor: 2500, lastChargedOn: '2026-11-12', occurrences: 3, priceIncrease: true, priceIncreasePercent: 20 },
-    { id: 'detected:gym', key: 'gym', name: 'Gym', amountMinor: 8000, currency: 'HUF', cadence: 'monthly', nextDueOn: '2026-12-28', categoryKey: 'health', previousAmountMinor: 8000, lastChargedOn: '2026-11-28', occurrences: 3, priceIncrease: false, priceIncreasePercent: 0 },
+    {
+      id: 'detected:rent',
+      key: 'rent',
+      name: 'RENT',
+      amountMinor: 90000,
+      currency: 'HUF',
+      cadence: 'monthly',
+      nextDueOn: '2026-12-25',
+      categoryKey: 'housing',
+      previousAmountMinor: 90000,
+      lastChargedOn: '2026-11-25',
+      occurrences: 3,
+      priceIncrease: false,
+      priceIncreasePercent: 0,
+    },
+    {
+      id: 'detected:spotify',
+      key: 'spotify',
+      name: 'Spotify',
+      amountMinor: 3000,
+      currency: 'HUF',
+      cadence: 'monthly',
+      nextDueOn: '2026-12-12',
+      categoryKey: 'fun',
+      previousAmountMinor: 2500,
+      lastChargedOn: '2026-11-12',
+      occurrences: 3,
+      priceIncrease: true,
+      priceIncreasePercent: 20,
+    },
+    {
+      id: 'detected:gym',
+      key: 'gym',
+      name: 'Gym',
+      amountMinor: 8000,
+      currency: 'HUF',
+      cadence: 'monthly',
+      nextDueOn: '2026-12-28',
+      categoryKey: 'health',
+      previousAmountMinor: 8000,
+      lastChargedOn: '2026-11-28',
+      occurrences: 3,
+      priceIncrease: false,
+      priceIncreasePercent: 0,
+    },
   ];
   const merged = mergeEffectiveBills(scheduled, detected, ['spotify']);
   const names = merged.map((b) => `${b.source}:${b.name}:${b.isActive}`);
-  assert.deepEqual(names, [
-    'scheduled:Rent:true',
-    'scheduled:Gym:false',
-  ]);
+  assert.deepEqual(names, ['scheduled:Rent:true', 'scheduled:Gym:false']);
 
   const merged2 = mergeEffectiveBills(scheduled, detected, []);
   assert.equal(merged2.filter((b) => b.name === 'Rent').length, 1);
-  assert.equal(merged2.some((b) => b.name === 'Gym' && b.source === 'detected'), false);
-  assert.equal(merged2.some((b) => b.name === 'Spotify' && b.source === 'detected'), true);
+  assert.equal(
+    merged2.some((b) => b.name === 'Gym' && b.source === 'detected'),
+    false,
+  );
+  assert.equal(
+    merged2.some((b) => b.name === 'Spotify' && b.source === 'detected'),
+    true,
+  );
 });
 
 test('balance and safe-to-spend reserve bills and unpaid big costs in 30 days', () => {
@@ -532,14 +657,32 @@ test('balance and safe-to-spend reserve bills and unpaid big costs in 30 days', 
   assert.equal(balance, 460000);
 
   const bills = [
-    effectiveBill({ name: 'Rent', amountMinor: 90000, nextDueOn: '2026-12-25' }),
+    effectiveBill({
+      name: 'Rent',
+      amountMinor: 90000,
+      nextDueOn: '2026-12-25',
+    }),
     effectiveBill({ name: 'Gym', amountMinor: 8000, nextDueOn: '2026-12-28' }),
-    effectiveBill({ name: 'Streaming', amountMinor: 3000, nextDueOn: '2027-02-12' }),
-    effectiveBill({ name: 'Paused', amountMinor: 7000, isActive: false, nextDueOn: '2026-12-26' }),
+    effectiveBill({
+      name: 'Streaming',
+      amountMinor: 3000,
+      nextDueOn: '2027-02-12',
+    }),
+    effectiveBill({
+      name: 'Paused',
+      amountMinor: 7000,
+      isActive: false,
+      nextDueOn: '2026-12-26',
+    }),
   ];
   const bigCosts = [
     bigCost({ name: 'Books', amountMinor: 38000, dueOn: '2026-12-09' }),
-    bigCost({ name: 'Tuition', amountMinor: 240000, dueOn: '2026-12-19', isPaid: true }),
+    bigCost({
+      name: 'Tuition',
+      amountMinor: 240000,
+      dueOn: '2026-12-19',
+      isPaid: true,
+    }),
     bigCost({ name: 'Laptop', amountMinor: 180000, dueOn: '2027-02-01' }),
   ];
   const safe = computeSafeToSpend({
@@ -566,7 +709,13 @@ test('balance and safe-to-spend reserve bills and unpaid big costs in 30 days', 
 
   const weekly = computeSafeToSpend({
     balanceMinor: 100000,
-    bills: [effectiveBill({ amountMinor: 1000, cadence: 'weekly', nextDueOn: '2026-12-22' })],
+    bills: [
+      effectiveBill({
+        amountMinor: 1000,
+        cadence: 'weekly',
+        nextDueOn: '2026-12-22',
+      }),
+    ],
     bigCosts: [],
     today: TODAY,
   });
@@ -694,7 +843,12 @@ test('alerts flag price rises and duplicate charges within two days', () => {
     tx({ merchant: 'LIDL', amountMinor: 4860, occurredOn: '2026-11-29' }),
     tx({ merchant: 'BKK', amountMinor: 3450, occurredOn: '2026-11-01' }),
     tx({ merchant: 'BKK', amountMinor: 3450, occurredOn: '2026-11-07' }),
-    tx({ merchant: 'Deleted', amountMinor: 1000, occurredOn: '2026-11-28', deletedAt: '2026-11-29T00:00:00.000Z' }),
+    tx({
+      merchant: 'Deleted',
+      amountMinor: 1000,
+      occurredOn: '2026-11-28',
+      deletedAt: '2026-11-29T00:00:00.000Z',
+    }),
   ];
   const detected = detectRecurring(txs, { today: TODAY });
   const alerts = findAlerts(txs, detected);
@@ -738,12 +892,43 @@ test('period plans compute set-aside, income and remaining', () => {
     isClosed: true,
   };
   const costs = [
-    bigCost({ periodId: 'period-autumn', name: 'Books', amountMinor: 38000, dueOn: '2026-12-09' }),
-    bigCost({ periodId: 'period-autumn', name: 'Tuition', amountMinor: 240000, dueOn: '2026-12-19' }),
-    bigCost({ periodId: 'period-autumn', name: 'Laptop', amountMinor: 180000, dueOn: '2027-01-13' }),
-    bigCost({ periodId: 'period-autumn', name: 'Paid item', amountMinor: 10000, dueOn: '2026-10-01', isPaid: true }),
-    bigCost({ periodId: 'period-spring', name: 'Deposit', amountMinor: 120000, dueOn: '2027-03-29' }),
-    bigCost({ periodId: 'period-past', name: 'Old', amountMinor: 5000, dueOn: '2026-03-01' }),
+    bigCost({
+      periodId: 'period-autumn',
+      name: 'Books',
+      amountMinor: 38000,
+      dueOn: '2026-12-09',
+    }),
+    bigCost({
+      periodId: 'period-autumn',
+      name: 'Tuition',
+      amountMinor: 240000,
+      dueOn: '2026-12-19',
+    }),
+    bigCost({
+      periodId: 'period-autumn',
+      name: 'Laptop',
+      amountMinor: 180000,
+      dueOn: '2027-01-13',
+    }),
+    bigCost({
+      periodId: 'period-autumn',
+      name: 'Paid item',
+      amountMinor: 10000,
+      dueOn: '2026-10-01',
+      isPaid: true,
+    }),
+    bigCost({
+      periodId: 'period-spring',
+      name: 'Deposit',
+      amountMinor: 120000,
+      dueOn: '2027-03-29',
+    }),
+    bigCost({
+      periodId: 'period-past',
+      name: 'Old',
+      amountMinor: 5000,
+      dueOn: '2026-03-01',
+    }),
   ];
   const plans = computePeriodPlans(
     [autumn, spring, past],
@@ -834,16 +1019,51 @@ test('goal progress, milestones and reverse calculator scenarios', () => {
 
 test('transaction filtering and totals', () => {
   const txs = [
-    tx({ kind: 'expense', categoryKey: 'food', amountMinor: 4860, merchant: 'Lidl', occurredOn: '2026-11-28' }),
-    tx({ kind: 'expense', categoryKey: 'transport', amountMinor: 3450, merchant: 'BKK', occurredOn: '2026-11-27' }),
-    tx({ kind: 'income', categoryKey: 'salary', amountMinor: 150000, merchant: 'Part-time job', occurredOn: '2026-11-26' }),
-    tx({ kind: 'expense', categoryKey: 'food', amountMinor: 5000, merchant: 'Lidl', note: 'weekly shop', occurredOn: '2026-12-02' }),
-    tx({ kind: 'expense', categoryKey: 'food', amountMinor: 9999, merchant: 'Lidl', occurredOn: '2026-12-03', deletedAt: '2026-12-04T00:00:00.000Z' }),
+    tx({
+      kind: 'expense',
+      categoryKey: 'food',
+      amountMinor: 4860,
+      merchant: 'Lidl',
+      occurredOn: '2026-11-28',
+    }),
+    tx({
+      kind: 'expense',
+      categoryKey: 'transport',
+      amountMinor: 3450,
+      merchant: 'BKK',
+      occurredOn: '2026-11-27',
+    }),
+    tx({
+      kind: 'income',
+      categoryKey: 'salary',
+      amountMinor: 150000,
+      merchant: 'Part-time job',
+      occurredOn: '2026-11-26',
+    }),
+    tx({
+      kind: 'expense',
+      categoryKey: 'food',
+      amountMinor: 5000,
+      merchant: 'Lidl',
+      note: 'weekly shop',
+      occurredOn: '2026-12-02',
+    }),
+    tx({
+      kind: 'expense',
+      categoryKey: 'food',
+      amountMinor: 9999,
+      merchant: 'Lidl',
+      occurredOn: '2026-12-03',
+      deletedAt: '2026-12-04T00:00:00.000Z',
+    }),
   ];
   assert.equal(filterTransactions(txs).length, 4);
   assert.equal(filterTransactions(txs, { kind: 'income' }).length, 1);
   assert.equal(filterTransactions(txs, { categoryKey: 'food' }).length, 2);
-  assert.equal(filterTransactions(txs, { from: '2026-11-27', to: '2026-11-28' }).length, 2);
+  assert.equal(
+    filterTransactions(txs, { from: '2026-11-27', to: '2026-11-28' }).length,
+    2,
+  );
   assert.equal(filterTransactions(txs, { query: 'lidl' }).length, 2);
   assert.equal(filterTransactions(txs, { query: 'WEEKLY' }).length, 1);
 

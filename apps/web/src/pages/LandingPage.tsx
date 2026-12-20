@@ -30,12 +30,22 @@ const EXAMPLE_BILLS = [
 function Logo() {
   const { t } = useTranslation();
   return (
-    <Link to="/" className="flex min-h-11 items-center gap-2 text-base font-semibold text-text">
+    <Link
+      to="/"
+      className="flex min-h-11 items-center gap-2 text-base font-semibold text-text"
+    >
       <span
         className="inline-flex size-8 items-center justify-center rounded-control bg-main text-on-main"
         aria-hidden
       >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+        >
           <rect x="3" y="6" width="18" height="13" rx="2" />
           <path d="M3 10h18" />
           <circle cx="17" cy="14.5" r="1" fill="currentColor" stroke="none" />
@@ -64,7 +74,8 @@ function ExampleCard() {
     currency: 'HUF',
     cadence: 'monthly',
     nextDueOn: today,
-    categoryKey: bill.id === 'rent' ? 'housing' : bill.id === 'phone' ? 'other' : 'fun',
+    categoryKey:
+      bill.id === 'rent' ? 'housing' : bill.id === 'phone' ? 'other' : 'fun',
     source: 'detected',
     isActive: active[bill.id] ?? false,
   }));
@@ -91,14 +102,24 @@ function ExampleCard() {
 
   const total = Math.max(EXAMPLE_BALANCE, 1);
   const billsWidth = Math.min(100, (result.recurringMinor / total) * 100);
-  const bigWidth = Math.min(100 - billsWidth, (result.bigCostsMinor / total) * 100);
-  const safeWidth = result.safeToSpendMinor > 0 ? (result.safeToSpendMinor / total) * 100 : 0;
+  const bigWidth = Math.min(
+    100 - billsWidth,
+    (result.bigCostsMinor / total) * 100,
+  );
+  const safeWidth =
+    result.safeToSpendMinor > 0 ? (result.safeToSpendMinor / total) * 100 : 0;
 
   return (
-    <div className="hero-card grid gap-4" data-source="Example values computed by shared calc">
+    <div
+      className="hero-card grid gap-4"
+      data-source="Example values computed by shared calc"
+    >
       <div>
         <p className="text-[13px] hero-subtle">{t('example.label')}</p>
-        <p className="money-hero mt-1 text-[44px] sm:text-[40px]" data-testid="landing-safe">
+        <p
+          className="money-hero mt-1 text-[44px] sm:text-[40px]"
+          data-testid="landing-safe"
+        >
           {format.money(result.safeToSpendMinor, result.currency)}
         </p>
         <p className="mt-1 text-xs hero-subtle">{t('example.period')}</p>
@@ -107,12 +128,18 @@ function ExampleCard() {
         className="bar-track"
         role="img"
         aria-label={t('example.barLabel', {
-          safe: format.money(Math.max(0, result.safeToSpendMinor), result.currency),
+          safe: format.money(
+            Math.max(0, result.safeToSpendMinor),
+            result.currency,
+          ),
           bills: format.money(result.recurringMinor, result.currency),
           bigCosts: format.money(result.bigCostsMinor, result.currency),
         })}
       >
-        <span className="bar-seg bar-bills" style={{ width: `${billsWidth}%` }} />
+        <span
+          className="bar-seg bar-bills"
+          style={{ width: `${billsWidth}%` }}
+        />
         <span className="bar-seg bar-big" style={{ width: `${bigWidth}%` }} />
         <span className="bar-seg bar-safe" style={{ width: `${safeWidth}%` }} />
       </div>
@@ -133,7 +160,9 @@ function ExampleCard() {
       <dl className="grid gap-1 border-t border-[var(--hero-track)] pt-3">
         <div className="flex justify-between gap-4 text-sm">
           <dt className="hero-subtle">{t('example.balance')}</dt>
-          <dd className="money font-medium">{format.money(EXAMPLE_BALANCE, 'HUF')}</dd>
+          <dd className="money font-medium">
+            {format.money(EXAMPLE_BALANCE, 'HUF')}
+          </dd>
         </div>
         <div className="flex justify-between gap-4 text-sm">
           <dt className="hero-subtle">{t('example.billsDue')}</dt>
@@ -160,12 +189,17 @@ function ExampleCard() {
                 className="size-5 accent-[var(--hero-safe)]"
                 checked={active[bill.id] ?? false}
                 onChange={(event) =>
-                  setActive((current) => ({ ...current, [bill.id]: event.target.checked }))
+                  setActive((current) => ({
+                    ...current,
+                    [bill.id]: event.target.checked,
+                  }))
                 }
               />
               {t(`example.${bill.nameKey}`)}
             </span>
-            <span className="money hero-subtle">{format.money(bill.amountMinor, 'HUF')}</span>
+            <span className="money hero-subtle">
+              {format.money(bill.amountMinor, 'HUF')}
+            </span>
           </label>
         ))}
         <p className="text-xs hero-subtle">{t('example.toggleHint')}</p>
@@ -200,7 +234,9 @@ export default function LandingPage() {
             <h1 className="max-w-[18ch] text-[36px] font-semibold leading-[1.08] tracking-tight sm:text-[44px]">
               {t('title')}
             </h1>
-            <p className="mt-3 max-w-[52ch] text-base text-muted">{t('lead')}</p>
+            <p className="mt-3 max-w-[52ch] text-base text-muted">
+              {t('lead')}
+            </p>
             <div className="card mt-6 p-5 sm:p-6">
               <RegisterForm />
             </div>
@@ -208,9 +244,17 @@ export default function LandingPage() {
           <ExampleCard />
         </section>
 
-        <section className="border-t border-border py-10" aria-labelledby="how-title">
-          <p className="text-[13px] font-semibold text-main">{t('how.kicker')}</p>
-          <h2 id="how-title" className="mt-1 text-[28px] font-semibold tracking-tight">
+        <section
+          className="border-t border-border py-10"
+          aria-labelledby="how-title"
+        >
+          <p className="text-[13px] font-semibold text-main">
+            {t('how.kicker')}
+          </p>
+          <h2
+            id="how-title"
+            className="mt-1 text-[28px] font-semibold tracking-tight"
+          >
             {t('how.title')}
           </h2>
           <div className="mt-5 grid border-t border-border">
@@ -219,8 +263,12 @@ export default function LandingPage() {
                 key={key}
                 className="grid gap-1 border-b border-border py-4 sm:grid-cols-[220px_minmax(0,1fr)] sm:gap-6"
               >
-                <h3 className="text-sm font-semibold">{t(`how.rows.${key}.title`)}</h3>
-                <p className="max-w-[70ch] text-sm text-muted">{t(`how.rows.${key}.body`)}</p>
+                <h3 className="text-sm font-semibold">
+                  {t(`how.rows.${key}.title`)}
+                </h3>
+                <p className="max-w-[70ch] text-sm text-muted">
+                  {t(`how.rows.${key}.body`)}
+                </p>
               </div>
             ))}
           </div>
@@ -231,36 +279,67 @@ export default function LandingPage() {
           aria-labelledby="import-title"
         >
           <div>
-            <p className="text-[13px] font-semibold text-main">{t('imports.kicker')}</p>
-            <h2 id="import-title" className="mt-1 text-[28px] font-semibold tracking-tight">
+            <p className="text-[13px] font-semibold text-main">
+              {t('imports.kicker')}
+            </p>
+            <h2
+              id="import-title"
+              className="mt-1 text-[28px] font-semibold tracking-tight"
+            >
               {t('imports.title')}
             </h2>
             <ul className="mt-5 grid gap-3">
               <li className="flex gap-3">
-                <MessageSquareText size={20} className="mt-0.5 shrink-0 text-main" aria-hidden />
+                <MessageSquareText
+                  size={20}
+                  className="mt-0.5 shrink-0 text-main"
+                  aria-hidden
+                />
                 <div>
-                  <p className="text-sm font-semibold">{t('imports.message.title')}</p>
-                  <p className="max-w-[58ch] text-sm text-muted">{t('imports.message.body')}</p>
+                  <p className="text-sm font-semibold">
+                    {t('imports.message.title')}
+                  </p>
+                  <p className="max-w-[58ch] text-sm text-muted">
+                    {t('imports.message.body')}
+                  </p>
                 </div>
               </li>
               <li className="flex gap-3">
-                <FileText size={20} className="mt-0.5 shrink-0 text-main" aria-hidden />
+                <FileText
+                  size={20}
+                  className="mt-0.5 shrink-0 text-main"
+                  aria-hidden
+                />
                 <div>
-                  <p className="text-sm font-semibold">{t('imports.csv.title')}</p>
-                  <p className="max-w-[58ch] text-sm text-muted">{t('imports.csv.body')}</p>
+                  <p className="text-sm font-semibold">
+                    {t('imports.csv.title')}
+                  </p>
+                  <p className="max-w-[58ch] text-sm text-muted">
+                    {t('imports.csv.body')}
+                  </p>
                 </div>
               </li>
               <li className="flex gap-3">
-                <Landmark size={20} className="mt-0.5 shrink-0 text-main" aria-hidden />
+                <Landmark
+                  size={20}
+                  className="mt-0.5 shrink-0 text-main"
+                  aria-hidden
+                />
                 <div>
-                  <p className="text-sm font-semibold">{t('imports.bank.title')}</p>
-                  <p className="max-w-[58ch] text-sm text-muted">{t('imports.bank.body')}</p>
+                  <p className="text-sm font-semibold">
+                    {t('imports.bank.title')}
+                  </p>
+                  <p className="max-w-[58ch] text-sm text-muted">
+                    {t('imports.bank.body')}
+                  </p>
                 </div>
               </li>
             </ul>
           </div>
           <div className="card grid content-start gap-3 p-5">
-            <p className="text-xs font-medium text-muted">{t('imports.sampleLabel')}</p>
+            <p className="text-xs font-medium text-muted">
+              {t('imports.sampleLabel')}
+            </p>
             <p className="rounded-row bg-bg-subtle px-3 py-2.5 font-mono text-[13px] text-text">
               {t('imports.sampleMessage')}
             </p>
@@ -270,10 +349,16 @@ export default function LandingPage() {
             <div className="grid gap-1">
               <p className="flex flex-wrap items-center gap-2 text-sm font-semibold">
                 <span className="money">4 200 Ft</span>
-                <span className="chip chip-main">{t('imports.sampleCategory')}</span>
+                <span className="chip chip-main">
+                  {t('imports.sampleCategory')}
+                </span>
               </p>
-              <p className="text-[13px] text-muted">{t('imports.sampleMerchant')}</p>
-              <p className="text-[13px] text-muted">{t('imports.sampleDate')}</p>
+              <p className="text-[13px] text-muted">
+                {t('imports.sampleMerchant')}
+              </p>
+              <p className="text-[13px] text-muted">
+                {t('imports.sampleDate')}
+              </p>
             </div>
             <p className="text-xs text-faint">{t('imports.sampleNote')}</p>
           </div>
@@ -285,13 +370,12 @@ export default function LandingPage() {
             <h2 className="mt-2 text-[28px] font-semibold tracking-tight">
               {t('privacy.title')}
             </h2>
-            <p className="mt-2 max-w-[60ch] text-sm hero-subtle">{t('privacy.body')}</p>
+            <p className="mt-2 max-w-[60ch] text-sm hero-subtle">
+              {t('privacy.body')}
+            </p>
           </div>
           <div className="grid gap-2">
-            <Button
-              onClick={focusRegister}
-              className="btn-hero"
-            >
+            <Button onClick={focusRegister} className="btn-hero">
               {t('cta.submit')}
             </Button>
             <p className="flex items-center gap-1.5 text-xs hero-subtle">

@@ -220,7 +220,9 @@ function mapAccount(
 
   let selected: ParsedBalance[] = [];
   for (const type of BALANCE_TYPE_PRIORITY) {
-    const matches = parsedBalances.filter((entry) => entry.balanceType === type);
+    const matches = parsedBalances.filter(
+      (entry) => entry.balanceType === type,
+    );
     if (matches.length > 0) {
       selected = matches;
       break;
@@ -235,7 +237,10 @@ function mapAccount(
     let sum = 0;
     let usable = false;
     for (const entry of selected) {
-      const minor = parseAmountToMinor(entry.money.amount, entry.money.currency);
+      const minor = parseAmountToMinor(
+        entry.money.amount,
+        entry.money.currency,
+      );
       if (minor === null) continue;
       sum += minor;
       usable = true;
@@ -244,9 +249,7 @@ function mapAccount(
   }
 
   let currency: Currency | null =
-    toCurrency(metadata?.currency) ??
-    parsedBalances[0]?.money.currency ??
-    null;
+    toCurrency(metadata?.currency) ?? parsedBalances[0]?.money.currency ?? null;
   if (!currency) {
     for (const entry of booked) {
       const record = asRecord(entry);
@@ -319,7 +322,9 @@ export class GoCardlessProvider implements BankProviderPort {
     }
   }
 
-  private jsonHeaders(extra: Record<string, string> = {}): Record<string, string> {
+  private jsonHeaders(
+    extra: Record<string, string> = {},
+  ): Record<string, string> {
     return { Accept: 'application/json', ...extra };
   }
 
@@ -353,10 +358,7 @@ export class GoCardlessProvider implements BankProviderPort {
     );
   }
 
-  private async readJson(
-    response: Response,
-    label: string,
-  ): Promise<unknown> {
+  private async readJson(response: Response, label: string): Promise<unknown> {
     try {
       return await response.json();
     } catch {
@@ -527,9 +529,7 @@ export class GoCardlessProvider implements BankProviderPort {
     const institutionId = input.institutionId.trim();
     const redirectUrl = input.redirectUrl.trim();
     if (!institutionId || !redirectUrl) {
-      throw new BankProviderError(
-        'GoCardless requisition input is incomplete',
-      );
+      throw new BankProviderError('GoCardless requisition input is incomplete');
     }
     const reference = cleanText(input.reference) ?? `mm-${randomUUID()}`;
     const payload = await this.requestJson('/requisitions/', {
@@ -606,7 +606,9 @@ export class GoCardlessProvider implements BankProviderPort {
     for (const accountId of accountIds) {
       const encodedId = encodeURIComponent(accountId);
       const metadata = await this.getAccountMetadata(accountId);
-      const balances = await this.requestJson(`/accounts/${encodedId}/balances/`);
+      const balances = await this.requestJson(
+        `/accounts/${encodedId}/balances/`,
+      );
       const transactionPayload = await this.requestJson(
         `/accounts/${encodedId}/transactions/`,
       );

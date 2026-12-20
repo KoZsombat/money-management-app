@@ -62,9 +62,17 @@ export function RegisterForm() {
   };
 
   return (
-    <form className="grid gap-3" onSubmit={(event) => void handleSubmit(event)} noValidate>
+    <form
+      className="grid gap-3"
+      onSubmit={(event) => void handleSubmit(event)}
+      noValidate
+    >
       <h2 className="text-base font-semibold text-text">{t('signUp.title')}</h2>
-      <Field label={t('fields.name')} htmlFor="register-name" error={errors.name}>
+      <Field
+        label={t('fields.name')}
+        htmlFor="register-name"
+        error={errors.name}
+      >
         <input
           id="register-name"
           className="input"
@@ -77,7 +85,11 @@ export function RegisterForm() {
           onChange={(event) => setName(event.target.value)}
         />
       </Field>
-      <Field label={t('fields.email')} htmlFor="register-email" error={errors.email}>
+      <Field
+        label={t('fields.email')}
+        htmlFor="register-email"
+        error={errors.email}
+      >
         <input
           id="register-email"
           className="input"
@@ -90,7 +102,11 @@ export function RegisterForm() {
           onChange={(event) => setEmail(event.target.value)}
         />
       </Field>
-      <Field label={t('fields.password')} htmlFor="register-password" error={errors.password}>
+      <Field
+        label={t('fields.password')}
+        htmlFor="register-password"
+        error={errors.password}
+      >
         <div className="relative">
           <input
             id="register-password"
@@ -106,10 +122,16 @@ export function RegisterForm() {
           <button
             type="button"
             className="btn btn-ghost btn-icon absolute right-0 top-0"
-            aria-label={showPassword ? t('fields.hidePassword') : t('fields.showPassword')}
+            aria-label={
+              showPassword ? t('fields.hidePassword') : t('fields.showPassword')
+            }
             onClick={() => setShowPassword((current) => !current)}
           >
-            {showPassword ? <EyeOff size={18} aria-hidden /> : <Eye size={18} aria-hidden />}
+            {showPassword ? (
+              <EyeOff size={18} aria-hidden />
+            ) : (
+              <Eye size={18} aria-hidden />
+            )}
           </button>
         </div>
       </Field>
@@ -124,7 +146,10 @@ export function RegisterForm() {
       </Button>
       <p className="text-[13px] text-muted">
         {t('signUp.haveAccount')}{' '}
-        <Link className="font-medium text-main underline underline-offset-4" to="/login">
+        <Link
+          className="font-medium text-main underline underline-offset-4"
+          to="/login"
+        >
           {t('signIn.submit')}
         </Link>
       </p>

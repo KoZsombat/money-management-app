@@ -19,7 +19,8 @@ export type GoalProgressResult = {
   nextMilestone: GoalMilestone | null;
 };
 
-export type GoalScenarioKey = 'current' | 'raiseTen' | 'headStart' | 'delayThree';
+export type GoalScenarioKey =
+  'current' | 'raiseTen' | 'headStart' | 'delayThree';
 
 export type GoalScenarioResult = {
   key: GoalScenarioKey;
@@ -70,7 +71,9 @@ export function computeGoalProgress(
   const saved = goal.currentAmountMinor;
   const achieved = target > 0 ? saved >= target : true;
   const percent =
-    target > 0 ? Math.min(100, Math.max(0, Math.round((saved / target) * 100))) : 100;
+    target > 0
+      ? Math.min(100, Math.max(0, Math.round((saved / target) * 100)))
+      : 100;
   const milestones = milestonesFor(goal);
   return {
     goalId: goal.id,

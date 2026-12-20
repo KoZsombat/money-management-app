@@ -1,9 +1,5 @@
 import { z } from 'zod';
-import {
-  cadenceSchema,
-  currencySchema,
-  recurringKindSchema,
-} from './enums.js';
+import { cadenceSchema, currencySchema, recurringKindSchema } from './enums.js';
 import {
   isoDateSchema,
   localRecordSchema,

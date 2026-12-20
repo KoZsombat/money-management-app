@@ -4,10 +4,7 @@ import { todayLocalIso } from './dates.js';
 import { fnv1a, normalizeMerchant, parseAmountToMinor } from './money.js';
 
 export type BankMessageErrorCode =
-  | 'empty'
-  | 'no_amount'
-  | 'no_currency'
-  | 'invalid_amount';
+  'empty' | 'no_amount' | 'no_currency' | 'invalid_amount';
 
 export type ParsedBankMessage = {
   ok: true;
@@ -22,8 +19,7 @@ export type ParsedBankMessage = {
 };
 
 export type ParseBankMessageResult =
-  | ParsedBankMessage
-  | { ok: false; code: BankMessageErrorCode };
+  ParsedBankMessage | { ok: false; code: BankMessageErrorCode };
 
 const AMOUNT_PATTERN =
   /([+-]?\d{1,3}(?:[ .,]\d{3})+(?:[.,]\d{1,2})?|[+-]?\d+(?:[.,]\d{1,2})?)\s*(Ft|HUF|EUR|USD|€|\$)|(Ft|HUF|EUR|USD|€|\$)\s*([+-]?\d{1,3}(?:[ .,]\d{3})+(?:[.,]\d{1,2})?|[+-]?\d+(?:[.,]\d{1,2})?)/gi;
@@ -61,14 +57,26 @@ function parseMessageDate(text: string): string | null {
       Number(yearFirst[3]),
     );
   }
-  const dayFirst = text.match(/(?:^|[^\d])(\d{1,2})[.\-/](\d{1,2})[.\-/](\d{4})(?!\d)/);
+  const dayFirst = text.match(
+    /(?:^|[^\d])(\d{1,2})[.\-/](\d{1,2})[.\-/](\d{4})(?!\d)/,
+  );
   if (!dayFirst) return null;
   const first = Number(dayFirst[1]);
   const second = Number(dayFirst[2]);
   const year = Number(dayFirst[3]);
   // EU day-first by default; swap only when that is the only reading.
-  const day = first > 12 && second <= 12 ? first : second > 12 && first <= 12 ? second : first;
-  const month = first > 12 && second <= 12 ? second : second > 12 && first <= 12 ? first : second;
+  const day =
+    first > 12 && second <= 12
+      ? first
+      : second > 12 && first <= 12
+        ? second
+        : first;
+  const month =
+    first > 12 && second <= 12
+      ? second
+      : second > 12 && first <= 12
+        ? first
+        : second;
   return validIsoDate(year, month, day);
 }
 
@@ -78,7 +86,10 @@ const LEADING_LABEL =
 function extractMerchant(text: string): string | null {
   let rest = text
     .replace(/\u00a0/g, ' ')
-    .replace(/(egyenleg|balance|el[eé]rhet[oő]|available|keret)\b[\s\S]*$/i, ' ');
+    .replace(
+      /(egyenleg|balance|el[eé]rhet[oő]|available|keret)\b[\s\S]*$/i,
+      ' ',
+    );
   rest = rest.replace(AMOUNT_PATTERN, ' ');
   rest = rest.replace(/\b\d{4}[.\-/]\d{1,2}[.\-/]\d{1,2}\b/g, ' ');
 
@@ -99,7 +110,10 @@ function extractMerchant(text: string): string | null {
       .replace(/\s+/g, ' ')
       .trim();
     if (!/[a-záéíóöőúüű]/i.test(candidate)) continue;
-    if (/^[a-z ]{0,24}$/i.test(candidate) && /purchase|vasarlas|vasárlás|jovairas|credit/i.test(candidate)) {
+    if (
+      /^[a-z ]{0,24}$/i.test(candidate) &&
+      /purchase|vasarlas|vasárlás|jovairas|credit/i.test(candidate)
+    ) {
       continue;
     }
     return candidate;

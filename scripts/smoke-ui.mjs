@@ -23,7 +23,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DEFAULT_CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const DEFAULT_CHROME =
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const STAGES = ['auth', 'onboarding', 'import', 'app'];
 const VIEWPORTS = [
   { name: 'desktop', width: 1440, height: 900 },
@@ -77,7 +78,9 @@ function parseArgs(argv) {
     }
   }
   if (opts.stage !== 'all' && !STAGES.includes(opts.stage)) {
-    throw new Error(`Unknown stage: ${opts.stage} (expected auth, onboarding, import, app or all)`);
+    throw new Error(
+      `Unknown stage: ${opts.stage} (expected auth, onboarding, import, app or all)`,
+    );
   }
   if (!['light', 'dark'].includes(opts.scheme)) {
     throw new Error(`Unknown scheme: ${opts.scheme} (expected light or dark)`);
@@ -119,7 +122,15 @@ const truncate = (value, max = 400) => {
   const text = String(value ?? '');
   return text.length > max ? `${text.slice(0, max)}…` : text;
 };
-const tail = (value, max = 400) => truncate(String(value ?? '').trim().split('\n').slice(-6).join('\n'), max);
+const tail = (value, max = 400) =>
+  truncate(
+    String(value ?? '')
+      .trim()
+      .split('\n')
+      .slice(-6)
+      .join('\n'),
+    max,
+  );
 const hasNumber = (text, number) =>
   new RegExp(`(^|\\D)${number}(\\D|$)`).test(String(text ?? ''));
 
@@ -158,7 +169,10 @@ async function fetchText(url, timeoutMs = 2000) {
   }
 }
 
-async function poll(fn, { timeout = 10000, interval = 100, label = 'condition' } = {}) {
+async function poll(
+  fn,
+  { timeout = 10000, interval = 100, label = 'condition' } = {},
+) {
   const deadline = Date.now() + timeout;
   let last;
   for (;;) {
@@ -185,9 +199,14 @@ async function poll(fn, { timeout = 10000, interval = 100, label = 'condition' }
 function loadEnvFile() {
   const envPath = path.join(ROOT, '.env');
   if (!existsSync(envPath)) {
-    const res = spawnSync('sh', ['scripts/setup-local-env.sh'], { cwd: ROOT, encoding: 'utf8' });
+    const res = spawnSync('sh', ['scripts/setup-local-env.sh'], {
+      cwd: ROOT,
+      encoding: 'utf8',
+    });
     if (res.error || res.status !== 0) {
-      throw new Error(`setup-local-env.sh failed: ${truncate(res.error?.message ?? res.stderr, 300)}`);
+      throw new Error(
+        `setup-local-env.sh failed: ${truncate(res.error?.message ?? res.stderr, 300)}`,
+      );
     }
   }
   const raw = readFileSync(envPath, 'utf8');
@@ -221,7 +240,11 @@ function runCapture(command, args, { cwd = ROOT, timeout = 180000 } = {}) {
     maxBuffer: 32 * 1024 * 1024,
   });
   if (res.error) {
-    return { ok: false, error: res.error.message, output: `${res.stdout ?? ''}${res.stderr ?? ''}` };
+    return {
+      ok: false,
+      error: res.error.message,
+      output: `${res.stdout ?? ''}${res.stderr ?? ''}`,
+    };
   }
   return {
     ok: res.status === 0,
@@ -231,21 +254,36 @@ function runCapture(command, args, { cwd = ROOT, timeout = 180000 } = {}) {
 }
 
 async function ensureDatabase() {
-  const up = runCapture('docker', ['compose', 'up', '-d', 'db'], { timeout: 90000 });
+  const up = runCapture('docker', ['compose', 'up', '-d', 'db'], {
+    timeout: 90000,
+  });
   if (!up.ok) {
-    throw new Error(`docker compose up -d db failed: ${tail(up.error ?? up.output)}`);
+    throw new Error(
+      `docker compose up -d db failed: ${tail(up.error ?? up.output)}`,
+    );
   }
   let status = 'none';
   for (let i = 0; i < 40; i += 1) {
-    const res = runCapture('docker', ['inspect', '--format', '{{.State.Health.Status}}', 'money-management-db'], {
-      timeout: 10000,
-    });
+    const res = runCapture(
+      'docker',
+      [
+        'inspect',
+        '--format',
+        '{{.State.Health.Status}}',
+        'money-management-db',
+      ],
+      {
+        timeout: 10000,
+      },
+    );
     status = res.ok ? res.output.trim() : 'none';
     if (status === 'healthy') break;
     await sleep(1000);
   }
   if (status !== 'healthy') {
-    throw new Error(`Postgres container money-management-db is not healthy (status: ${status})`);
+    throw new Error(
+      `Postgres container money-management-db is not healthy (status: ${status})`,
+    );
   }
   const migrate = runCapture('npm', ['run', 'db:migrate'], { timeout: 120000 });
   if (!migrate.ok) {
@@ -253,7 +291,11 @@ async function ensureDatabase() {
   }
 }
 
-function spawnDetached(command, args, { label, logName, env = {}, extra = {} }) {
+function spawnDetached(
+  command,
+  args,
+  { label, logName, env = {}, extra = {} },
+) {
   const logPath = path.join(tmpdir(), `mm-smoke-${logName}-${process.pid}.log`);
   const fd = openSync(logPath, 'w');
   const child = spawn(command, args, {
@@ -280,24 +322,36 @@ async function ensureApi() {
     );
   }
   for (const workspace of ['@mm/shared', '@mm/api']) {
-    const build = runCapture('npm', ['run', 'build', '-w', workspace], { timeout: 240000 });
+    const build = runCapture('npm', ['run', 'build', '-w', workspace], {
+      timeout: 240000,
+    });
     if (!build.ok) {
-      throw new Error(`npm run build -w ${workspace} failed: ${tail(build.error ?? build.output)}`);
+      throw new Error(
+        `npm run build -w ${workspace} failed: ${tail(build.error ?? build.output)}`,
+      );
     }
   }
-  const { logPath } = spawnDetached(process.execPath, [path.join(ROOT, 'apps/api/dist/main.js')], {
-    label: 'api',
-    logName: 'api',
-  });
+  const { logPath } = spawnDetached(
+    process.execPath,
+    [path.join(ROOT, 'apps/api/dist/main.js')],
+    {
+      label: 'api',
+      logName: 'api',
+    },
+  );
   const deadline = Date.now() + 30000;
   for (;;) {
     const res = await fetchText(healthUrl, 2000);
     if (res.ok && res.text.includes('"status":"ok"')) return;
     if (!res.error && res.ok) {
-      throw new Error(`port ${PORT} is held by another service (health did not match)`);
+      throw new Error(
+        `port ${PORT} is held by another service (health did not match)`,
+      );
     }
     if (Date.now() >= deadline) {
-      throw new Error(`API did not become healthy on port ${PORT} within 30s: ${tail(readLog(logPath))}`);
+      throw new Error(
+        `API did not become healthy on port ${PORT} within 30s: ${tail(readLog(logPath))}`,
+      );
     }
     await sleep(500);
   }
@@ -308,10 +362,16 @@ async function ensureWeb() {
   const first = await fetchText(webUrl, 2000);
   if (first.ok) return;
   const parsed = new URL(BASE);
-  const localHost = ['localhost', '127.0.0.1', '[::1]', '::1'].includes(parsed.hostname);
-  const configuredPort = Number(parsed.port || (parsed.protocol === 'https:' ? 443 : 80));
+  const localHost = ['localhost', '127.0.0.1', '[::1]', '::1'].includes(
+    parsed.hostname,
+  );
+  const configuredPort = Number(
+    parsed.port || (parsed.protocol === 'https:' ? 443 : 80),
+  );
   if (!localHost || configuredPort !== WEB_PORT) {
-    throw new Error(`web app is not reachable at ${webUrl} (${first.error ?? `HTTP ${first.status}`})`);
+    throw new Error(
+      `web app is not reachable at ${webUrl} (${first.error ?? `HTTP ${first.status}`})`,
+    );
   }
   const { logPath } = spawnDetached('npm', ['run', 'dev', '-w', '@mm/web'], {
     label: 'web',
@@ -323,7 +383,9 @@ async function ensureWeb() {
     const res = await fetchText(webUrl, 2000);
     if (res.ok) return;
     if (Date.now() >= deadline) {
-      throw new Error(`web dev server did not become reachable at ${webUrl} within 40s: ${tail(readLog(logPath))}`);
+      throw new Error(
+        `web dev server did not become reachable at ${webUrl} within 40s: ${tail(readLog(logPath))}`,
+      );
     }
     await sleep(500);
   }
@@ -356,19 +418,29 @@ class CdpConnection {
         try {
           this.ws?.close();
         } catch {}
-        done(reject, new Error(`CDP websocket connect timed out: ${this.wsUrl}`));
+        done(
+          reject,
+          new Error(`CDP websocket connect timed out: ${this.wsUrl}`),
+        );
       }, 10000);
       const ws = new WebSocket(this.wsUrl);
       this.ws = ws;
       ws.addEventListener('open', () => done(resolve));
       ws.addEventListener('error', (event) => {
-        done(reject, new Error(`CDP websocket error: ${event?.message ?? 'connection failed'}`));
+        done(
+          reject,
+          new Error(
+            `CDP websocket error: ${event?.message ?? 'connection failed'}`,
+          ),
+        );
       });
       ws.addEventListener('close', () => {
         this.closed = true;
         for (const pending of this.pending.values()) {
           clearTimeout(pending.timer);
-          pending.reject(new Error(`CDP connection closed during ${pending.method}`));
+          pending.reject(
+            new Error(`CDP connection closed during ${pending.method}`),
+          );
         }
         this.pending.clear();
         done(reject, new Error('CDP websocket closed before opening'));
@@ -390,7 +462,11 @@ class CdpConnection {
       this.pending.delete(message.id);
       clearTimeout(pending.timer);
       if (message.error) {
-        pending.reject(new Error(`${pending.method}: ${message.error.message ?? JSON.stringify(message.error)}`));
+        pending.reject(
+          new Error(
+            `${pending.method}: ${message.error.message ?? JSON.stringify(message.error)}`,
+          ),
+        );
       } else {
         pending.resolve(message.result ?? {});
       }
@@ -498,7 +574,8 @@ function isIgnoredConsoleError(text) {
   const value = String(text ?? '');
   if (/\[vite\]/i.test(value)) return true;
   if (/vite\/client/i.test(text ?? '')) return true;
-  if (/(vite|hmr).*(websocket|connection)|websocket.*(vite|hmr)/i.test(value)) return true;
+  if (/(vite|hmr).*(websocket|connection)|websocket.*(vite|hmr)/i.test(value))
+    return true;
   return false;
 }
 
@@ -515,18 +592,25 @@ function recordConsoleError(kind, text) {
 function installCdpHandlers() {
   cdp.on('Runtime.exceptionThrown', ({ exceptionDetails }) => {
     const ex = exceptionDetails ?? {};
-    const description = ex.exception?.description ?? ex.text ?? 'Uncaught exception';
+    const description =
+      ex.exception?.description ?? ex.text ?? 'Uncaught exception';
     const where = `${ex.url ?? ''}:${(ex.lineNumber ?? 0) + 1}`;
-    recordConsoleError('exception', `${String(description).split('\n').slice(0, 6).join('\n')} (${where})`);
+    recordConsoleError(
+      'exception',
+      `${String(description).split('\n').slice(0, 6).join('\n')} (${where})`,
+    );
   });
   cdp.on('Runtime.consoleAPICalled', (params) => {
     if (params?.type !== 'error') return;
     const text = (params.args ?? [])
       .map((arg) => {
         if (arg.value !== undefined) {
-          return typeof arg.value === 'string' ? arg.value : JSON.stringify(arg.value);
+          return typeof arg.value === 'string'
+            ? arg.value
+            : JSON.stringify(arg.value);
         }
-        if (arg.unserializableValue !== undefined) return String(arg.unserializableValue);
+        if (arg.unserializableValue !== undefined)
+          return String(arg.unserializableValue);
         return arg.description ?? arg.className ?? '[object]';
       })
       .join(' ');
@@ -542,7 +626,9 @@ function installCdpHandlers() {
 async function launchChrome() {
   const chromePath = process.env.CHROME_PATH || DEFAULT_CHROME;
   if (!existsSync(chromePath)) {
-    throw new Error(`Google Chrome not found at ${chromePath}; set CHROME_PATH`);
+    throw new Error(
+      `Google Chrome not found at ${chromePath}; set CHROME_PATH`,
+    );
   }
   chromeProfileDir = mkdtempSync(path.join(tmpdir(), 'mm-smoke-chrome-'));
   downloadDir = mkdtempSync(path.join(tmpdir(), 'mm-smoke-downloads-'));
@@ -576,7 +662,10 @@ async function launchChrome() {
   const portDeadline = Date.now() + 15000;
   while (Date.now() < portDeadline) {
     if (existsSync(portFile)) {
-      const content = readFileSync(portFile, 'utf8').trim().split(/\r?\n/).filter(Boolean);
+      const content = readFileSync(portFile, 'utf8')
+        .trim()
+        .split(/\r?\n/)
+        .filter(Boolean);
       if (content.length >= 1 && /^\d+$/.test(content[0])) {
         lines = content;
         break;
@@ -585,7 +674,9 @@ async function launchChrome() {
     await sleep(100);
   }
   if (!lines) {
-    throw new Error(`Chrome did not expose DevToolsActivePort within 15s: ${tail(readLog(logPath))}`);
+    throw new Error(
+      `Chrome did not expose DevToolsActivePort within 15s: ${tail(readLog(logPath))}`,
+    );
   }
   const devtoolsPort = Number(lines[0]);
   const devtoolsBase = `http://127.0.0.1:${devtoolsPort}`;
@@ -599,7 +690,10 @@ async function launchChrome() {
         const pages = (Array.isArray(targets) ? targets : []).filter(
           (entry) => entry.type === 'page' && entry.webSocketDebuggerUrl,
         );
-        target = pages.find((entry) => entry.url === 'about:blank') ?? pages[0] ?? null;
+        target =
+          pages.find((entry) => entry.url === 'about:blank') ??
+          pages[0] ??
+          null;
       } catch {}
     }
     if (!target) await sleep(100);
@@ -630,7 +724,9 @@ async function launchChrome() {
   await cdp.send('Runtime.enable');
   await cdp.send('Log.enable');
   await cdp.send('Network.enable');
-  await cdp.send('Page.addScriptToEvaluateOnNewDocument', { source: PAGE_PRELUDE });
+  await cdp.send('Page.addScriptToEvaluateOnNewDocument', {
+    source: PAGE_PRELUDE,
+  });
   // Allow blob downloads (settings export) into a temp dir instead of hanging.
   try {
     await cdp.send('Browser.setDownloadBehavior', {
@@ -640,7 +736,10 @@ async function launchChrome() {
     });
   } catch {
     try {
-      await cdp.send('Page.setDownloadBehavior', { behavior: 'allow', downloadPath: downloadDir });
+      await cdp.send('Page.setDownloadBehavior', {
+        behavior: 'allow',
+        downloadPath: downloadDir,
+      });
     } catch {}
   }
 }
@@ -653,7 +752,12 @@ async function evalSafe(expression) {
   try {
     const res = await cdp.send(
       'Runtime.evaluate',
-      { expression, returnByValue: true, awaitPromise: true, userGesture: true },
+      {
+        expression,
+        returnByValue: true,
+        awaitPromise: true,
+        userGesture: true,
+      },
       20000,
     );
     if (res.exceptionDetails) {
@@ -661,7 +765,10 @@ async function evalSafe(expression) {
         res.exceptionDetails.exception?.description ??
         res.exceptionDetails.text ??
         'evaluation failed';
-      return { ok: false, error: String(detail).split('\n').slice(0, 3).join(' | ') };
+      return {
+        ok: false,
+        error: String(detail).split('\n').slice(0, 3).join(' | '),
+      };
     }
     return { ok: true, value: res.result?.value };
   } catch (error) {
@@ -675,7 +782,12 @@ async function evalPage(expression, label = 'page evaluation') {
     const res = await evalSafe(expression);
     if (res.ok) return res.value;
     last = res.error;
-    if (!/context|destroyed|cannot find|navigat|target closed|not connected/i.test(last)) break;
+    if (
+      !/context|destroyed|cannot find|navigat|target closed|not connected/i.test(
+        last,
+      )
+    )
+      break;
     await sleep(120);
   }
   throw new Error(`${label} failed: ${last}`);
@@ -728,10 +840,11 @@ async function waitVisible(selector, timeout = 10000) {
         }),
       };
     })()`);
-    throw new Error(`${error.message}; debug=${truncate(JSON.stringify(debug), 500)}`);
+    throw new Error(
+      `${error.message}; debug=${truncate(JSON.stringify(debug), 500)}`,
+    );
   }
 }
-
 
 async function waitText(selector, predicate, { timeout = 10000, label } = {}) {
   let lastRaw;
@@ -788,7 +901,9 @@ async function clickElement(selector, { timeout = 10000, label } = {}) {
       { timeout, label: label ?? `click ${selector}` },
     );
   } catch (error) {
-    throw new Error(`${label ?? `click ${selector}`} failed: ${error.message}; reason: ${lastError}`);
+    throw new Error(
+      `${label ?? `click ${selector}`} failed: ${error.message}; reason: ${lastError}`,
+    );
   }
 }
 
@@ -834,19 +949,10 @@ async function setValue(selector, value, { timeout = 10000, label } = {}) {
       { timeout, label: label ?? `set value of ${selector}` },
     );
   } catch (error) {
-    throw new Error(`${label ?? `set value of ${selector}`} failed: ${error.message}; reason: ${lastError}`);
+    throw new Error(
+      `${label ?? `set value of ${selector}`} failed: ${error.message}; reason: ${lastError}`,
+    );
   }
-}
-
-async function pressEscape() {
-  const params = {
-    key: 'Escape',
-    code: 'Escape',
-    windowsVirtualKeyCode: 27,
-    nativeVirtualKeyCode: 27,
-  };
-  await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', ...params });
-  await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', ...params });
 }
 
 async function setViewport(width, height) {
@@ -900,11 +1006,16 @@ async function waitForAppReady(timeout = 10000) {
 async function navigate(target, { timeout = 20000, appReady = true } = {}) {
   const full = toUrl(target);
   const res = await cdp.send('Page.navigate', { url: full }, 20000);
-  if (res.errorText) throw new Error(`Navigation to ${full} failed: ${res.errorText}`);
+  if (res.errorText)
+    throw new Error(`Navigation to ${full} failed: ${res.errorText}`);
   await poll(
     async () => {
-      const cur = await evalSafe(`(() => ({ href: location.href, ready: document.readyState }))()`);
-      return cur.ok && cur.value.href === full && cur.value.ready === 'complete' ? cur.value : null;
+      const cur = await evalSafe(
+        `(() => ({ href: location.href, ready: document.readyState }))()`,
+      );
+      return cur.ok && cur.value.href === full && cur.value.ready === 'complete'
+        ? cur.value
+        : null;
     },
     { timeout, label: `navigation to ${full}` },
   );
@@ -914,7 +1025,9 @@ async function navigate(target, { timeout = 20000, appReady = true } = {}) {
 async function waitForPath(pathname, timeout = 15000) {
   await poll(
     async () => {
-      const res = await evalSafe(`(() => location.pathname === ${js(pathname)})()`);
+      const res = await evalSafe(
+        `(() => location.pathname === ${js(pathname)})()`,
+      );
       return res.ok && res.value === true;
     },
     { timeout, label: `pathname ${pathname}` },
@@ -952,7 +1065,10 @@ async function clearBrowserState() {
   try {
     await cdp.send('Network.clearBrowserCache');
   } catch {}
-  await cdp.send('Storage.clearDataForOrigin', { origin: ORIGIN, storageTypes: 'all' });
+  await cdp.send('Storage.clearDataForOrigin', {
+    origin: ORIGIN,
+    storageTypes: 'all',
+  });
   await navigate('/');
 }
 
@@ -967,7 +1083,11 @@ async function rowCountNow(containerSel) {
   return res.ok ? res.value : -1;
 }
 
-async function waitRowCount(containerSel, expected, { timeout = 8000, label } = {}) {
+async function waitRowCount(
+  containerSel,
+  expected,
+  { timeout = 8000, label } = {},
+) {
   let last = null;
   try {
     await poll(
@@ -996,7 +1116,10 @@ async function rowTextNow(containerSel, rowText) {
   return res.ok ? res.value : null;
 }
 
-async function clickRowLink(containerSel, { rowText = null, index = 0, timeout = 10000, label } = {}) {
+async function clickRowLink(
+  containerSel,
+  { rowText = null, index = 0, timeout = 10000, label } = {},
+) {
   const code = `(() => {
     const m = window.__mm;
     if (!m) return { ok: false, error: 'page helpers not ready' };
@@ -1028,7 +1151,9 @@ async function clickRowLink(containerSel, { rowText = null, index = 0, timeout =
       { timeout, label: label ?? `click row link in ${containerSel}` },
     );
   } catch (error) {
-    throw new Error(`${label ?? 'click row link'} failed: ${error.message}; reason: ${lastError}`);
+    throw new Error(
+      `${label ?? 'click row link'} failed: ${error.message}; reason: ${lastError}`,
+    );
   }
 }
 
@@ -1099,7 +1224,9 @@ async function clickRowButton(
       { timeout, label: label ?? `click ${actionTestId} in row "${rowText}"` },
     );
   } catch (error) {
-    throw new Error(`${label ?? 'click row button'} failed: ${error.message}; reason: ${lastError}`);
+    throw new Error(
+      `${label ?? 'click row button'} failed: ${error.message}; reason: ${lastError}`,
+    );
   }
 }
 
@@ -1117,7 +1244,10 @@ async function visibleNotices() {
   return res.ok && Array.isArray(res.value) ? res.value : [];
 }
 
-async function waitForNotice(predicate, { timeout = 10000, label = 'notice' } = {}) {
+async function waitForNotice(
+  predicate,
+  { timeout = 10000, label = 'notice' } = {},
+) {
   let last = [];
   try {
     return await poll(
@@ -1129,7 +1259,9 @@ async function waitForNotice(predicate, { timeout = 10000, label = 'notice' } = 
       { timeout, label },
     );
   } catch (error) {
-    throw new Error(`${error.message}; visible notices: ${JSON.stringify(last)}`);
+    throw new Error(
+      `${error.message}; visible notices: ${JSON.stringify(last)}`,
+    );
   }
 }
 
@@ -1170,7 +1302,11 @@ function freshEmail(stage, viewport) {
   return `mm-smoke-${stage}-${Date.now()}-${viewport.width}x${viewport.height}@example.com`;
 }
 
-async function registerThroughLanding(stage, viewport, { testEmptyForm = false } = {}) {
+async function registerThroughLanding(
+  stage,
+  viewport,
+  { testEmptyForm = false } = {},
+) {
   const email = freshEmail(stage, viewport);
   await clearBrowserState();
   await waitVisible('[data-testid="register-name"]', 15000);
@@ -1192,7 +1328,9 @@ async function registerThroughLanding(stage, viewport, { testEmptyForm = false }
     );
     const pathname = await evalPage('location.pathname', 'read pathname');
     if (pathname !== '/') {
-      throw new Error(`invalid register submit navigated away to ${pathname} instead of keeping the form`);
+      throw new Error(
+        `invalid register submit navigated away to ${pathname} instead of keeping the form`,
+      );
     }
     await waitVisible('[data-testid="register-name"]');
   }
@@ -1237,7 +1375,9 @@ async function importCsvAndWait(csvText, expectedImported) {
   await waitVisible('[data-testid="csv-preview"]');
   await clickElement('[data-testid="csv-import"]');
   await waitForNotice(
-    (notice) => /import/i.test(notice.text) && hasNumber(notice.text, String(expectedImported)),
+    (notice) =>
+      /import/i.test(notice.text) &&
+      hasNumber(notice.text, String(expectedImported)),
     { label: `CSV import notice mentions ${expectedImported}` },
   );
 }
@@ -1249,28 +1389,33 @@ async function importCsvAndWait(csvText, expectedImported) {
 async function runAuthStage(ctx) {
   const { viewport } = ctx;
 
-  await step('landing renders with headline and example safe-to-spend', async () => {
-    await clearBrowserState();
-    await waitTextMatches('h1', /know what you can spend/i, {
-      timeout: 15000,
-      label: 'landing h1 "Know what you can spend"',
-    });
-    const safeRaw = await waitText(
-      '[data-testid="landing-safe"]',
-      (text) => digitsOf(text).length > 0,
-      { timeout: 10000, label: 'landing-safe contains digits' },
-    );
-    if (digitsOf(safeRaw).length === 0) {
-      throw new Error(`landing-safe has no digits: ${js(safeRaw)}`);
-    }
-    await assertNoHorizontalOverflow('landing');
-  });
+  await step(
+    'landing renders with headline and example safe-to-spend',
+    async () => {
+      await clearBrowserState();
+      await waitTextMatches('h1', /know what you can spend/i, {
+        timeout: 15000,
+        label: 'landing h1 "Know what you can spend"',
+      });
+      const safeRaw = await waitText(
+        '[data-testid="landing-safe"]',
+        (text) => digitsOf(text).length > 0,
+        { timeout: 10000, label: 'landing-safe contains digits' },
+      );
+      if (digitsOf(safeRaw).length === 0) {
+        throw new Error(`landing-safe has no digits: ${js(safeRaw)}`);
+      }
+      await assertNoHorizontalOverflow('landing');
+    },
+  );
 
-  await step('empty register submit shows field errors and keeps the form', async () => {
-    await clickElement('[data-testid="register-submit"]');
-    await poll(
-      async () => {
-        const res = await evalSafe(`(() => {
+  await step(
+    'empty register submit shows field errors and keeps the form',
+    async () => {
+      await clickElement('[data-testid="register-submit"]');
+      await poll(
+        async () => {
+          const res = await evalSafe(`(() => {
           const m = window.__mm;
           if (!m) return 0;
           return m
@@ -1278,16 +1423,19 @@ async function runAuthStage(ctx) {
             .filter(m.visible)
             .filter((el) => m.norm(el.innerText ?? el.textContent ?? '').length > 0).length;
         })()`);
-        return res.ok && res.value >= 2 ? res.value : null;
-      },
-      { timeout: 5000, label: 'field error alerts on empty register submit' },
-    );
-    const pathname = await evalPage('location.pathname', 'read pathname');
-    if (pathname !== '/') {
-      throw new Error(`expected to stay on / after empty submit, got ${pathname}`);
-    }
-    await waitVisible('[data-testid="register-name"]');
-  });
+          return res.ok && res.value >= 2 ? res.value : null;
+        },
+        { timeout: 5000, label: 'field error alerts on empty register submit' },
+      );
+      const pathname = await evalPage('location.pathname', 'read pathname');
+      if (pathname !== '/') {
+        throw new Error(
+          `expected to stay on / after empty submit, got ${pathname}`,
+        );
+      }
+      await waitVisible('[data-testid="register-name"]');
+    },
+  );
 
   await step('valid register reaches onboarding', async () => {
     const email = freshEmail('auth', viewport);
@@ -1310,26 +1458,49 @@ async function runOnboardingStage(ctx) {
   ctx.email = email;
 
   if (viewport.name === 'desktop') {
-    await step('onboarding skip path lands on home with safe-to-spend 320000', async () => {
-      await completeOnboarding({ balance: 320000, income: 150000, finish: 'skip' });
-      await waitDigits('[data-testid="safe-amount"]', '320000', { timeout: 12000, label: 'home safe-amount' });
-      await waitVisible('[data-testid="safe-card"]');
-      await waitVisible('[data-testid="safe-hint"]');
-      await assertNoHorizontalOverflow('home');
-    });
+    await step(
+      'onboarding skip path lands on home with safe-to-spend 320000',
+      async () => {
+        await completeOnboarding({
+          balance: 320000,
+          income: 150000,
+          finish: 'skip',
+        });
+        await waitDigits('[data-testid="safe-amount"]', '320000', {
+          timeout: 12000,
+          label: 'home safe-amount',
+        });
+        await waitVisible('[data-testid="safe-card"]');
+        await waitVisible('[data-testid="safe-hint"]');
+        await assertNoHorizontalOverflow('home');
+      },
+    );
   } else {
-    await step('onboarding import path opens /import with message tab', async () => {
-      await completeOnboarding({ balance: 100000, income: 0, finish: 'import' });
-      await waitVisible('[data-testid="import-tab-message"]', 15000);
-      await waitVisible('[data-testid="bank-message"]', 15000);
-      await assertNoHorizontalOverflow('import');
-    });
-    await step('import-path profile still shows safe-to-spend 100000 on home', async () => {
-      await navigate('/home');
-      await waitVisible('[data-testid="safe-amount"]', 15000);
-      await waitDigits('[data-testid="safe-amount"]', '100000', { timeout: 12000, label: 'home safe-amount after import path' });
-      await assertNoHorizontalOverflow('home');
-    });
+    await step(
+      'onboarding import path opens /import with message tab',
+      async () => {
+        await completeOnboarding({
+          balance: 100000,
+          income: 0,
+          finish: 'import',
+        });
+        await waitVisible('[data-testid="import-tab-message"]', 15000);
+        await waitVisible('[data-testid="bank-message"]', 15000);
+        await assertNoHorizontalOverflow('import');
+      },
+    );
+    await step(
+      'import-path profile still shows safe-to-spend 100000 on home',
+      async () => {
+        await navigate('/home');
+        await waitVisible('[data-testid="safe-amount"]', 15000);
+        await waitDigits('[data-testid="safe-amount"]', '100000', {
+          timeout: 12000,
+          label: 'home safe-amount after import path',
+        });
+        await assertNoHorizontalOverflow('home');
+      },
+    );
   }
 }
 
@@ -1345,7 +1516,11 @@ async function runImportStage(ctx) {
 
   ctx.email = await step('register and onboard to home', async () => {
     const email = await registerThroughLanding('import', viewport);
-    await completeOnboarding({ balance: 120000, income: 150000, finish: 'skip' });
+    await completeOnboarding({
+      balance: 120000,
+      income: 150000,
+      finish: 'skip',
+    });
     return email;
   });
 
@@ -1362,7 +1537,9 @@ async function runImportStage(ctx) {
     await setValue('[data-testid="bank-message"]', message);
     await clickElement('[data-testid="parse-message"]');
     await waitVisible('[data-testid="message-preview"]');
-    await waitDigits('[data-testid="preview-amount"]', '4200', { label: 'preview-amount' });
+    await waitDigits('[data-testid="preview-amount"]', '4200', {
+      label: 'preview-amount',
+    });
     await waitTextMatches('[data-testid="preview-merchant"]', /lidl/i, {
       label: 'preview-merchant contains LIDL',
     });
@@ -1378,36 +1555,51 @@ async function runImportStage(ctx) {
     await clickElement('[data-testid="parse-message"]');
     await waitVisible('[data-testid="message-preview"]');
     await clickElement('[data-testid="preview-save"]');
-    await waitForNotice((notice) => /dupl|already|már|korább/i.test(notice.text), {
-      label: 'duplicate message notice',
-    });
+    await waitForNotice(
+      (notice) => /dupl|already|már|korább/i.test(notice.text),
+      {
+        label: 'duplicate message notice',
+      },
+    );
   });
 
   await step('message: unparseable text shows error notice', async () => {
     await setValue('[data-testid="bank-message"]', 'Hello there');
     await clickElement('[data-testid="parse-message"]');
-    await waitForNotice((notice) => notice.role === 'alert' && notice.text.length > 0, {
-      label: 'parse error alert',
-    });
+    await waitForNotice(
+      (notice) => notice.role === 'alert' && notice.text.length > 0,
+      {
+        label: 'parse error alert',
+      },
+    );
   });
 
-  await step('CSV: analyze with invalid row, preview 2 valid rows, import', async () => {
-    await clickElement('[data-testid="import-tab-csv"]');
-    await waitVisible('[data-testid="csv-text"]');
-    await setValue('[data-testid="csv-text"]', csv);
-    await clickElement('[data-testid="csv-analyze"]');
-    await waitVisible('[data-testid="csv-preview"]');
-    await waitVisible('[data-testid="csv-invalid-count"]');
-    const invalidText = await textNow('[data-testid="csv-invalid-count"]');
-    if (!hasNumber(invalidText, '1')) {
-      throw new Error(`csv-invalid-count should mention 1 invalid row, got ${js(invalidText)}`);
-    }
-    for (const id of ['csv-map-date', 'csv-map-amount', 'csv-map-description', 'csv-map-currency']) {
-      await waitVisible(`[data-testid="${id}"]`);
-    }
-    await poll(
-      async () => {
-        const res = await evalSafe(`(() => {
+  await step(
+    'CSV: analyze with invalid row, preview 2 valid rows, import',
+    async () => {
+      await clickElement('[data-testid="import-tab-csv"]');
+      await waitVisible('[data-testid="csv-text"]');
+      await setValue('[data-testid="csv-text"]', csv);
+      await clickElement('[data-testid="csv-analyze"]');
+      await waitVisible('[data-testid="csv-preview"]');
+      await waitVisible('[data-testid="csv-invalid-count"]');
+      const invalidText = await textNow('[data-testid="csv-invalid-count"]');
+      if (!hasNumber(invalidText, '1')) {
+        throw new Error(
+          `csv-invalid-count should mention 1 invalid row, got ${js(invalidText)}`,
+        );
+      }
+      for (const id of [
+        'csv-map-date',
+        'csv-map-amount',
+        'csv-map-description',
+        'csv-map-currency',
+      ]) {
+        await waitVisible(`[data-testid="${id}"]`);
+      }
+      await poll(
+        async () => {
+          const res = await evalSafe(`(() => {
           const m = window.__mm;
           if (!m) return 0;
           return m
@@ -1415,21 +1607,22 @@ async function runImportStage(ctx) {
             .filter((row) => /SPAR BUDAPEST|BKK/i.test(m.norm(row.innerText ?? row.textContent ?? '')))
             .length;
         })()`);
-        return res.ok && res.value === 2 ? res.value : null;
-      },
-      { timeout: 6000, label: 'csv-preview shows 2 valid rows' },
-    );
-    await waitText(
-      '[data-testid="csv-preview"]',
-      (text) => /SPAR BUDAPEST/i.test(text) && /BKK/i.test(text),
-      { label: 'csv-preview lists both merchants' },
-    );
-    await clickElement('[data-testid="csv-import"]');
-    await waitForNotice(
-      (notice) => /import/i.test(notice.text) && hasNumber(notice.text, '2'),
-      { label: 'CSV import notice mentions 2 imported' },
-    );
-  });
+          return res.ok && res.value === 2 ? res.value : null;
+        },
+        { timeout: 6000, label: 'csv-preview shows 2 valid rows' },
+      );
+      await waitText(
+        '[data-testid="csv-preview"]',
+        (text) => /SPAR BUDAPEST/i.test(text) && /BKK/i.test(text),
+        { label: 'csv-preview lists both merchants' },
+      );
+      await clickElement('[data-testid="csv-import"]');
+      await waitForNotice(
+        (notice) => /import/i.test(notice.text) && hasNumber(notice.text, '2'),
+        { label: 'CSV import notice mentions 2 imported' },
+      );
+    },
+  );
 
   await step('CSV: re-import reports 0 imported / 2 duplicates', async () => {
     await waitVisible('[data-testid="csv-text"]');
@@ -1455,8 +1648,13 @@ async function runImportStage(ctx) {
   await step('transactions shows 3 rows and 12200 expenses', async () => {
     await navigate('/transactions');
     await waitVisible('[data-testid="transactions-list"]', 15000);
-    await waitRowCount('[data-testid="transactions-list"]', 3, { label: 'imported transactions row count' });
-    await waitDigits('[data-testid="totals-expenses"]', '12200', { timeout: 12000, label: 'totals-expenses' });
+    await waitRowCount('[data-testid="transactions-list"]', 3, {
+      label: 'imported transactions row count',
+    });
+    await waitDigits('[data-testid="totals-expenses"]', '12200', {
+      timeout: 12000,
+      label: 'totals-expenses',
+    });
     await waitVisible('[data-testid="filter-search"]');
     await assertNoHorizontalOverflow('transactions');
   });
@@ -1473,171 +1671,274 @@ async function runAppStage(ctx) {
     '2026-12-11;-4860;LIDL;HUF',
   ].join('\n');
 
-  ctx.email = await step('register and onboard with 200000 balance', async () => {
-    const email = await registerThroughLanding('app', viewport);
-    await completeOnboarding({ balance: 200000, income: 150000, finish: 'skip' });
-    return email;
-  });
+  ctx.email = await step(
+    'register and onboard with 200000 balance',
+    async () => {
+      const email = await registerThroughLanding('app', viewport);
+      await completeOnboarding({
+        balance: 200000,
+        income: 150000,
+        finish: 'skip',
+      });
+      return email;
+    },
+  );
 
-  await step('import CSV with detected Spotify and duplicate LIDL', async () => {
-    await navigate('/import');
-    await waitVisible('[data-testid="import-tab-csv"]', 15000);
-    await importCsvAndWait(csv, 5);
-  });
+  await step(
+    'import CSV with detected Spotify and duplicate LIDL',
+    async () => {
+      await navigate('/import');
+      await waitVisible('[data-testid="import-tab-csv"]', 15000);
+      await importCsvAndWait(csv, 5);
+    },
+  );
 
-  await step('home: safe 179280, 2 alerts, Spotify bill/upcoming, forecast, afford', async () => {
-    await navigate('/home');
-    await waitVisible('[data-testid="safe-amount"]', 15000);
-    await waitDigits('[data-testid="safe-amount"]', '179280', {
-      timeout: 12000,
-      label: 'safe-amount with Spotify reserved',
-    });
-    await waitVisible('[data-testid="safe-card"]');
-    await waitVisible('[data-testid="toggle-hide-amounts"]');
-    await waitVisible('[data-testid="safe-hint"]');
-    await waitRowCount('[data-testid="alerts-list"]', 2, { label: 'alerts-list has 2 alerts' });
-    await waitText(
-      '[data-testid="alerts-list"]',
-      (text) => /spotify/i.test(text) && /lidl/i.test(text),
-      { label: 'alerts mention Spotify price rise and LIDL duplicate' },
-    );
-    await waitText('[data-testid="bills-list"]', (text) => /spotify/i.test(text), {
-      label: 'bills-list contains Spotify',
-    });
-    await waitText('[data-testid="upcoming-list"]', (text) => /spotify/i.test(text), {
-      label: 'upcoming-list contains Spotify',
-    });
-    await waitText('[data-testid="forecast-projected"]', (text) => digitsOf(text).length > 0, {
-      label: 'forecast-projected non-empty',
-    });
-    await waitVisible('[data-testid="forecast-verdict"]');
-    await waitVisible('[data-testid="recent-transactions"]');
+  await step(
+    'home: safe 179280, 2 alerts, Spotify bill/upcoming, forecast, afford',
+    async () => {
+      await navigate('/home');
+      await waitVisible('[data-testid="safe-amount"]', 15000);
+      await waitDigits('[data-testid="safe-amount"]', '179280', {
+        timeout: 12000,
+        label: 'safe-amount with Spotify reserved',
+      });
+      await waitVisible('[data-testid="safe-card"]');
+      await waitVisible('[data-testid="toggle-hide-amounts"]');
+      await waitVisible('[data-testid="safe-hint"]');
+      await waitRowCount('[data-testid="alerts-list"]', 2, {
+        label: 'alerts-list has 2 alerts',
+      });
+      await waitText(
+        '[data-testid="alerts-list"]',
+        (text) => /spotify/i.test(text) && /lidl/i.test(text),
+        { label: 'alerts mention Spotify price rise and LIDL duplicate' },
+      );
+      await waitText(
+        '[data-testid="bills-list"]',
+        (text) => /spotify/i.test(text),
+        {
+          label: 'bills-list contains Spotify',
+        },
+      );
+      await waitText(
+        '[data-testid="upcoming-list"]',
+        (text) => /spotify/i.test(text),
+        {
+          label: 'upcoming-list contains Spotify',
+        },
+      );
+      await waitText(
+        '[data-testid="forecast-projected"]',
+        (text) => digitsOf(text).length > 0,
+        {
+          label: 'forecast-projected non-empty',
+        },
+      );
+      await waitVisible('[data-testid="forecast-verdict"]');
+      await waitVisible('[data-testid="recent-transactions"]');
 
-    await setValue('[data-testid="afford-input"]', '10000');
-    await clickElement('[data-testid="afford-submit"]');
-    const afford = await waitText(
-      '[data-testid="afford-result"]',
-      (text) =>
-        text.trim().length > 0 &&
-        !/^no\b|cannot|can't|nem tudod|nem engedheti/i.test(text),
-      { timeout: 10000, label: 'afford-result yes-ish' },
-    );
-    const affordDigits = digitsOf(afford);
-    if (!affordDigits.includes('169280') && !/\byes\b|afford|megenged|belefér|ráfut/i.test(afford)) {
-      throw new Error(`afford-result does not indicate yes/remaining 169280: ${js(afford)}`);
-    }
-    await assertNoHorizontalOverflow('home');
-  });
+      await setValue('[data-testid="afford-input"]', '10000');
+      await clickElement('[data-testid="afford-submit"]');
+      const afford = await waitText(
+        '[data-testid="afford-result"]',
+        (text) =>
+          text.trim().length > 0 &&
+          !/^no\b|cannot|can't|nem tudod|nem engedheti/i.test(text),
+        { timeout: 10000, label: 'afford-result yes-ish' },
+      );
+      const affordDigits = digitsOf(afford);
+      if (
+        !affordDigits.includes('169280') &&
+        !/\byes\b|afford|megenged|belefér|ráfut/i.test(afford)
+      ) {
+        throw new Error(
+          `afford-result does not indicate yes/remaining 169280: ${js(afford)}`,
+        );
+      }
+      await assertNoHorizontalOverflow('home');
+    },
+  );
 
-  await step('transactions: filter, edit merchant/category, delete with dialog', async () => {
-    await navigate('/transactions');
-    await waitVisible('[data-testid="transactions-list"]', 15000);
-    for (const id of ['totals-count', 'totals-income', 'filter-kind', 'filter-category', 'filter-from', 'filter-to']) {
-      await waitVisible(`[data-testid="${id}"]`, 8000);
-    }
-    await waitRowCount('[data-testid="transactions-list"]', 5, { label: 'initial transaction row count' });
+  await step(
+    'transactions: filter, edit merchant/category, delete with dialog',
+    async () => {
+      await navigate('/transactions');
+      await waitVisible('[data-testid="transactions-list"]', 15000);
+      for (const id of [
+        'totals-count',
+        'totals-income',
+        'filter-kind',
+        'filter-category',
+        'filter-from',
+        'filter-to',
+      ]) {
+        await waitVisible(`[data-testid="${id}"]`, 8000);
+      }
+      await waitRowCount('[data-testid="transactions-list"]', 5, {
+        label: 'initial transaction row count',
+      });
 
-    await setValue('[data-testid="filter-search"]', 'lidl');
-    await waitRowCount('[data-testid="transactions-list"]', 2, { label: 'search lidl -> 2 rows' });
-    await waitText('[data-testid="transactions-list"]', (text) => /lidl/i.test(text), {
-      label: 'filtered list shows LIDL rows',
-    });
-    await clickElement('[data-testid="filter-clear"]');
-    await waitRowCount('[data-testid="transactions-list"]', 5, { label: 'clear filters -> 5 rows' });
-    await assertNoHorizontalOverflow('transactions');
+      await setValue('[data-testid="filter-search"]', 'lidl');
+      await waitRowCount('[data-testid="transactions-list"]', 2, {
+        label: 'search lidl -> 2 rows',
+      });
+      await waitText(
+        '[data-testid="transactions-list"]',
+        (text) => /lidl/i.test(text),
+        {
+          label: 'filtered list shows LIDL rows',
+        },
+      );
+      await clickElement('[data-testid="filter-clear"]');
+      await waitRowCount('[data-testid="transactions-list"]', 5, {
+        label: 'clear filters -> 5 rows',
+      });
+      await assertNoHorizontalOverflow('transactions');
 
-    await setValue('[data-testid="filter-search"]', 'lidl');
-    await waitRowCount('[data-testid="transactions-list"]', 2, { label: 'search lidl again -> 2 rows' });
-    await clickRowLink('[data-testid="transactions-list"]', { label: 'open first Lidl row' });
-    await waitVisible('[data-testid="tx-merchant"]', 15000);
-    for (const id of ['tx-kind-expense', 'tx-kind-income', 'tx-amount', 'tx-category', 'tx-date', 'tx-note']) {
-      await waitVisible(`[data-testid="${id}"]`, 8000);
-    }
-    await setValue('[data-testid="tx-merchant"]', 'Lidl Edited');
-    await setValue('[data-testid="tx-category"]', 'food');
-    await clickElement('[data-testid="tx-submit"]');
+      await setValue('[data-testid="filter-search"]', 'lidl');
+      await waitRowCount('[data-testid="transactions-list"]', 2, {
+        label: 'search lidl again -> 2 rows',
+      });
+      await clickRowLink('[data-testid="transactions-list"]', {
+        label: 'open first Lidl row',
+      });
+      await waitVisible('[data-testid="tx-merchant"]', 15000);
+      for (const id of [
+        'tx-kind-expense',
+        'tx-kind-income',
+        'tx-amount',
+        'tx-category',
+        'tx-date',
+        'tx-note',
+      ]) {
+        await waitVisible(`[data-testid="${id}"]`, 8000);
+      }
+      await setValue('[data-testid="tx-merchant"]', 'Lidl Edited');
+      await setValue('[data-testid="tx-category"]', 'food');
+      await clickElement('[data-testid="tx-submit"]');
 
-    await waitForPath('/transactions', 15000);
-    await waitForNotice((notice) => notice.role === 'status' && notice.text.length > 0, {
-      label: 'transaction saved notice',
-    });
-    await waitVisible('[data-testid="transactions-list"]', 15000);
-    await waitText('[data-testid="transactions-list"]', (text) => /Lidl Edited/i.test(text), {
-      label: 'edited row appears in transactions list',
-    });
+      await waitForPath('/transactions', 15000);
+      await waitForNotice(
+        (notice) => notice.role === 'status' && notice.text.length > 0,
+        {
+          label: 'transaction saved notice',
+        },
+      );
+      await waitVisible('[data-testid="transactions-list"]', 15000);
+      await waitText(
+        '[data-testid="transactions-list"]',
+        (text) => /Lidl Edited/i.test(text),
+        {
+          label: 'edited row appears in transactions list',
+        },
+      );
 
-    await setValue('[data-testid="filter-search"]', 'lidl');
-    await waitRowCount('[data-testid="transactions-list"]', 2, { label: 'search lidl after edit -> 2 rows' });
-    await clickRowLink('[data-testid="transactions-list"]', {
-      rowText: 'Lidl Edited',
-      label: 'open edited row',
-    });
-    await waitVisible('[data-testid="tx-merchant"]', 15000);
-    await waitText('[data-testid="tx-merchant"]', (text) => /Lidl Edited/i.test(text), {
-      label: 'edit form shows Lidl Edited',
-    });
-    await clickElement('[data-testid="tx-delete"]');
-    await waitDialogOpen();
-    await waitVisible('[data-testid="dialog-cancel"]', 5000);
-    await clickElement('[data-testid="dialog-confirm"]');
+      await setValue('[data-testid="filter-search"]', 'lidl');
+      await waitRowCount('[data-testid="transactions-list"]', 2, {
+        label: 'search lidl after edit -> 2 rows',
+      });
+      await clickRowLink('[data-testid="transactions-list"]', {
+        rowText: 'Lidl Edited',
+        label: 'open edited row',
+      });
+      await waitVisible('[data-testid="tx-merchant"]', 15000);
+      await waitText(
+        '[data-testid="tx-merchant"]',
+        (text) => /Lidl Edited/i.test(text),
+        {
+          label: 'edit form shows Lidl Edited',
+        },
+      );
+      await clickElement('[data-testid="tx-delete"]');
+      await waitDialogOpen();
+      await waitVisible('[data-testid="dialog-cancel"]', 5000);
+      await clickElement('[data-testid="dialog-confirm"]');
 
-    await waitForPath('/transactions', 15000);
-    await waitForNotice((notice) => notice.role === 'status' && notice.text.length > 0, {
-      label: 'transaction deleted notice',
-    });
-    await waitVisible('[data-testid="transactions-list"]', 15000);
-    await setValue('[data-testid="filter-search"]', 'lidl');
-    await waitRowCount('[data-testid="transactions-list"]', 1, { label: 'search lidl after delete -> 1 row' });
-  });
+      await waitForPath('/transactions', 15000);
+      await waitForNotice(
+        (notice) => notice.role === 'status' && notice.text.length > 0,
+        {
+          label: 'transaction deleted notice',
+        },
+      );
+      await waitVisible('[data-testid="transactions-list"]', 15000);
+      await setValue('[data-testid="filter-search"]', 'lidl');
+      await waitRowCount('[data-testid="transactions-list"]', 1, {
+        label: 'search lidl after delete -> 1 row',
+      });
+    },
+  );
 
-  await step('plan: add Rent bill, home safe drops by 90000 to 94140', async () => {
-    const todayIso = await browserTodayIso();
-    await navigate('/plan?tab=bills');
-    await waitVisible('[data-testid="plan-tab-bills"]', 15000);
-    await clickElement('[data-testid="plan-tab-bills"]');
-    await waitVisible('[data-testid="bill-name"]', 10000);
-    await setValue('[data-testid="bill-name"]', 'Rent');
-    await setValue('[data-testid="bill-amount"]', '90000');
-    await setValue('[data-testid="bill-due"]', todayIso);
-    await clickElement('[data-testid="bill-submit"]');
-    await waitVisible('[data-testid="plan-bills-list"]', 10000);
-    await waitText('[data-testid="plan-bills-list"]', (text) => /Rent/.test(text), {
-      label: 'plan-bills-list contains Rent',
-    });
+  await step(
+    'plan: add Rent bill, home safe drops by 90000 to 94140',
+    async () => {
+      const todayIso = await browserTodayIso();
+      await navigate('/plan?tab=bills');
+      await waitVisible('[data-testid="plan-tab-bills"]', 15000);
+      await clickElement('[data-testid="plan-tab-bills"]');
+      await waitVisible('[data-testid="bill-name"]', 10000);
+      await setValue('[data-testid="bill-name"]', 'Rent');
+      await setValue('[data-testid="bill-amount"]', '90000');
+      await setValue('[data-testid="bill-due"]', todayIso);
+      await clickElement('[data-testid="bill-submit"]');
+      await waitVisible('[data-testid="plan-bills-list"]', 10000);
+      await waitText(
+        '[data-testid="plan-bills-list"]',
+        (text) => /Rent/.test(text),
+        {
+          label: 'plan-bills-list contains Rent',
+        },
+      );
 
-    await navigate('/home');
-    await waitVisible('[data-testid="safe-amount"]', 15000);
-    // 187140 balance (edited LIDL row was deleted, refunding 4860)
-    // - 3000 Spotify reserve - 90000 Rent reserve.
-    await waitDigits('[data-testid="safe-amount"]', '94140', {
-      timeout: 12000,
-      label: 'safe-amount after adding Rent bill',
-    });
-    await waitText('[data-testid="bills-list"]', (text) => /Rent/i.test(text), {
-      label: 'home bills-list contains Rent',
-    });
-  });
+      await navigate('/home');
+      await waitVisible('[data-testid="safe-amount"]', 15000);
+      // 187140 balance (edited LIDL row was deleted, refunding 4860)
+      // - 3000 Spotify reserve - 90000 Rent reserve.
+      await waitDigits('[data-testid="safe-amount"]', '94140', {
+        timeout: 12000,
+        label: 'safe-amount after adding Rent bill',
+      });
+      await waitText(
+        '[data-testid="bills-list"]',
+        (text) => /Rent/i.test(text),
+        {
+          label: 'home bills-list contains Rent',
+        },
+      );
+    },
+  );
 
   await step('plan: mark Rent paid, home safe stays 94140', async () => {
     await navigate('/plan?tab=bills');
     await waitVisible('[data-testid="plan-tab-bills"]', 15000);
     await clickElement('[data-testid="plan-tab-bills"]');
-    await waitText('[data-testid="plan-bills-list"]', (text) => /Rent/.test(text), {
-      timeout: 10000,
-      label: 'plan-bills-list contains Rent before mark paid',
-    });
+    await waitText(
+      '[data-testid="plan-bills-list"]',
+      (text) => /Rent/.test(text),
+      {
+        timeout: 10000,
+        label: 'plan-bills-list contains Rent before mark paid',
+      },
+    );
 
-    const beforeRow = await rowTextNow('[data-testid="plan-bills-list"]', 'Rent');
+    const beforeRow = await rowTextNow(
+      '[data-testid="plan-bills-list"]',
+      'Rent',
+    );
     await clickRowButton('[data-testid="plan-bills-list"]', 'Rent', {
       actionTestId: 'bill-mark-paid',
-      fallbackPattern: 'mark paid|mark as paid|kifizet|fizetve|fizetett|\\bpaid\\b',
+      fallbackPattern:
+        'mark paid|mark as paid|kifizet|fizetve|fizetett|\\bpaid\\b',
       label: 'mark Rent paid',
     });
     // Give the action a moment to settle and the liveQuery row to update.
     try {
       await poll(
         async () => {
-          const after = await rowTextNow('[data-testid="plan-bills-list"]', 'Rent');
+          const after = await rowTextNow(
+            '[data-testid="plan-bills-list"]',
+            'Rent',
+          );
           if (after !== null && after !== beforeRow) return true;
           const notices = await visibleNotices();
           if (notices.some((notice) => notice.text.length > 0)) return true;
@@ -1679,78 +1980,107 @@ async function runAppStage(ctx) {
     await setValue('[data-testid="income-amount"]', '40000');
     await clickElement('[data-testid="income-submit"]');
     await waitVisible('[data-testid="plan-income-list"]', 10000);
-    await waitText('[data-testid="plan-income-list"]', (text) => /Scholarship/i.test(text), {
-      label: 'plan-income-list contains Scholarship',
-    });
-  });
-
-  await step('plan: add Spring 2027 period and Tuition big cost; home safe -145860', async () => {
-    const todayIso = await browserTodayIso();
-    await navigate('/plan?tab=semesters');
-    await waitVisible('[data-testid="plan-tab-semesters"]', 15000);
-    await clickElement('[data-testid="plan-tab-semesters"]');
-    await waitVisible('[data-testid="period-label"]', 10000);
-    await setValue('[data-testid="period-label"]', 'Spring 2027');
-    await setValue('[data-testid="period-start"]', '2027-02-01');
-    await setValue('[data-testid="period-end"]', '2027-06-30');
-    await clickElement('[data-testid="period-submit"]');
-    await waitVisible('[data-testid="plan-semesters"]', 10000);
-    await waitText('[data-testid="plan-semesters"]', (text) => /Spring 2027/i.test(text), {
-      label: 'plan-semesters contains Spring 2027',
-    });
-
-    await waitVisible('[data-testid="bigcost-name"]', 10000);
-    await setValue('[data-testid="bigcost-name"]', 'Tuition');
-    await setValue('[data-testid="bigcost-amount"]', '240000');
-    await setValue('[data-testid="bigcost-due"]', todayIso);
-    await clickElement('[data-testid="bigcost-submit"]');
-    await waitText('[data-testid="plan-semesters"]', (text) => /Tuition/i.test(text), {
-      label: 'plan-semesters contains Tuition',
-    });
-
-    await navigate('/home');
-    await waitVisible('[data-testid="safe-amount"]', 15000);
-    // 94140 safe - 240000 Tuition big cost due today.
-    await waitDigits('[data-testid="safe-amount"]', '145860', {
-      timeout: 12000,
-      label: 'safe-amount negative with Tuition big cost',
-    });
     await waitText(
-      '[data-testid="safe-hint"]',
-      (text) => /short|over|negative|hiány|túl|nincs|kevés/i.test(text),
-      { label: 'safe-hint mentions shortfall' },
+      '[data-testid="plan-income-list"]',
+      (text) => /Scholarship/i.test(text),
+      {
+        label: 'plan-income-list contains Scholarship',
+      },
     );
-    await assertNoHorizontalOverflow('home');
   });
 
-  await step('goals: add Trip, plan monthly/weekly, scenarios, contribute 10000, milestone', async () => {
-    await navigate('/goals');
-    await waitVisible('[data-testid="goal-name"]', 15000);
-    await setValue('[data-testid="goal-name"]', 'Trip');
-    await setValue('[data-testid="goal-target"]', '300000');
-    await setValue('[data-testid="goal-saved"]', '60000');
-    await setValue('[data-testid="goal-date"]', '2027-11-29');
-    await clickElement('[data-testid="goal-submit"]');
-    await waitText('[data-testid="goal-list"]', (text) => /Trip/i.test(text), {
-      label: 'goal-list contains Trip',
-    });
+  await step(
+    'plan: add Spring 2027 period and Tuition big cost; home safe -145860',
+    async () => {
+      const todayIso = await browserTodayIso();
+      await navigate('/plan?tab=semesters');
+      await waitVisible('[data-testid="plan-tab-semesters"]', 15000);
+      await clickElement('[data-testid="plan-tab-semesters"]');
+      await waitVisible('[data-testid="period-label"]', 10000);
+      await setValue('[data-testid="period-label"]', 'Spring 2027');
+      await setValue('[data-testid="period-start"]', '2027-02-01');
+      await setValue('[data-testid="period-end"]', '2027-06-30');
+      await clickElement('[data-testid="period-submit"]');
+      await waitVisible('[data-testid="plan-semesters"]', 10000);
+      await waitText(
+        '[data-testid="plan-semesters"]',
+        (text) => /Spring 2027/i.test(text),
+        {
+          label: 'plan-semesters contains Spring 2027',
+        },
+      );
 
-    await waitText('[data-testid="goal-plan-monthly"]', (text) => Number(digitsOf(text)) > 0, {
-      timeout: 12000,
-      label: 'goal-plan-monthly digits > 0',
-    });
-    await waitText('[data-testid="goal-plan-weekly"]', (text) => Number(digitsOf(text)) > 0, {
-      timeout: 12000,
-      label: 'goal-plan-weekly digits > 0',
-    });
-    await waitVisible('[data-testid="goal-scenarios"]', 10000);
-    await assertNoHorizontalOverflow('goals');
+      await waitVisible('[data-testid="bigcost-name"]', 10000);
+      await setValue('[data-testid="bigcost-name"]', 'Tuition');
+      await setValue('[data-testid="bigcost-amount"]', '240000');
+      await setValue('[data-testid="bigcost-due"]', todayIso);
+      await clickElement('[data-testid="bigcost-submit"]');
+      await waitText(
+        '[data-testid="plan-semesters"]',
+        (text) => /Tuition/i.test(text),
+        {
+          label: 'plan-semesters contains Tuition',
+        },
+      );
 
-    await setValue('[data-testid="goal-contribute-input"]', '10000');
-    await clickElement('[data-testid="goal-contribute-submit"]');
-    await poll(
-      async () => {
-        const res = await evalSafe(`(() => {
+      await navigate('/home');
+      await waitVisible('[data-testid="safe-amount"]', 15000);
+      // 94140 safe - 240000 Tuition big cost due today.
+      await waitDigits('[data-testid="safe-amount"]', '145860', {
+        timeout: 12000,
+        label: 'safe-amount negative with Tuition big cost',
+      });
+      await waitText(
+        '[data-testid="safe-hint"]',
+        (text) => /short|over|negative|hiány|túl|nincs|kevés/i.test(text),
+        { label: 'safe-hint mentions shortfall' },
+      );
+      await assertNoHorizontalOverflow('home');
+    },
+  );
+
+  await step(
+    'goals: add Trip, plan monthly/weekly, scenarios, contribute 10000, milestone',
+    async () => {
+      await navigate('/goals');
+      await waitVisible('[data-testid="goal-name"]', 15000);
+      await setValue('[data-testid="goal-name"]', 'Trip');
+      await setValue('[data-testid="goal-target"]', '300000');
+      await setValue('[data-testid="goal-saved"]', '60000');
+      await setValue('[data-testid="goal-date"]', '2027-11-29');
+      await clickElement('[data-testid="goal-submit"]');
+      await waitText(
+        '[data-testid="goal-list"]',
+        (text) => /Trip/i.test(text),
+        {
+          label: 'goal-list contains Trip',
+        },
+      );
+
+      await waitText(
+        '[data-testid="goal-plan-monthly"]',
+        (text) => Number(digitsOf(text)) > 0,
+        {
+          timeout: 12000,
+          label: 'goal-plan-monthly digits > 0',
+        },
+      );
+      await waitText(
+        '[data-testid="goal-plan-weekly"]',
+        (text) => Number(digitsOf(text)) > 0,
+        {
+          timeout: 12000,
+          label: 'goal-plan-weekly digits > 0',
+        },
+      );
+      await waitVisible('[data-testid="goal-scenarios"]', 10000);
+      await assertNoHorizontalOverflow('goals');
+
+      await setValue('[data-testid="goal-contribute-input"]', '10000');
+      await clickElement('[data-testid="goal-contribute-submit"]');
+      await poll(
+        async () => {
+          const res = await evalSafe(`(() => {
           const m = window.__mm;
           if (!m) return null;
           const container = document.querySelector('[data-testid="goal-list"]');
@@ -1767,101 +2097,117 @@ async function runAppStage(ctx) {
           }
           return null;
         })()`);
-        return res.ok ? res.value : null;
-      },
-      { timeout: 10000, label: 'goal-list shows Trip saved 70000 or progress change' },
-    );
+          return res.ok ? res.value : null;
+        },
+        {
+          timeout: 10000,
+          label: 'goal-list shows Trip saved 70000 or progress change',
+        },
+      );
 
-    await poll(
-      async () => {
-        const res = await evalSafe(`(() => {
+      await poll(
+        async () => {
+          const res = await evalSafe(`(() => {
           const m = window.__mm;
           if (!m) return null;
           const banner = m.all('[data-testid="milestone-banner"]').find(m.visible);
           return banner ? { kind: 'banner', text: m.norm(banner.innerText ?? banner.textContent ?? '') } : null;
         })()`);
-        if (res.ok && res.value) return res.value;
-        const bodyText = await evalPage(
-          'document.body ? document.body.innerText : ""',
-          'read body text for milestone',
-        ).catch(() => '');
-        if (/milestone|mérföldkő/i.test(bodyText)) return { kind: 'text' };
-        return null;
-      },
-      { timeout: 8000, label: 'milestone-banner or milestone info visible' },
-    );
-  });
-
-  await step('settings: controls, language switch, export download', async () => {
-    await navigate('/settings');
-    await waitVisible('[data-testid="language-select"]', 15000);
-    for (const id of [
-      'settings-balance',
-      'settings-balance-submit',
-      'settings-export',
-      'settings-delete',
-      'settings-signout',
-    ]) {
-      await waitVisible(`[data-testid="${id}"]`, 8000);
-    }
-    await assertNoHorizontalOverflow('settings');
-
-    const enHeading = await textNow('h1');
-    if (!enHeading) throw new Error('settings page has no h1 heading');
-    await setValue('[data-testid="language-select"]', 'hu');
-    await waitTextMatches('h1', /Beállítások/i, {
-      timeout: 10000,
-      label: 'settings heading in Hungarian (Beállítások)',
-    });
-    await setValue('[data-testid="language-select"]', 'en');
-    await waitText('h1', (text) => text === enHeading || /Settings/i.test(text), {
-      timeout: 10000,
-      label: 'settings heading back in English',
-    });
-
-    await clickElement('[data-testid="settings-export"]');
-    await sleep(500);
-    const errorNotices = (await visibleNotices()).filter(
-      (notice) => notice.role === 'alert' && notice.text.length > 0,
-    );
-    if (errorNotices.length > 0) {
-      throw new Error(`export produced an error notice: ${JSON.stringify(errorNotices)}`);
-    }
-    // Prove the page is still responsive after the blob download.
-    await setValue('[data-testid="language-select"]', 'hu');
-    await waitTextMatches('h1', /Beállítások/i, {
-      timeout: 10000,
-      label: 'page still interactive after export (Hungarian heading)',
-    });
-    await setValue('[data-testid="language-select"]', 'en');
-    await waitTextMatches('h1', /Settings/i, {
-      timeout: 10000,
-      label: 'page still interactive after export (English heading)',
-    });
-  });
-
-  await step('settings: sign out, sign back in, safe-to-spend persisted at 145860', async () => {
-    await clickElement('[data-testid="settings-signout"]');
-    await waitForPath('/login', 15000);
-    await waitVisible('[data-testid="signin-email"]', 15000);
-    await assertNoHorizontalOverflow('login');
-
-    await setValue('[data-testid="signin-email"]', ctx.email);
-    await setValue('[data-testid="signin-password"]', PASSWORD);
-    await clickElement('[data-testid="signin-submit"]');
-    await waitForPath('/home', 20000);
-    await waitVisible('[data-testid="safe-amount"]', 15000);
-    await waitDigits('[data-testid="safe-amount"]', '145860', {
-      timeout: 12000,
-      label: 'safe-amount persisted after sign-in',
-    });
-    if (OUT_DIR) {
-      await sleep(150);
-      await captureScreenshot(
-        path.join(OUT_DIR, `app-${currentViewport}-${opts.scheme}.png`),
+          if (res.ok && res.value) return res.value;
+          const bodyText = await evalPage(
+            'document.body ? document.body.innerText : ""',
+            'read body text for milestone',
+          ).catch(() => '');
+          if (/milestone|mérföldkő/i.test(bodyText)) return { kind: 'text' };
+          return null;
+        },
+        { timeout: 8000, label: 'milestone-banner or milestone info visible' },
       );
-    }
-  });
+    },
+  );
+
+  await step(
+    'settings: controls, language switch, export download',
+    async () => {
+      await navigate('/settings');
+      await waitVisible('[data-testid="language-select"]', 15000);
+      for (const id of [
+        'settings-balance',
+        'settings-balance-submit',
+        'settings-export',
+        'settings-delete',
+        'settings-signout',
+      ]) {
+        await waitVisible(`[data-testid="${id}"]`, 8000);
+      }
+      await assertNoHorizontalOverflow('settings');
+
+      const enHeading = await textNow('h1');
+      if (!enHeading) throw new Error('settings page has no h1 heading');
+      await setValue('[data-testid="language-select"]', 'hu');
+      await waitTextMatches('h1', /Beállítások/i, {
+        timeout: 10000,
+        label: 'settings heading in Hungarian (Beállítások)',
+      });
+      await setValue('[data-testid="language-select"]', 'en');
+      await waitText(
+        'h1',
+        (text) => text === enHeading || /Settings/i.test(text),
+        {
+          timeout: 10000,
+          label: 'settings heading back in English',
+        },
+      );
+
+      await clickElement('[data-testid="settings-export"]');
+      await sleep(500);
+      const errorNotices = (await visibleNotices()).filter(
+        (notice) => notice.role === 'alert' && notice.text.length > 0,
+      );
+      if (errorNotices.length > 0) {
+        throw new Error(
+          `export produced an error notice: ${JSON.stringify(errorNotices)}`,
+        );
+      }
+      // Prove the page is still responsive after the blob download.
+      await setValue('[data-testid="language-select"]', 'hu');
+      await waitTextMatches('h1', /Beállítások/i, {
+        timeout: 10000,
+        label: 'page still interactive after export (Hungarian heading)',
+      });
+      await setValue('[data-testid="language-select"]', 'en');
+      await waitTextMatches('h1', /Settings/i, {
+        timeout: 10000,
+        label: 'page still interactive after export (English heading)',
+      });
+    },
+  );
+
+  await step(
+    'settings: sign out, sign back in, safe-to-spend persisted at 145860',
+    async () => {
+      await clickElement('[data-testid="settings-signout"]');
+      await waitForPath('/login', 15000);
+      await waitVisible('[data-testid="signin-email"]', 15000);
+      await assertNoHorizontalOverflow('login');
+
+      await setValue('[data-testid="signin-email"]', ctx.email);
+      await setValue('[data-testid="signin-password"]', PASSWORD);
+      await clickElement('[data-testid="signin-submit"]');
+      await waitForPath('/home', 20000);
+      await waitVisible('[data-testid="safe-amount"]', 15000);
+      await waitDigits('[data-testid="safe-amount"]', '145860', {
+        timeout: 12000,
+        label: 'safe-amount persisted after sign-in',
+      });
+      if (OUT_DIR) {
+        await sleep(150);
+        await captureScreenshot(
+          path.join(OUT_DIR, `app-${currentViewport}-${opts.scheme}.png`),
+        );
+      }
+    },
+  );
 
   await step('settings: delete all data returns to onboarding', async () => {
     await navigate('/settings');
@@ -1905,10 +2251,16 @@ async function runStage(stage, viewport) {
   if (OUT_DIR && stage !== 'app') {
     try {
       await sleep(150);
-      const file = path.join(OUT_DIR, `${stage}-${viewport.name}-${opts.scheme}.png`);
+      const file = path.join(
+        OUT_DIR,
+        `${stage}-${viewport.name}-${opts.scheme}.png`,
+      );
       await captureScreenshot(file);
     } catch (error) {
-      if (!flowError) flowError = new Error(`screenshot failed: ${error?.message ?? String(error)}`);
+      if (!flowError)
+        flowError = new Error(
+          `screenshot failed: ${error?.message ?? String(error)}`,
+        );
     }
   }
 
@@ -1922,7 +2274,8 @@ async function runStage(stage, viewport) {
   if (flowError) {
     const stepInfo = flowError.step ? ` at step "${flowError.step}"` : '';
     let message = `smoke-ui: FAIL ${stage} ${viewport.name}${stepInfo}: ${flowError.message}`;
-    if (runErrors.length > 0) message += `\nconsole errors during ${stage}/${viewport.name}:\n${formatErrors()}`;
+    if (runErrors.length > 0)
+      message += `\nconsole errors during ${stage}/${viewport.name}:\n${formatErrors()}`;
     throw new Error(message);
   }
   if (runErrors.length > 0) {
@@ -1951,7 +2304,8 @@ async function shutdown() {
   } catch {}
   const procs = [];
   if (chromeProc) procs.push({ pid: chromeProc.pid, label: 'chrome' });
-  for (const entry of spawned) procs.push({ pid: entry.pid, label: entry.label });
+  for (const entry of spawned)
+    procs.push({ pid: entry.pid, label: entry.label });
 
   for (const proc of procs) {
     if (!proc.pid) continue;
@@ -2020,7 +2374,8 @@ async function main() {
   for (const key of ['PORT', 'WEB_PORT', 'WEB_ORIGIN', 'DATABASE_URL']) {
     if (env[key] !== undefined) envValues[key] = env[key];
   }
-  const rawBase = opts.baseUrl ?? env.WEB_ORIGIN ?? `http://localhost:${WEB_PORT}`;
+  const rawBase =
+    opts.baseUrl ?? env.WEB_ORIGIN ?? `http://localhost:${WEB_PORT}`;
   const parsedBase = new URL(rawBase);
   BASE = parsedBase.href.replace(/\/+$/, '');
   ORIGIN = parsedBase.origin;
@@ -2050,7 +2405,9 @@ try {
 } catch (error) {
   exitCode = 1;
   const message = error?.message ?? String(error);
-  console.error(message.startsWith('smoke-ui:') ? message : `smoke-ui: ${message}`);
+  console.error(
+    message.startsWith('smoke-ui:') ? message : `smoke-ui: ${message}`,
+  );
 } finally {
   await shutdown();
 }

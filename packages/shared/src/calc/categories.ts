@@ -136,7 +136,13 @@ const EXPENSE_RULES: Rule[] = [
 const INCOME_RULES: Rule[] = [
   {
     key: 'refund',
-    keywords: ['refund', 'visszaterites', 'visszaterit', 'reversal', 'chargeback'],
+    keywords: [
+      'refund',
+      'visszaterites',
+      'visszaterit',
+      'reversal',
+      'chargeback',
+    ],
   },
   {
     key: 'gift',
@@ -176,9 +182,7 @@ export function categorize(input: {
   note?: string | null;
   kind: CategoryKind;
 }): string {
-  const haystack = normalizeText(
-    `${input.merchant ?? ''} ${input.note ?? ''}`,
-  );
+  const haystack = normalizeText(`${input.merchant ?? ''} ${input.note ?? ''}`);
   const rules = input.kind === 'income' ? INCOME_RULES : EXPENSE_RULES;
   for (const rule of rules) {
     if (rule.keywords.some((keyword) => matches(haystack, keyword))) {

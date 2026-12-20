@@ -19,11 +19,19 @@
     "test:web": "npm run i18n:check -w @mm/web",
     "test:auth": "bash scripts/auth-check.sh",
     "test:e2e": "node scripts/smoke-ui.mjs --stage all",
-    "accept": "bash scripts/accept.sh"
+    "accept": "bash scripts/accept.sh",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "concurrently": "^10.0.7",
-    "typescript": "^5.9.3"
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.76.0"
   },
   "engines": {
     "node": "^22.22.3 || >=24.15.0"

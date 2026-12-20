@@ -4,7 +4,10 @@ import { addDays, addMonths } from './dates.js';
 const AVG_WEEKS_PER_MONTH = 52 / 12;
 
 /** Normalises one charge to a monthly minor-unit equivalent. Irregular = 0. */
-export function normalizeMonthly(amountMinor: number, cadence: Cadence): number {
+export function normalizeMonthly(
+  amountMinor: number,
+  cadence: Cadence,
+): number {
   switch (cadence) {
     case 'weekly':
       return Math.round(amountMinor * AVG_WEEKS_PER_MONTH);

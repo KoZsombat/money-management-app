@@ -110,7 +110,10 @@ export class SyncService {
     });
   }
 
-  async push(userId: string, input: SyncPushRequest): Promise<SyncPushResponse> {
+  async push(
+    userId: string,
+    input: SyncPushRequest,
+  ): Promise<SyncPushResponse> {
     return this.db.transaction(async (tx) => {
       await this.lockUser(tx, userId);
 
@@ -152,13 +155,25 @@ export class SyncService {
     const parsed = def.schema.safeParse(change.record);
 
     if (!parsed.success) {
-      return this.reject(index, change.table, undefined, 'invalid', 'Malformed record');
+      return this.reject(
+        index,
+        change.table,
+        undefined,
+        'invalid',
+        'Malformed record',
+      );
     }
 
     const record = parsed.data as Record<string, unknown>;
     const id = record.id;
     if (typeof id !== 'string') {
-      return this.reject(index, change.table, undefined, 'invalid', 'Missing id');
+      return this.reject(
+        index,
+        change.table,
+        undefined,
+        'invalid',
+        'Missing id',
+      );
     }
 
     const now = Date.now();
@@ -168,24 +183,37 @@ export class SyncService {
         ? null
         : this.clampTimestamp(String(record.deletedAt), now);
     const deletedAt =
-      change.op === 'delete' ? (incomingDeletedAt ?? new Date(now)) : incomingDeletedAt;
+      change.op === 'delete'
+        ? (incomingDeletedAt ?? new Date(now))
+        : incomingDeletedAt;
 
     const existing = await tx.execute(
       sql`select user_id, updated_at from ${sql.identifier(def.dbName)} where id = ${id} limit 1`,
     );
     const current = existing.rows[0] as
-      | { user_id: string; updated_at: Date }
-      | undefined;
+      { user_id: string; updated_at: Date } | undefined;
 
     if (current && current.user_id !== userId) {
-      return this.reject(index, change.table, id, 'forbidden', 'Row belongs to another user');
+      return this.reject(
+        index,
+        change.table,
+        id,
+        'forbidden',
+        'Row belongs to another user',
+      );
     }
 
     if (
       current &&
       updatedAt.getTime() <= new Date(current.updated_at).getTime()
     ) {
-      return this.reject(index, change.table, id, 'stale', 'Record is not newer');
+      return this.reject(
+        index,
+        change.table,
+        id,
+        'stale',
+        'Record is not newer',
+      );
     }
 
     if (def.accountIdField) {
@@ -209,15 +237,36 @@ export class SyncService {
 
     await tx.execute(sql`savepoint sync_change`);
     try {
-      await this.upsert(tx, def.dbName, def.fields, userId, id, updatedAt, deletedAt, record);
+      await this.upsert(
+        tx,
+        def.dbName,
+        def.fields,
+        userId,
+        id,
+        updatedAt,
+        deletedAt,
+        record,
+      );
     } catch (error) {
       const code = pgCode(error);
       if (code === '23505' || code === '23503') {
         await tx.execute(sql`rollback to savepoint sync_change`);
         await tx.execute(sql`release savepoint sync_change`);
         return code === '23505'
-          ? this.reject(index, change.table, id, 'conflict', 'Unique constraint violated')
-          : this.reject(index, change.table, id, 'missing', 'Referenced row is missing');
+          ? this.reject(
+              index,
+              change.table,
+              id,
+              'conflict',
+              'Unique constraint violated',
+            )
+          : this.reject(
+              index,
+              change.table,
+              id,
+              'missing',
+              'Referenced row is missing',
+            );
       }
       throw error;
     }
@@ -250,7 +299,9 @@ export class SyncService {
       deletedAt ? sql`${deletedAt}` : sql`null`,
       ...fields.map((field) => {
         const value = record[field.local];
-        return value === null || value === undefined ? sql`null` : sql`${value}`;
+        return value === null || value === undefined
+          ? sql`null`
+          : sql`${value}`;
       }),
     ];
     const updates = [
@@ -269,17 +320,44 @@ export class SyncService {
 
   private async currentCursor(tx: SyncTx, userId: string): Promise<number> {
     const rows = await Promise.all([
-      tx.select({ value: max(accounts.serverVersion) }).from(accounts).where(eq(accounts.userId, userId)),
-      tx.select({ value: max(categories.serverVersion) }).from(categories).where(eq(categories.userId, userId)),
-      tx.select({ value: max(goals.serverVersion) }).from(goals).where(eq(goals.userId, userId)),
-      tx.select({ value: max(incomeSources.serverVersion) }).from(incomeSources).where(eq(incomeSources.userId, userId)),
-      tx.select({ value: max(periods.serverVersion) }).from(periods).where(eq(periods.userId, userId)),
-      tx.select({ value: max(recurringItems.serverVersion) }).from(recurringItems).where(eq(recurringItems.userId, userId)),
-      tx.select({ value: max(transactions.serverVersion) }).from(transactions).where(eq(transactions.userId, userId)),
-      tx.select({ value: max(userSettings.serverVersion) }).from(userSettings).where(eq(userSettings.userId, userId)),
+      tx
+        .select({ value: max(accounts.serverVersion) })
+        .from(accounts)
+        .where(eq(accounts.userId, userId)),
+      tx
+        .select({ value: max(categories.serverVersion) })
+        .from(categories)
+        .where(eq(categories.userId, userId)),
+      tx
+        .select({ value: max(goals.serverVersion) })
+        .from(goals)
+        .where(eq(goals.userId, userId)),
+      tx
+        .select({ value: max(incomeSources.serverVersion) })
+        .from(incomeSources)
+        .where(eq(incomeSources.userId, userId)),
+      tx
+        .select({ value: max(periods.serverVersion) })
+        .from(periods)
+        .where(eq(periods.userId, userId)),
+      tx
+        .select({ value: max(recurringItems.serverVersion) })
+        .from(recurringItems)
+        .where(eq(recurringItems.userId, userId)),
+      tx
+        .select({ value: max(transactions.serverVersion) })
+        .from(transactions)
+        .where(eq(transactions.userId, userId)),
+      tx
+        .select({ value: max(userSettings.serverVersion) })
+        .from(userSettings)
+        .where(eq(userSettings.userId, userId)),
     ]);
 
-    return rows.reduce((cursor, row) => Math.max(cursor, row[0]?.value ?? 0), 0);
+    return rows.reduce(
+      (cursor, row) => Math.max(cursor, row[0]?.value ?? 0),
+      0,
+    );
   }
 
   private pullTable(
@@ -297,7 +375,12 @@ export class SyncService {
         return tx
           .select()
           .from(accounts)
-          .where(and(eq(accounts.userId, userId), gt(accounts.serverVersion, cursor)))
+          .where(
+            and(
+              eq(accounts.userId, userId),
+              gt(accounts.serverVersion, cursor),
+            ),
+          )
           .orderBy(asc(accounts.serverVersion))
           .limit(pageSize)
           .then((rows) =>
@@ -320,7 +403,12 @@ export class SyncService {
         return tx
           .select()
           .from(categories)
-          .where(and(eq(categories.userId, userId), gt(categories.serverVersion, cursor)))
+          .where(
+            and(
+              eq(categories.userId, userId),
+              gt(categories.serverVersion, cursor),
+            ),
+          )
           .orderBy(asc(categories.serverVersion))
           .limit(pageSize)
           .then((rows) =>
@@ -345,7 +433,12 @@ export class SyncService {
         return tx
           .select()
           .from(transactions)
-          .where(and(eq(transactions.userId, userId), gt(transactions.serverVersion, cursor)))
+          .where(
+            and(
+              eq(transactions.userId, userId),
+              gt(transactions.serverVersion, cursor),
+            ),
+          )
           .orderBy(asc(transactions.serverVersion))
           .limit(pageSize)
           .then((rows) =>
@@ -373,7 +466,12 @@ export class SyncService {
         return tx
           .select()
           .from(incomeSources)
-          .where(and(eq(incomeSources.userId, userId), gt(incomeSources.serverVersion, cursor)))
+          .where(
+            and(
+              eq(incomeSources.userId, userId),
+              gt(incomeSources.serverVersion, cursor),
+            ),
+          )
           .orderBy(asc(incomeSources.serverVersion))
           .limit(pageSize)
           .then((rows) =>
@@ -396,7 +494,12 @@ export class SyncService {
         return tx
           .select()
           .from(recurringItems)
-          .where(and(eq(recurringItems.userId, userId), gt(recurringItems.serverVersion, cursor)))
+          .where(
+            and(
+              eq(recurringItems.userId, userId),
+              gt(recurringItems.serverVersion, cursor),
+            ),
+          )
           .orderBy(asc(recurringItems.serverVersion))
           .limit(pageSize)
           .then((rows) =>
@@ -425,7 +528,9 @@ export class SyncService {
         return tx
           .select()
           .from(periods)
-          .where(and(eq(periods.userId, userId), gt(periods.serverVersion, cursor)))
+          .where(
+            and(eq(periods.userId, userId), gt(periods.serverVersion, cursor)),
+          )
           .orderBy(asc(periods.serverVersion))
           .limit(pageSize)
           .then((rows) =>
@@ -471,7 +576,12 @@ export class SyncService {
         return tx
           .select()
           .from(userSettings)
-          .where(and(eq(userSettings.userId, userId), gt(userSettings.serverVersion, cursor)))
+          .where(
+            and(
+              eq(userSettings.userId, userId),
+              gt(userSettings.serverVersion, cursor),
+            ),
+          )
           .orderBy(asc(userSettings.serverVersion))
           .limit(pageSize)
           .then((rows) =>

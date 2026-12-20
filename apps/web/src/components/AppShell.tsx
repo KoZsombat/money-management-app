@@ -14,7 +14,12 @@ import { signOut, useSession } from '../lib/auth-client';
 import { Button } from './ui';
 import { Icon } from './Icon';
 
-const NAV_ITEMS: { to: string; labelKey: string; icon: LucideIcon; end?: boolean }[] = [
+const NAV_ITEMS: {
+  to: string;
+  labelKey: string;
+  icon: LucideIcon;
+  end?: boolean;
+}[] = [
   { to: '/home', labelKey: 'nav.home', icon: House, end: true },
   { to: '/transactions', labelKey: 'nav.transactions', icon: ArrowLeftRight },
   { to: '/plan', labelKey: 'nav.plan', icon: ClipboardList },
@@ -99,7 +104,9 @@ export function AppShell() {
         {user ? (
           <div className="grid gap-2 border-t border-border pt-4">
             <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-text">{user.name}</p>
+              <p className="truncate text-sm font-medium text-text">
+                {user.name}
+              </p>
             </div>
             <Button
               variant="ghost"

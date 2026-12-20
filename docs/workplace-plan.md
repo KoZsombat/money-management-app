@@ -1,9 +1,11 @@
 # Workplace plan
 
 ## Mode
+
 refactor — existing app, workspaces and tests are present, but the repo has no `verify.sh`, `AGENTS.md`, linter/formatter config, CI workflow or hooks, and `scripts/accept.sh` is currently red because its evidence step points at the deleted `docs/evidence/student-money-app/` directory.
 
 ## Audit
+
 Inspected on disk (`git status`, `package.json`, workspace manifests, `README.md`, `apps/`, `packages/`, `scripts/`, `tests/`, config dotfiles, `.github/`):
 
 - **Stack/workspaces:** root `package.json` workspaces `apps/*`, `packages/*`; React 19 + Vite 8 + Tailwind 4 + Dexie (`apps/web`), NestJS 11 + Drizzle + Postgres + Better Auth (`apps/api`), pure calc/schemas (`packages/shared`), root `compose.yaml`, `tsconfig.base.json`, `package-lock.json`. Root scripts exist for `dev`, `build`, `typecheck`, `db:*`; no root `test`, `lint`, `format`, `verify` or `doctor`.
@@ -16,6 +18,7 @@ Inspected on disk (`git status`, `package.json`, workspace manifests, `README.md
 - **Oracle policy for this plan:** existing calc tests, bank-adapter tests, i18n parity, auth round-trip and smoke flow assertions are read-only; changing any assertion requires a spec clause first.
 
 ## Steps
+
 1. **Make the baseline green.** Remove the obsolete evidence assertion block in `scripts/accept.sh` (lines 22-29) and align the README Checks text; commit the pending cleanup on `spec/student-money-app`. Run `bash scripts/accept.sh` and require exit 0 before any lint/rule work. Record the current commit as the oracle baseline.
 2. **Freeze and script the oracle.** Add root `package.json` scripts `"test": "node --test tests/*.test.mjs"`, `"test:web": "npm run i18n:check -w @mm/web"`, `"test:auth": "bash scripts/auth-check.sh"`, `"test:e2e": "node scripts/smoke-ui.mjs --stage all"`, `"accept": "bash scripts/accept.sh"`. Run each command once and record the green results in `docs/CONSTRAINTS.md`; existing tests/assertions stay read-only.
 3. **Add linters and formatting.** Create `eslint.config.mjs` (flat config: `@eslint/js`, `typescript-eslint`, `eslint-plugin-react-hooks`, ignores `dist/`, `node_modules/`, `.env*`), `.prettierrc.json` and `.prettierignore`; install dev deps with `npm install -D eslint @eslint/js typescript-eslint eslint-plugin-react-hooks prettier`; add scripts `"lint": "eslint ."`, `"format": "prettier --write ."`, `"format:check": "prettier --check ."`. Run `npm run lint && npm run format:check`; fix only real issues and record any rule delays in `docs/decisions.md` (do not rewrite behavior in this step).

@@ -2,10 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Upload } from 'lucide-react';
-import {
-  parseAmountToMinor,
-  type Currency,
-} from '@mm/shared';
+import { parseAmountToMinor, type Currency } from '@mm/shared';
 import { LanguageSwitch } from '../components/LanguageSwitch';
 import { Button, Field, Notice } from '../components/ui';
 import { useAppData } from '../lib/data';
@@ -88,15 +85,31 @@ export default function OnboardingPage() {
     <div className="min-h-dvh bg-bg text-text">
       <header className="border-b border-border-subtle">
         <div className="mx-auto flex w-full max-w-[560px] items-center justify-between gap-3 px-4 py-2.5">
-          <Link to="/" className="flex min-h-11 items-center gap-2 text-base font-semibold">
+          <Link
+            to="/"
+            className="flex min-h-11 items-center gap-2 text-base font-semibold"
+          >
             <span
               className="inline-flex size-8 items-center justify-center rounded-control bg-main text-on-main"
               aria-hidden
             >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
                 <rect x="3" y="6" width="18" height="13" rx="2" />
                 <path d="M3 10h18" />
-                <circle cx="17" cy="14.5" r="1" fill="currentColor" stroke="none" />
+                <circle
+                  cx="17"
+                  cy="14.5"
+                  r="1"
+                  fill="currentColor"
+                  stroke="none"
+                />
               </svg>
             </span>
             {tc('app.name')}
@@ -132,7 +145,9 @@ export default function OnboardingPage() {
                 >
                   {t('steps.balance.title')}
                 </h1>
-                <p className="mt-1 text-sm text-muted">{t('steps.balance.hint')}</p>
+                <p className="mt-1 text-sm text-muted">
+                  {t('steps.balance.hint')}
+                </p>
               </div>
               <Field
                 label={t('steps.balance.currency')}
@@ -143,7 +158,9 @@ export default function OnboardingPage() {
                   className="input"
                   value={currency}
                   data-testid="onboarding-currency"
-                  onChange={(event) => setCurrency(event.target.value as Currency)}
+                  onChange={(event) =>
+                    setCurrency(event.target.value as Currency)
+                  }
                 >
                   <option value="HUF">{tc('currencies.HUF')}</option>
                   <option value="EUR">{tc('currencies.EUR')}</option>
@@ -186,7 +203,9 @@ export default function OnboardingPage() {
                 >
                   {t('steps.income.title')}
                 </h1>
-                <p className="mt-1 text-sm text-muted">{t('steps.income.hint')}</p>
+                <p className="mt-1 text-sm text-muted">
+                  {t('steps.income.hint')}
+                </p>
               </div>
               <Field
                 label={`${t('steps.income.label')} (${tc(`currencies.${currency}`)})`}
@@ -234,7 +253,9 @@ export default function OnboardingPage() {
                 >
                   {t('steps.bring.title')}
                 </h1>
-                <p className="mt-1 text-sm text-muted">{t('steps.bring.hint')}</p>
+                <p className="mt-1 text-sm text-muted">
+                  {t('steps.bring.hint')}
+                </p>
               </div>
               {error ? <Notice tone="error">{error}</Notice> : null}
               <Button

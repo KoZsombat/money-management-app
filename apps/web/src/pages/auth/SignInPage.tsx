@@ -56,10 +56,20 @@ export default function SignInPage() {
   return (
     <AuthLayout>
       <section className="card p-5 sm:p-6">
-        <h1 className="text-2xl font-semibold tracking-tight">{t('signIn.title')}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">
+          {t('signIn.title')}
+        </h1>
         <p className="mt-1 text-sm text-muted">{t('signIn.subtitle')}</p>
-        <form className="mt-5 grid gap-3" onSubmit={(event) => void handleSubmit(event)} noValidate>
-          <Field label={t('fields.email')} htmlFor="sign-in-email" error={errors.email}>
+        <form
+          className="mt-5 grid gap-3"
+          onSubmit={(event) => void handleSubmit(event)}
+          noValidate
+        >
+          <Field
+            label={t('fields.email')}
+            htmlFor="sign-in-email"
+            error={errors.email}
+          >
             <input
               id="sign-in-email"
               className="input"
@@ -72,7 +82,11 @@ export default function SignInPage() {
               onChange={(event) => setEmail(event.target.value)}
             />
           </Field>
-          <Field label={t('fields.password')} htmlFor="sign-in-password" error={errors.password}>
+          <Field
+            label={t('fields.password')}
+            htmlFor="sign-in-password"
+            error={errors.password}
+          >
             <input
               id="sign-in-password"
               className="input"
@@ -97,7 +111,10 @@ export default function SignInPage() {
         </form>
         <p className="mt-4 text-[13px] text-muted">
           {t('signIn.noAccount')}{' '}
-          <Link className="font-medium text-main underline underline-offset-4" to="/register">
+          <Link
+            className="font-medium text-main underline underline-offset-4"
+            to="/register"
+          >
             {t('signUp.submit')}
           </Link>
         </p>

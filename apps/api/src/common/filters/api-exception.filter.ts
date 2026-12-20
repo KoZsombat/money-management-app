@@ -88,8 +88,8 @@ export class ApiExceptionFilter implements ExceptionFilter {
       const status = exception.statusCode;
       const code =
         typeof exception.body?.code === 'string'
-          ? AUTH_ERROR_CODES[exception.body.code] ?? exception.body.code
-          : STATUS_CODES[status] ?? `http_${status}`;
+          ? (AUTH_ERROR_CODES[exception.body.code] ?? exception.body.code)
+          : (STATUS_CODES[status] ?? `http_${status}`);
       const message =
         typeof exception.body?.message === 'string'
           ? exception.body.message
@@ -112,7 +112,7 @@ export class ApiExceptionFilter implements ExceptionFilter {
       const code =
         typeof body?.code === 'string'
           ? body.code
-          : STATUS_CODES[status] ?? `http_${status}`;
+          : (STATUS_CODES[status] ?? `http_${status}`);
       const rawMessage =
         typeof body?.message === 'string' ? body.message : exception.message;
       const message =

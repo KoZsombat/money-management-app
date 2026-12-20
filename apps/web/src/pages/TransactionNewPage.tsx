@@ -72,7 +72,9 @@ export default function TransactionNewPage() {
     );
   }
 
-  const kindCategories = categories.filter((category) => category.kind === kind);
+  const kindCategories = categories.filter(
+    (category) => category.kind === kind,
+  );
 
   const changeKind = (next: CategoryKind) => {
     setKind(next);
@@ -112,7 +114,11 @@ export default function TransactionNewPage() {
       if (existing) {
         await actions.updateTransaction(existing.id, payload);
       } else {
-        await actions.createTransaction({ ...payload, source: 'manual', importHash: null });
+        await actions.createTransaction({
+          ...payload,
+          source: 'manual',
+          importHash: null,
+        });
       }
       navigate('/transactions', { state: { notice: 'saved' } });
     } catch (error) {
@@ -144,7 +150,11 @@ export default function TransactionNewPage() {
       />
 
       <Card className="grid gap-4 p-4 sm:p-5">
-        <form className="grid gap-4" onSubmit={(event) => void handleSubmit(event)} noValidate>
+        <form
+          className="grid gap-4"
+          onSubmit={(event) => void handleSubmit(event)}
+          noValidate
+        >
           <div className="grid gap-1">
             <span className="field-label">{t('new.kind')}</span>
             <div>
@@ -238,11 +248,7 @@ export default function TransactionNewPage() {
           {formError ? <Notice tone="error">{formError}</Notice> : null}
 
           <div className="flex flex-wrap gap-2">
-            <Button
-              type="submit"
-              loading={saving}
-              data-testid="tx-submit"
-            >
+            <Button type="submit" loading={saving} data-testid="tx-submit">
               {existing ? tc('actions.save') : t('new.submit')}
             </Button>
             <LinkButton to="/transactions" variant="secondary">

@@ -37,7 +37,10 @@ export function forecastMonthEnd(input: {
   let spent = 0;
   for (const transaction of input.transactions) {
     if (transaction.deletedAt || transaction.kind !== 'expense') continue;
-    if (transaction.occurredOn < start || transaction.occurredOn > input.today) {
+    if (
+      transaction.occurredOn < start ||
+      transaction.occurredOn > input.today
+    ) {
       continue;
     }
     spent += transaction.amountMinor;
@@ -76,7 +79,9 @@ export function forecastMonthEnd(input: {
     if (availableForSpending < 0) {
       runsOutOn = input.today;
     } else {
-      const daysToEmpty = Math.floor(availableForSpending / averageDailySpendMinor);
+      const daysToEmpty = Math.floor(
+        availableForSpending / averageDailySpendMinor,
+      );
       if (daysToEmpty < daysLeft) runsOutOn = addDays(input.today, daysToEmpty);
     }
   }
