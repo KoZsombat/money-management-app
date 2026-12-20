@@ -11,6 +11,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
 
@@ -20,6 +21,43 @@ jobs:
           cache: npm
 
       - run: npm ci --no-audit --no-fund
-      - run: npm run typecheck
-      - run: npm run build
-      - run: npm audit --audit-level=high
+
+      - name: Create local env
+        run: sh scripts/setup-local-env.sh
+
+      - name: Start database and migrate
+        run: |
+          docker compose up -d db
+          for _ in $(seq 1 40); do
+            [ "$(docker inspect -f '{{.State.Health.Status}}' money-management-db 2>/dev/null || true)" = healthy ] && break
+            sleep 1
+          done
+          npm run db:migrate
+
+      - name: Doctor and full verification
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: |
+          mkdir -p ci-artifacts
+          sh scripts/doctor.sh
+          sh verify.sh 2>&1 | tee ci-artifacts/verify.log
+
+      - name: Capture smoke screenshots
+        if: always()
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: |
+          mkdir -p ci-artifacts/screenshots
+          node scripts/smoke-ui.mjs --stage app --scheme light --out ci-artifacts/screenshots 2>&1 | tee ci-artifacts/smoke.log
+
+      - name: Audit dependencies
+        if: always()
+        run: npm audit --audit-level=high
+
+      - name: Upload smoke artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-artifacts
+          path: ci-artifacts/
+          if-no-files-found: warn

@@ -1,4 +1,10 @@
-import { Inject, Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
+import {
+  Inject,
+  Injectable,
+  Logger,
+  type OnModuleDestroy,
+  type OnModuleInit,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { and, eq, lt, notExists } from 'drizzle-orm';
 import { DB, type Database } from '../db/db.module';
@@ -31,7 +37,8 @@ export class TombstoneCleanupService implements OnModuleInit, OnModuleDestroy {
     @Inject(DB) private readonly db: Database,
     config: ConfigService,
   ) {
-    this.retentionDays = config.get<number>('SYNC_TOMBSTONE_RETENTION_DAYS') ?? 30;
+    this.retentionDays =
+      config.get<number>('SYNC_TOMBSTONE_RETENTION_DAYS') ?? 30;
   }
 
   onModuleInit(): void {
@@ -56,23 +63,25 @@ export class TombstoneCleanupService implements OnModuleInit, OnModuleDestroy {
         await tx
           .delete(recurringItems)
           .where(lt(recurringItems.deletedAt, cutoff));
-        await tx.delete(accounts).where(
-          and(
-            lt(accounts.deletedAt, cutoff),
-            notExists(
-              tx
-                .select({ id: transactions.id })
-                .from(transactions)
-                .where(eq(transactions.accountId, accounts.id)),
+        await tx
+          .delete(accounts)
+          .where(
+            and(
+              lt(accounts.deletedAt, cutoff),
+              notExists(
+                tx
+                  .select({ id: transactions.id })
+                  .from(transactions)
+                  .where(eq(transactions.accountId, accounts.id)),
+              ),
+              notExists(
+                tx
+                  .select({ id: recurringItems.id })
+                  .from(recurringItems)
+                  .where(eq(recurringItems.accountId, accounts.id)),
+              ),
             ),
-            notExists(
-              tx
-                .select({ id: recurringItems.id })
-                .from(recurringItems)
-                .where(eq(recurringItems.accountId, accounts.id)),
-            ),
-          ),
-        );
+          );
         await tx.delete(categories).where(
           and(
             lt(categories.deletedAt, cutoff),
@@ -105,9 +114,7 @@ export class TombstoneCleanupService implements OnModuleInit, OnModuleDestroy {
           .delete(incomeSources)
           .where(lt(incomeSources.deletedAt, cutoff));
         await tx.delete(periods).where(lt(periods.deletedAt, cutoff));
-        await tx
-          .delete(userSettings)
-          .where(lt(userSettings.deletedAt, cutoff));
+        await tx.delete(userSettings).where(lt(userSettings.deletedAt, cutoff));
       });
     } catch (error) {
       this.logger.error(

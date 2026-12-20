@@ -1,0 +1,74 @@
+{
+  "nav": {
+    "signIn": "Bejelentkezés"
+  },
+  "title": "Tudd, mennyit költhetsz",
+  "lead": "A Pénz előbb félreteszi a lakbért, a telefont, az előfizetéseket és a féléves nagy kiadásokat, majd megmutatja, mi az, ami valóban a tiéd. Banki kivonatot importálj vagy banki üzenetet ossz meg, ne gépeld be az összes kávét.",
+  "example": {
+    "label": "Elköthető összeg, példa",
+    "period": "Következő 30 nap, a számlák és nagy kiadások után",
+    "barLabel": "Példa: {{safe}} szabadon, {{bills}} számlákra és {{bigCosts}} nagy kiadásokra félretéve.",
+    "legend": {
+      "bills": "Számlák",
+      "bigCosts": "Nagy kiadások",
+      "yours": "A tiéd"
+    },
+    "balance": "Egyenleg",
+    "billsDue": "Esedékes számlák",
+    "bigCostsDue": "Esedékes nagy kiadások",
+    "rent": "Lakbér",
+    "phone": "Telefon",
+    "streaming": "Streaming",
+    "books": "Könyvek és tananyagok",
+    "toggleHint": "Kapcsold ki az egyik számlát, és figyeld, hogyan mozdul az elköthető összeg. Ezek példaértékek."
+  },
+  "how": {
+    "kicker": "Így működik a szám",
+    "title": "Három lépés, táblázat nélkül",
+    "rows": {
+      "arrive": {
+        "title": "A pénz magától beérkezik",
+        "body": "Illessz be vagy ossz meg egy banki üzenetet, töltsd fel a banki CSV-kivonatot, vagy kösd össze a bankod, ha az open banking be van állítva. A szabályok kategóriába sorolják a sorokat."
+      },
+      "reserve": {
+        "title": "A számlák már elkülönítve vannak",
+        "body": "Az előzményeidből felismerjük az ismétlődő kereskedőket, és a következő 30 napra félretesszük őket, mielőtt bármi elköthetőnek számítana. Az áremeléseket és az ismételt terheléseket jelezzük."
+      },
+      "yours": {
+        "title": "A többi valóban a tiéd",
+        "body": "Az elköthető összeg a rögzített egyenleged mínusz a következő 30 napban esedékes számlák és nagy kiadások. A várható fizetést soha nem számoljuk bele. Ellenőrizd, megengedhetsz-e magadnak egy vásárlást, vagy nézd meg, hol leszel a hónap végén."
+      }
+    }
+  },
+  "imports": {
+    "kicker": "Hogyan kerüljön be a pénz",
+    "title": "Ne gépeld be minden vásárlást",
+    "message": {
+      "title": "Ossz meg vagy illessz be banki üzenetet",
+      "body": "Illessz be egy banki SMS-t vagy értesítést, és nézd át a felismert összeget, kereskedőt és kategóriát mentés előtt. Androidon közvetlenül a banki alkalmazásból is megoszthatod."
+    },
+    "csv": {
+      "title": "CSV-kivonat importálása",
+      "body": "Töltsd fel vagy illeszd be a bankod CSV-exportját. Az oszlopokat automatikusan felismerjük és módosíthatod is, a hibás sorokat megszámoljuk, az újraimportálás pedig kihagyja az ismétlődéseket."
+    },
+    "bank": {
+      "title": "Bankszámla összekapcsolása",
+      "body": "Ha a szerveren be van állítva az open banking, kösd össze a bankod, fejezd be a hozzájárulást ott, és húzd be a számlákat és tranzakciókat ebbe a böngészőbe."
+    },
+    "sampleLabel": "Példa üzenet",
+    "sampleMessage": "Kártyás vásárlás: 4 200 Ft, LIDL, 2026.12.20. Egyenleg: 315 800 Ft.",
+    "sampleCategory": "Élelmiszer",
+    "sampleMerchant": "Kereskedő: LIDL",
+    "sampleDate": "Dátum: 2026. dec. 20.",
+    "sampleNote": "Csak példa. A valódi feldolgozó angol és magyar üzeneteket is kezel."
+  },
+  "privacy": {
+    "title": "A pénzed ebben a böngészőben marad",
+    "body": "A pénzügyi rekordok ezen az eszközön tárolódnak egy bejelentkezési fiókkal, nem egy központi főkönyvben. Bármikor JSON-ként exportálhatsz mindent, vagy törölhetsz a Beállításokban. Az angol és a magyar beépítve van, az alkalmazás pedig PWA-ként telepíthető.",
+    "note": "Bejelentkezési fiók, helyi pénzügyi adatok"
+  },
+  "cta": {
+    "submit": "Ingyenes fiók létrehozása"
+  },
+  "footer": "A példaértékek a számítást szemléltetik. A Pénz a pénzügyi adataidat ebben a böngészőben tartja."
+}

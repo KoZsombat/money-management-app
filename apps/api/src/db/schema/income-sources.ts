@@ -12,5 +12,7 @@ export const incomeSources = pgTable(
     cadence: cadence('cadence').notNull().default('monthly'),
     isActive: boolean('is_active').notNull().default(true),
   },
-  (t) => [index('income_sources_user_version_idx').on(t.userId, t.serverVersion)],
+  (t) => [
+    index('income_sources_user_version_idx').on(t.userId, t.serverVersion),
+  ],
 );

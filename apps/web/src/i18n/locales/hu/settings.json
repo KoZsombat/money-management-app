@@ -1,22 +1,40 @@
 {
   "title": "Beállítások",
-  "subtitle": "Helyi beállítások",
+  "subtitle": "Beállítások és fiók",
   "language": "Nyelv",
-  "languageHint": "Az alapértelmezés a böngészőt követi. A választ helyben tároljuk.",
+  "languageHint": "Eleinte a böngésződ nyelvét követi. A választás ebben a böngészőben mentődik.",
   "currency": "Pénznem",
-  "currencyHint": "A HUF tizedesjegyek nélkül jelenik meg.",
-  "account": "Fiók",
-  "accountHint": "A szinkron és a biztonsági mentés még nem elérhető. Az alkalmazás fiók nélkül is működik.",
-  "signedOut": "Nincs bejelentkezve",
-  "signIn": "Bejelentkezés",
-  "signUp": "Fiók létrehozása",
-  "data": "Adatok",
-  "export": "Adatok exportálása",
-  "exportHint": "Helyi adatok letöltése JSON-ként.",
-  "delete": "Minden adat törlése",
-  "deleteHint": "Törli a helyi profilt és rekordokat.",
-  "deleteConfirm": "Minden helyi adatot törölsz?",
-  "install": "Alkalmazás telepítése",
-  "installHint": "A telepített alkalmazás megbízhatóbban tárolja az adatokat.",
-  "syncOff": "A szinkron ki van kapcsolva"
+  "currencyHint": "A HUF tizedesjegyek nélkül, az EUR és USD két tizedessel jelenik meg.",
+  "currencyFixed": "A pénznem a kezdéskor áll be, és minden összegre érvényes. Átváltás nem történik.",
+  "balance": {
+    "title": "Kezdő egyenleg",
+    "hint": "Állítsd be a kezdő egyenleget, ha nem egyezik a számláddal. A tranzakciók erre épülnek.",
+    "label": "Kezdő egyenleg",
+    "save": "Egyenleg frissítése",
+    "saved": "A kezdő egyenleg frissítve.",
+    "error": "Adj meg egy érvényes, legalább 0 egyenleget."
+  },
+  "account": {
+    "title": "Fiók",
+    "signedInAs": "Bejelentkezve: {{name}}",
+    "hint": "A bejelentkezési fiók az alkalmazás szerverén fut. A pénzügyi rekordok ebben a böngészőben maradnak, és nem szinkronizálódnak.",
+    "signOut": "Kijelentkezés",
+    "signOutFailed": "Nem sikerült kijelentkezni. Próbáld újra."
+  },
+  "data": {
+    "title": "Adatok",
+    "export": "Adatok exportálása",
+    "exportHint": "Töltsd le az összes helyi adatot egy JSON-fájlban.",
+    "exportDone": "{{count}} tranzakció exportálva.",
+    "exportError": "Nem sikerült elkészíteni az exportot. Próbáld újra.",
+    "delete": "Minden adat törlése",
+    "deleteHint": "Eltávolítja a helyi profilt és rekordokat ezen az eszközön. A bejelentkezési fiókod megmarad.",
+    "deleteConfirmTitle": "Törlöd az összes helyi adatot?",
+    "deleteConfirmBody": "A tranzakciók, számlák, célok és tervek lekerülnek erről az eszközről. Ez nem visszavonható.",
+    "deleteError": "Nem sikerült törölni a helyi adatokat. Próbáld újra."
+  },
+  "install": {
+    "title": "Alkalmazás telepítése",
+    "hint": "Telepítsd a Pénzt a böngésződ menüjéből a kezdőképernyődre. Androidon egy banki üzenet megosztása a Pénznek az importképernyőn nyílik meg."
+  }
 }

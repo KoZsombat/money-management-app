@@ -15,5 +15,7 @@ export const userEncryptionKeys = pgTable('user_encryption_keys', {
     .references(() => user.id, { onDelete: 'cascade' }),
   wrappedKey: text('wrapped_key').notNull(),
   keyVersion: integer('key_version').notNull().default(1),
-  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp('created_at', { withTimezone: true })
+    .notNull()
+    .defaultNow(),
 });

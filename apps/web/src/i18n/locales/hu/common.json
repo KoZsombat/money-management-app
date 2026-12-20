@@ -1,7 +1,8 @@
 {
   "app": {
     "name": "Pénz",
-    "tagline": "Helyben tárolt pénzügyek"
+    "tagline": "Helyben tárolt pénzügyek",
+    "privacyNote": "A pénzügyi adataid ebben a böngészőben maradnak. A Beállításokban exportálhatod vagy törölheted őket."
   },
   "nav": {
     "home": "Kezdőlap",
@@ -9,22 +10,28 @@
     "plan": "Terv",
     "goals": "Célok",
     "settings": "Beállítások",
-    "primary": "Elsődleges"
+    "primary": "Fő navigáció",
+    "import": "Importálás",
+    "signIn": "Bejelentkezés"
   },
   "actions": {
     "add": "Hozzáadás",
     "addTransaction": "Tranzakció hozzáadása",
+    "import": "Importálás",
     "save": "Mentés",
     "cancel": "Mégse",
     "close": "Bezárás",
     "delete": "Törlés",
     "export": "Exportálás",
     "back": "Vissza",
-    "viewAll": "Összes megtekintése",
-    "clear": "Szűrők törlése"
+    "viewAll": "Összes",
+    "clear": "Szűrők törlése",
+    "signOut": "Kijelentkezés",
+    "retry": "Újrapróbálás",
+    "confirm": "Megerősítés"
   },
   "status": {
-    "localOnly": "Csak helyben",
+    "localOnly": "Ebben a böngészőben tárolva",
     "syncOff": "A szinkron ki van kapcsolva"
   },
   "ui": {
@@ -36,11 +43,17 @@
     "category": "Kategória",
     "note": "Megjegyzés",
     "merchant": "Kereskedő",
-    "optional": "nem kötelező"
+    "optional": "Nem kötelező"
   },
   "kind": {
     "expense": "Kiadás",
     "income": "Bevétel"
+  },
+  "source": {
+    "manual": "Kézi",
+    "csv": "CSV kivonat",
+    "bank": "Bank",
+    "parsed": "Banki üzenet"
   },
   "categories": {
     "food": "Élelmiszer",
@@ -54,12 +67,18 @@
     "gift": "Ajándék",
     "refund": "Visszatérítés"
   },
+  "currencies": {
+    "HUF": "HUF (Ft)",
+    "EUR": "EUR (€)",
+    "USD": "USD ($)"
+  },
   "errors": {
-    "title": "Hiba történt",
-    "description": "Ez a képernyő nem töltődött be.",
+    "title": "Ez a képernyő nem töltődött be",
+    "description": "Töltsd újra az oldalt.",
+    "loadFailed": "A helyi adataid nem tölthetők be.",
     "notFoundTitle": "Az oldal nem található",
-    "notFoundDescription": "A keresett oldal nem létezik.",
-    "goHome": "Vissza a kezdőlapra"
+    "notFoundDescription": "Ez az oldal nem létezik a Pénzben.",
+    "goHome": "Irány a kezdőlap"
   },
   "language": {
     "label": "Nyelv",

@@ -3,10 +3,7 @@ import { defineConfig } from 'drizzle-kit';
 import { resolve } from 'node:path';
 
 config({
-  path: [
-    resolve(process.cwd(), '.env'),
-    resolve(process.cwd(), '../../.env'),
-  ],
+  path: [resolve(process.cwd(), '.env'), resolve(process.cwd(), '../../.env')],
 });
 
 export default defineConfig({

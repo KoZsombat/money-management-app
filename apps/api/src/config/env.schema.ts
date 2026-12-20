@@ -1,8 +1,6 @@
 import { z } from 'zod';
 
-const originSchema = z
-  .url()
-  .transform((value) => new URL(value).origin);
+const originSchema = z.url().transform((value) => new URL(value).origin);
 
 const originListSchema = z
   .string()
@@ -13,7 +11,11 @@ const originListSchema = z
       .map((origin) => origin.trim())
       .filter(Boolean),
   )
-  .pipe(z.array(originSchema).min(1, 'WEB_ORIGINS must contain at least one origin'));
+  .pipe(
+    z
+      .array(originSchema)
+      .min(1, 'WEB_ORIGINS must contain at least one origin'),
+  );
 
 const optionalListSchema = z
   .string()
@@ -27,10 +29,14 @@ const optionalListSchema = z
 
 export const environmentSchema = z
   .object({
-    NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    NODE_ENV: z
+      .enum(['development', 'test', 'production'])
+      .default('development'),
     PORT: z.coerce.number().int().positive().default(3000),
     DATABASE_URL: z.string().min(1),
-    BETTER_AUTH_SECRET: z.string().min(32, 'BETTER_AUTH_SECRET must be at least 32 characters'),
+    BETTER_AUTH_SECRET: z
+      .string()
+      .min(32, 'BETTER_AUTH_SECRET must be at least 32 characters'),
     BACKUP_MASTER_KEY: z
       .string()
       .min(32, 'BACKUP_MASTER_KEY must be at least 32 characters'),
@@ -42,13 +48,19 @@ export const environmentSchema = z
     LOG_LEVEL: z
       .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
       .default('info'),
+    GOCARDLESS_SECRET_ID: z.string().optional(),
+    GOCARDLESS_SECRET_KEY: z.string().optional(),
+    GOCARDLESS_API_BASE: z
+      .url()
+      .default('https://bankaccountdata.gocardless.com/api/v2'),
   })
   .superRefine((value, context) => {
     if (value.WEB_ORIGINS.includes('*')) {
       context.addIssue({
         code: 'custom',
         path: ['WEB_ORIGINS'],
-        message: 'WEB_ORIGINS cannot contain a wildcard when credentials are enabled',
+        message:
+          'WEB_ORIGINS cannot contain a wildcard when credentials are enabled',
       });
     }
 
@@ -59,7 +71,8 @@ export const environmentSchema = z
       context.addIssue({
         code: 'custom',
         path: ['BETTER_AUTH_SECRET'],
-        message: 'BETTER_AUTH_SECRET must be replaced with a random value in production',
+        message:
+          'BETTER_AUTH_SECRET must be replaced with a random value in production',
       });
     }
 
@@ -70,7 +83,8 @@ export const environmentSchema = z
       context.addIssue({
         code: 'custom',
         path: ['BACKUP_MASTER_KEY'],
-        message: 'BACKUP_MASTER_KEY must be replaced with a random value in production',
+        message:
+          'BACKUP_MASTER_KEY must be replaced with a random value in production',
       });
     }
   });

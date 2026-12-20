@@ -1,7 +1,8 @@
 {
   "app": {
     "name": "Money",
-    "tagline": "Local-first money management"
+    "tagline": "Local-first money management",
+    "privacyNote": "Your finance data stays in this browser. You can export or delete it in Settings."
   },
   "nav": {
     "home": "Home",
@@ -9,11 +10,14 @@
     "plan": "Plan",
     "goals": "Goals",
     "settings": "Settings",
-    "primary": "Primary"
+    "primary": "Primary navigation",
+    "import": "Import",
+    "signIn": "Sign in"
   },
   "actions": {
     "add": "Add",
     "addTransaction": "Add transaction",
+    "import": "Import",
     "save": "Save",
     "cancel": "Cancel",
     "close": "Close",
@@ -21,10 +25,13 @@
     "export": "Export",
     "back": "Back",
     "viewAll": "View all",
-    "clear": "Clear filters"
+    "clear": "Clear filters",
+    "signOut": "Sign out",
+    "retry": "Try again",
+    "confirm": "Confirm"
   },
   "status": {
-    "localOnly": "Local only",
+    "localOnly": "Stored in this browser",
     "syncOff": "Sync is off"
   },
   "ui": {
@@ -36,11 +43,17 @@
     "category": "Category",
     "note": "Note",
     "merchant": "Merchant",
-    "optional": "optional"
+    "optional": "Optional"
   },
   "kind": {
     "expense": "Expense",
     "income": "Income"
+  },
+  "source": {
+    "manual": "Manual",
+    "csv": "CSV statement",
+    "bank": "Bank",
+    "parsed": "Bank message"
   },
   "categories": {
     "food": "Food",
@@ -54,12 +67,18 @@
     "gift": "Gift",
     "refund": "Refund"
   },
+  "currencies": {
+    "HUF": "HUF (Ft)",
+    "EUR": "EUR (€)",
+    "USD": "USD ($)"
+  },
   "errors": {
-    "title": "Something went wrong",
-    "description": "This screen failed to load.",
+    "title": "This screen could not load",
+    "description": "Reload to try again.",
+    "loadFailed": "Your local data could not be loaded.",
     "notFoundTitle": "Page not found",
-    "notFoundDescription": "The page you are looking for does not exist.",
-    "goHome": "Go home"
+    "notFoundDescription": "That page does not exist in Money.",
+    "goHome": "Go to Home"
   },
   "language": {
     "label": "Language",

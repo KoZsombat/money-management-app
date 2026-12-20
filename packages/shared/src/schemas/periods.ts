@@ -1,5 +1,9 @@
 import { z } from 'zod';
-import { isoDateSchema, localRecordSchema, serverRecordSchema } from './records.js';
+import {
+  isoDateSchema,
+  localRecordSchema,
+  serverRecordSchema,
+} from './records.js';
 
 const periodFields = {
   label: z.string().trim().min(1),

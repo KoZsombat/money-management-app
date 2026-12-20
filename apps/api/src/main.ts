@@ -28,7 +28,9 @@ function parseTrustProxy(value: string): boolean | number | string {
   return trustProxy;
 }
 
-function createBodyParserErrorHandler(logger: LoggerService): ErrorRequestHandler {
+function createBodyParserErrorHandler(
+  logger: LoggerService,
+): ErrorRequestHandler {
   return (error: unknown, request, response, next) => {
     const bodyError = error as {
       type?: string;

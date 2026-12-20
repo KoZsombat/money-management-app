@@ -12,8 +12,7 @@ const userSettingsFields = {
 
 export const localUserSettingsSchema =
   localRecordSchema.extend(userSettingsFields);
-export const userSettingsSchema =
-  serverRecordSchema.extend(userSettingsFields);
+export const userSettingsSchema = serverRecordSchema.extend(userSettingsFields);
 export const userSettingsInputSchema = z.object(userSettingsFields);
 
 export type LocalUserSettings = z.infer<typeof localUserSettingsSchema>;

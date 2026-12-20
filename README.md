@@ -1,56 +1,70 @@
-# Money Management
+# Money
 
 [![Frontend](https://img.shields.io/badge/frontend-React%2019%20%2B%20TypeScript-61dafb?style=flat-square)](apps/web)
 [![Backend](https://img.shields.io/badge/backend-NestJS%2011%20%2B%20PostgreSQL-e0234e?style=flat-square)](apps/api)
 [![Build](https://img.shields.io/badge/build-Vite%208-646cff?style=flat-square)](apps/web)
 
-A local-first money manager for students. You set your balance, income and recurring costs once, then see what is actually safe to spend after the big semester costs are covered. Transactions, periods, goals and the reverse goal calculator live in one tap-first app that works without an account.
+A student money app built around one question: what can I actually spend? Money brings transactions in from a bank message, a CSV statement, or an env-gated open-banking link, detects recurring bills and subscriptions, reserves them, and calculates safe-to-spend plus forecasts, affordability checks and goal/semester plans. Finance records stay in the browser; the account is only for sign-in.
 
 ## What it does
 
-- Shows a safe-to-spend number from balance, income, recurring costs and big costs due in the next 30 days
-- Logs expenses and income with categories, dates and notes
-- Plans around semesters: periods, tuition, deposits and other big costs, with a monthly set-aside
-- Runs a reverse goal calculator with scenarios (save more per month, start with a head start, start later)
-- Switches between English and Hungarian, formats money and dates with `Intl`, and shows HUF without decimals
-- Installs as a PWA with a Workbox app-shell precache
-
-The current frontend is a black-and-white wireframe fed by typed mock data. It does not call the API, write to Dexie or compute budgets yet. The shared Zod schemas and entity types are in place for that next step.
+- **Safe to spend** = recorded balance − bills due in the next 30 days − unpaid big costs due in the next 30 days. Expected income is never counted.
+- **Ingestion**: paste or share (PWA share target) a bank SMS/notification, upload or paste a CSV statement with column mapping and duplicate skipping, or connect a bank via the GoCardless adapter when provider credentials are configured.
+- **Automatic helpers**: categorization rules (EN/HU keywords), recurring-bill detection with price-rise alerts, duplicate-charge alerts, a "can I afford it?" check, month-end forecast and monthly baseline.
+- **Plan**: bills (auto-detected and scheduled, mark paid), income sources, semesters with big costs and monthly set-aside.
+- **Goals**: reverse calculator (required monthly/weekly), four scenarios, milestones at 25/50/75/100% with real amounts.
+- **Transactions**: live filters, totals, edit category/merchant/date/note, delete, manual add fallback.
+- **Settings**: English/Hungarian, fixed currency, starting balance, JSON export, delete-all with confirmation, sign out.
+- **Design**: clean Revolut/Cash App style with `#00b867`, light/dark, sidebar on desktop and bottom tabs on mobile.
+- Installs as a PWA (Workbox app shell + share target).
 
 ## Running it locally
 
-You'll need Node 22.22.3+ (or 24.15+) and Docker. Docker runs PostgreSQL.
+You'll need Node 22.12+ (Node 24 recommended for the test runner and smoke script), Docker, and Chrome (for the browser smoke check).
 
 ```bash
-git clone <repo-url>
-cd money-management
 npm install
-```
-
-Next, set up your environment. The repo has one `.env` at the root, shared by local development and Docker Compose:
-
-```bash
-cp .env.example .env
-```
-
-The example values work for local development. Fill in `BETTER_AUTH_SECRET` and `BACKUP_MASTER_KEY` with at least 32 characters each (`openssl rand -base64 32` makes one) before enabling auth or sync. `WEB_ORIGINS` is a comma-separated CORS allowlist; never use `*` with credentials.
-
-Start Postgres, then create the tables:
-
-```bash
+sh scripts/setup-local-env.sh      # writes gitignored .env with generated auth and backup secrets
 docker compose up -d db
 npm run db:migrate
-```
-
-Start both apps and open the frontend:
-
-```bash
 npm run dev
 ```
 
-The frontend runs at `http://localhost:5173`. Liveness is at `http://localhost:3000/api/health/live` and readiness at `http://localhost:3000/api/health/ready`.
+`setup-local-env.sh` picks free local ports to avoid clashing with other projects: Postgres host port `55432`, API `3210`, web `5240` (override with `POSTGRES_PORT`, `API_PORT`, `WEB_PORT` or pass `--reset`). It writes `BETTER_AUTH_SECRET`, `BACKUP_MASTER_KEY`, `WEB_ORIGINS`, and the legacy `WEB_ORIGIN` for local tools. The frontend runs at `http://localhost:5240`, liveness is at `http://localhost:3210/api/health/live`, and readiness is at `http://localhost:3210/api/health/ready`.
 
-The API and Drizzle read the same root `.env`. Inside Compose, `env_file` loads it, `TRUST_PROXY=1` is set for nginx, and the container-specific URLs come from `BETTER_AUTH_URL_PUBLIC` and `WEB_ORIGINS_PUBLIC` (defaults: `http://localhost:8081`).
+Sign-up/sign-in use Better Auth against the local Postgres. Passwords must be at least 8 characters. Re-run `sh scripts/setup-local-env.sh --reset` to regenerate the local env file.
+
+If you already use the default ports (5432/3000/5173) and prefer them, edit `.env` accordingly and set `WEB_ORIGINS`/`BETTER_AUTH_URL` (and `WEB_ORIGIN` for local smoke/auth scripts) to the web origin.
+
+## Connecting a bank (optional)
+
+The open-banking adapter (GoCardless Bank Account Data) is disabled unless the API has credentials:
+
+```bash
+GOCARDLESS_SECRET_ID=...
+GOCARDLESS_SECRET_KEY=...
+# optional override for tests / sandbox
+GOCARDLESS_API_BASE=https://bankaccountdata.gocardless.com/api/v2
+```
+
+Without credentials the Import screen says bank linking is not configured; CSV and bank-message import still work. Live bank linking requires a real provider account and a bank consent session (not covered by the automated ACCEPT).
+
+## Checks
+
+```bash
+npm run doctor             # Node, Docker, Chrome, .env, DB and ports
+npm run verify             # full gate: types, lint, format, build, tests, auth, smoke
+npm run typecheck          # every workspace
+npm run lint && npm run format:check
+npm run build              # shared, API and web (includes i18n check)
+npm test                   # calc/parser + bank-adapter contract tests
+npm run test:web           # EN/HU i18n parity
+npm run test:auth          # Better Auth round-trip against Postgres
+npm run test:e2e           # headless Chrome flows, 1440 + 390
+bash scripts/accept.sh     # compatibility wrapper for verify.sh
+```
+
+`scripts/smoke-ui.mjs` starts the DB/API/web stack if needed, drives system Chrome over CDP, and fails on assertions or console errors. It uses the ports from `.env`.
 
 ## Deploying
 
@@ -63,27 +77,30 @@ docker compose up -d --build
 
 Web: `http://localhost:8081` · API: `http://localhost:3000/api/health/ready`
 
-Change `WEB_PORT` / `API_PORT` in the root `.env` to move the published ports. The API port is bound to loopback because it trusts one nginx proxy hop; expose nginx, not the API, publicly. Set `BETTER_AUTH_URL_PUBLIC` and `WEB_ORIGINS_PUBLIC` to the public origin when deploying behind a domain. Production `BETTER_AUTH_SECRET` and `BACKUP_MASTER_KEY` values are required: Compose fails to start without them.
+Change `WEB_PORT` / `API_PORT` in the root `.env` to move the published ports. The API port is bound to loopback because it trusts one nginx proxy hop; expose nginx, not the API, publicly. Set `BETTER_AUTH_URL_PUBLIC` and `WEB_ORIGINS_PUBLIC` to the public origin when deploying behind a domain. Production `BETTER_AUTH_SECRET` and `BACKUP_MASTER_KEY` are required: Compose fails to start without them.
 
 ## Under the hood
 
-React 19 and TypeScript on the front, with Tailwind CSS 4, React Router's data router and i18next. NestJS 11 and PostgreSQL on the back, using Drizzle ORM and Better Auth. Shared Zod schemas and inferred types live in one workspace, and the web build is Vite with `vite-plugin-pwa`.
+React 19 + TypeScript + Vite 8 + Tailwind CSS 4 + Dexie 4 + i18next on the front; NestJS 11 + PostgreSQL + Drizzle ORM + Better Auth (and an env-gated GoCardless adapter) on the back. Shared Zod schemas and pure calculation/parsing modules live in `packages/shared`.
 
-| Where | What's there |
-| --- | --- |
-| `apps/web/src/pages` | the wireframe screens |
-| `apps/web/src/lib/mock-data.ts` | typed mock fixtures |
-| `apps/web/src/i18n` | English and Hungarian namespaces |
-| `packages/shared/src/schemas` | shared Zod schemas and types |
-| `apps/api/src/config` | validated environment schema and global config |
-| `apps/api/src/db` | global Drizzle provider and schema |
-| `apps/api/src/auth` | Better Auth instance, route, session guard, and auth throttling |
-| `apps/api/src/crypto` | Per-user AES-256 data-encryption keys wrapped by `BACKUP_MASTER_KEY` |
-| `apps/api/src/backup` | Encrypted per-user snapshots readable only with the user's key |
-| `apps/api/src/user` | Physical, cascading account deletion |
-| `apps/api/src/health` | liveness and database readiness |
-| `apps/api/drizzle` | migrations |
-| `compose.yaml` | the deployment stack |
+| Where                                | What's there                                                                  |
+| ------------------------------------ | ----------------------------------------------------------------------------- |
+| `apps/web/src/pages`                 | Landing, auth, onboarding, home, import, transactions, plan, goals, settings  |
+| `apps/web/src/lib/data.tsx`, `db.ts` | Per-user Dexie database, live state and typed actions                         |
+| `packages/shared/src/calc`           | Safe-to-spend, recurring detection, parsers, forecast, goals, periods, alerts |
+| `packages/shared/src/schemas`        | Shared Zod schemas, bank contracts                                            |
+| `apps/api/src/bank`                  | GoCardless provider + auth-gated Nest endpoints                               |
+| `apps/api/src/config`                | Validated environment schema and global config                                |
+| `apps/api/src/db`                    | Global Drizzle provider and schema                                            |
+| `apps/api/src/auth`                  | Better Auth instance, route, session guard and auth throttling                |
+| `apps/api/src/crypto`                | Per-user AES-256 data-encryption keys wrapped by `BACKUP_MASTER_KEY`          |
+| `apps/api/src/backup`                | Encrypted per-user snapshots readable only with the user's key                |
+| `apps/api/src/user`                  | Physical, cascading account deletion                                          |
+| `apps/api/src/health`                | Liveness and database readiness                                               |
+| `apps/api/drizzle`                   | Migrations                                                                    |
+| `compose.yaml`                       | Deployment stack                                                              |
+| `tests/`                             | Node test-runner suites for calc and the bank adapter                         |
+| `scripts/`                           | Env setup, auth check, browser smoke, ACCEPT                                  |
 
 ## Sync API
 
@@ -100,7 +117,16 @@ Both routes require the Better Auth session cookie and only ever touch the curre
 ```json
 {
   "changes": [
-    { "table": "accounts", "record": { "id": "…", "updatedAt": "…", "deletedAt": null, "syncState": "synced", "name": "Cash" } }
+    {
+      "table": "accounts",
+      "record": {
+        "id": "…",
+        "updatedAt": "…",
+        "deletedAt": null,
+        "syncState": "synced",
+        "name": "Cash"
+      }
+    }
   ],
   "cursor": 42,
   "hasMore": false
@@ -114,7 +140,17 @@ Use one cursor across all tables. The cursor is global because every domain tabl
 ```json
 {
   "changes": [
-    { "table": "accounts", "op": "upsert", "record": { "id": "…", "updatedAt": "…", "deletedAt": null, "syncState": "pending", "name": "Cash" } }
+    {
+      "table": "accounts",
+      "op": "upsert",
+      "record": {
+        "id": "…",
+        "updatedAt": "…",
+        "deletedAt": null,
+        "syncState": "pending",
+        "name": "Cash"
+      }
+    }
   ]
 }
 ```
@@ -125,7 +161,15 @@ Use one cursor across all tables. The cursor is global because every domain tabl
 {
   "cursor": 43,
   "applied": 1,
-  "rejected": [{ "index": 0, "table": "accounts", "id": "…", "reason": "stale", "message": "Record is not newer" }]
+  "rejected": [
+    {
+      "index": 0,
+      "table": "accounts",
+      "id": "…",
+      "reason": "stale",
+      "message": "Record is not newer"
+    }
+  ]
 }
 ```
 
@@ -144,14 +188,6 @@ Rejection reasons: `invalid`, `stale`, `forbidden`, `missing`, `conflict`. Each 
 - Startup fails on invalid environment configuration, including weak production secrets and wildcard CORS origins.
 - Throttler counters are in memory; this deployment is single-instance.
 - `npm audit --audit-level=high` runs in CI and Dependabot keeps dependencies updated.
-
-Useful checks:
-
-```bash
-npm run typecheck          # every workspace
-npm run build              # shared, API and web
-npm run i18n:check -w @mm/web
-```
 
 ## License
 

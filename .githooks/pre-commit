@@ -1,0 +1,9 @@
+#!/bin/sh
+# Fast pre-commit hook: lint, types and unit/contract tests.
+set -eu
+ROOT=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
+cd "$ROOT"
+
+npm run lint
+npm run typecheck
+npm test

@@ -1,22 +1,40 @@
 {
   "title": "Settings",
-  "subtitle": "Local preferences",
+  "subtitle": "Preferences and account",
   "language": "Language",
-  "languageHint": "Default follows the browser. The choice is stored locally.",
+  "languageHint": "Follows your browser at first. The choice is saved in this browser.",
   "currency": "Currency",
-  "currencyHint": "HUF is shown without decimals.",
-  "account": "Account",
-  "accountHint": "Sync and backup are not enabled. The app works without an account.",
-  "signedOut": "Not signed in",
-  "signIn": "Sign in",
-  "signUp": "Create account",
-  "data": "Data",
-  "export": "Export data",
-  "exportHint": "Download local data as JSON.",
-  "delete": "Delete all data",
-  "deleteHint": "Removes the local profile and records.",
-  "deleteConfirm": "Delete all local data?",
-  "install": "Install app",
-  "installHint": "Installed apps keep local data more reliably.",
-  "syncOff": "Sync is off"
+  "currencyHint": "HUF is shown without decimals; EUR and USD with two.",
+  "currencyFixed": "Currency is set when you start and applies to all amounts. No conversion is done.",
+  "balance": {
+    "title": "Starting balance",
+    "hint": "Adjust the starting balance if your account does not match. Transactions are applied on top.",
+    "label": "Starting balance",
+    "save": "Update balance",
+    "saved": "Starting balance updated.",
+    "error": "Enter a valid balance of 0 or more."
+  },
+  "account": {
+    "title": "Account",
+    "signedInAs": "Signed in as {{name}}",
+    "hint": "Your sign-in account runs on this app's server. Finance records stay in this browser and are not synced.",
+    "signOut": "Sign out",
+    "signOutFailed": "Could not sign out. Try again."
+  },
+  "data": {
+    "title": "Data",
+    "export": "Export data",
+    "exportHint": "Download all local data as one JSON file.",
+    "exportDone": "Exported {{count}} transactions.",
+    "exportError": "Could not build the export. Try again.",
+    "delete": "Delete all data",
+    "deleteHint": "Removes your local profile and records on this device. Your sign-in account stays.",
+    "deleteConfirmTitle": "Delete all local data?",
+    "deleteConfirmBody": "Your transactions, bills, goals and plans on this device are removed. This cannot be undone.",
+    "deleteError": "Could not delete local data. Try again."
+  },
+  "install": {
+    "title": "Install app",
+    "hint": "Install Money from your browser menu to keep it on your home screen. On Android, sharing a bank message to Money opens it in the import screen."
+  }
 }

@@ -1,4 +1,12 @@
-import { Controller, Delete, Get, Header, HttpCode, HttpStatus, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Delete,
+  Get,
+  Header,
+  HttpCode,
+  HttpStatus,
+  UseGuards,
+} from '@nestjs/common';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { SessionGuard, type AuthenticatedUser } from '../auth/session.guard';
 import { UserService, type UserDataExport } from './user.service';
@@ -11,7 +19,9 @@ export class UserController {
   @Get('export')
   @Header('Cache-Control', 'no-store')
   @Header('Content-Disposition', 'attachment; filename="personal-data.json"')
-  export(@CurrentUser() currentUser: AuthenticatedUser): Promise<UserDataExport> {
+  export(
+    @CurrentUser() currentUser: AuthenticatedUser,
+  ): Promise<UserDataExport> {
     return this.userService.export(currentUser.id);
   }
 

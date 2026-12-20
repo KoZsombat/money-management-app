@@ -29,10 +29,17 @@ const CATEGORY_ICONS: Record<string, LucideIcon> = {
 
 export function CategoryIcon({
   categoryKey,
-  size = 20,
+  size = 18,
 }: {
   categoryKey: string;
   size?: number;
 }) {
-  return <Icon icon={CATEGORY_ICONS[categoryKey] ?? Tag} size={size} />;
+  return (
+    <span
+      className="inline-flex size-9 shrink-0 items-center justify-center rounded-pill bg-bg-subtle text-muted"
+      aria-hidden
+    >
+      <Icon icon={CATEGORY_ICONS[categoryKey] ?? Tag} size={size} />
+    </span>
+  );
 }

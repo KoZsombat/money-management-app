@@ -52,7 +52,9 @@ export class UserKeyService {
       .digest();
   }
 
-  async getOrCreateKey(userId: string): Promise<{ key: Buffer; version: number }> {
+  async getOrCreateKey(
+    userId: string,
+  ): Promise<{ key: Buffer; version: number }> {
     const existing = await this.findKey(userId);
     if (existing) {
       return existing;
@@ -65,11 +67,7 @@ export class UserKeyService {
       .values({
         userId,
         keyVersion: version,
-        wrappedKey: seal(
-          this.masterKey,
-          dek,
-          this.wrapAad(userId, version),
-        ),
+        wrappedKey: seal(this.masterKey, dek, this.wrapAad(userId, version)),
       })
       .onConflictDoNothing();
 
@@ -103,11 +101,7 @@ export class UserKeyService {
       throw new UserKeyUnavailableError(userId);
     }
 
-    return open(
-      stored.key,
-      payload,
-      this.payloadAad(userId, keyVersion),
-    );
+    return open(stored.key, payload, this.payloadAad(userId, keyVersion));
   }
 
   private async findKey(

@@ -1,7 +1,6 @@
 import type { Language } from '@mm/shared';
 import { useTranslation } from 'react-i18next';
 import { changeLanguage } from '../i18n';
-import { inputClass } from './ui';
 
 export function LanguageSwitch() {
   const { i18n, t } = useTranslation();
@@ -9,9 +8,10 @@ export function LanguageSwitch() {
 
   return (
     <select
-      className={`${inputClass} w-auto py-1 text-xs font-bold uppercase tracking-wider`}
+      className="input w-auto text-xs"
       value={current}
       aria-label={t('language.label')}
+      data-testid="language-select"
       onChange={(event) => {
         void changeLanguage(event.target.value === 'hu' ? 'hu' : 'en');
       }}

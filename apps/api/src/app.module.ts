@@ -6,6 +6,10 @@ import { randomUUID } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { Logger, LoggerModule } from 'nestjs-pino';
 import { AuthModule } from './auth/auth.module';
+import { BankController } from './bank/bank.controller';
+import { BANK_PROVIDER } from './bank/bank-provider';
+import { BankSessionGuard } from './bank/bank-session.guard';
+import { GoCardlessProvider } from './bank/gocardless';
 import { BackupModule } from './backup/backup.module';
 import { ApiExceptionFilter } from './common/filters/api-exception.filter';
 import { ConfigModule } from './config/config.module';
@@ -74,10 +78,22 @@ import { UserModule } from './user/user.module';
     SyncModule,
     UserModule,
   ],
+  controllers: [BankController],
   providers: [
     {
       provide: APP_GUARD,
       useClass: ThrottlerGuard,
+    },
+    BankSessionGuard,
+    {
+      provide: BANK_PROVIDER,
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) =>
+        new GoCardlessProvider({
+          secretId: config.get<string>('GOCARDLESS_SECRET_ID'),
+          secretKey: config.get<string>('GOCARDLESS_SECRET_KEY'),
+          baseUrl: config.get<string>('GOCARDLESS_API_BASE'),
+        }),
     },
     {
       provide: APP_FILTER,

@@ -2,7 +2,9 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const localesDir = fileURLToPath(new URL('../src/i18n/locales/', import.meta.url));
+const localesDir = fileURLToPath(
+  new URL('../src/i18n/locales/', import.meta.url),
+);
 const locales = ['en', 'hu'];
 
 function flatten(value, prefix = '', keys = new Set()) {
@@ -53,4 +55,6 @@ if (failed) {
   process.exit(1);
 }
 
-console.log(`i18n keys match across ${locales.join(', ')} (${namespaces.length} namespaces).`);
+console.log(
+  `i18n keys match across ${locales.join(', ')} (${namespaces.length} namespaces).`,
+);

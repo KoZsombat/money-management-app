@@ -1,16 +1,98 @@
 {
   "title": "Home",
-  "subtitle": "Overview of your local data",
+  "subtitle": "Safe to spend for the next {{days}} days",
   "safeToSpend": "Safe to spend",
-  "safeToSpendHint": "Balance + income − recurring costs − big costs due in 30 days.",
-  "breakdown": "Breakdown",
-  "balance": "Balance",
-  "income": "Income",
-  "recurring": "Recurring costs",
-  "bigCosts": "Big costs (30 days)",
-  "upcoming": "Upcoming",
-  "upcomingHint": "Next 30 days",
-  "currentPeriod": "Current period",
-  "recent": "Recent transactions",
-  "noTransactions": "No transactions yet."
+  "safeToSpendPeriod": "Next {{days}} days, after bills and big costs",
+  "showAmounts": "Show amounts",
+  "hideAmounts": "Hide amounts",
+  "gauge": {
+    "label": "{{percent}}% of your balance is yours to spend. Status: {{status}}.",
+    "zones": {
+      "short": "Short",
+      "tight": "Tight",
+      "good": "Good",
+      "great": "Great",
+      "superb": "Superb"
+    }
+  },
+  "barLabel": "Of your balance: {{safe}} safe to spend, {{bills}} in bills, {{bigCosts}} in big costs.",
+  "legend": {
+    "bills": "Bills",
+    "bigCosts": "Big costs",
+    "yours": "Yours"
+  },
+  "breakdown": {
+    "balance": "Balance",
+    "bills": "Bills due",
+    "bigCosts": "Big costs due",
+    "safe": "Safe to spend"
+  },
+  "dailyAllowance": "About {{amount}} per day for the next {{days}} days.",
+  "shortBy": "Short by {{amount}} — bills and big costs due in {{days}} days exceed your balance.",
+  "heroHint": "Only money already recorded counts. Expected income is not included.",
+  "quick": {
+    "title": "Quick actions",
+    "add": "Add manually",
+    "goal": "Set a goal"
+  },
+  "afford": {
+    "title": "Can I afford it?",
+    "hint": "Checked against today's safe to spend.",
+    "label": "Purchase amount",
+    "placeholder": "12 000",
+    "check": "Check",
+    "invalid": "Enter an amount above 0 to check.",
+    "yes": "Yes, leaves {{amount}} ({{daily}} per day).",
+    "careful": "Careful, leaves {{amount}} ({{daily}} per day).",
+    "no": "Not yet, that is {{short}} past your safe-to-spend."
+  },
+  "alerts": {
+    "title": "Worth checking",
+    "empty": "No price rises or duplicate charges found.",
+    "priceRise": "{{merchant}} went up {{percent}}%",
+    "priceRiseBody": "Last charge {{current}}, previous {{previous}}.",
+    "duplicate": "Possible duplicate charge at {{merchant}}",
+    "duplicateBody": "{{amount}} charged on {{date}} and {{date2}}."
+  },
+  "recent": {
+    "title": "Recent transactions",
+    "emptyTitle": "No transactions yet",
+    "empty": "Import a bank message or statement to see spending here."
+  },
+  "forecast": {
+    "title": "Where will month-end land?",
+    "hint": "Trailing spend projected to {{date}}, minus bills and big costs still due. No new income counted.",
+    "average": "Spent per day (last 14 days)",
+    "daysLeft": "Days left this month",
+    "bills": "Bills still due",
+    "bigCosts": "Big costs still due",
+    "projected": "Projected at month end",
+    "ok": "On track without new income.",
+    "shortfall": "Projected shortfall {{amount}}.",
+    "runsOut": "Runs out around {{date}}."
+  },
+  "bills": {
+    "title": "Bills reserved",
+    "monthlyTotal": "{{amount}} per month in fixed bills",
+    "manage": "Manage",
+    "empty": "No bills yet. Import a statement or add one in Plan.",
+    "detected": "Auto",
+    "scheduled": "Scheduled",
+    "more": "+{{count}} more in Plan"
+  },
+  "upcoming": {
+    "title": "Upcoming, next 30 days",
+    "empty": "Nothing due in the next 30 days.",
+    "overdue": "Overdue",
+    "bigCost": "Big cost",
+    "due": "due {{date}}"
+  },
+  "baseline": {
+    "title": "This month's baseline",
+    "hint": "Normalized to monthly from your cadences.",
+    "income": "Income per month",
+    "bills": "Fixed bills per month",
+    "setAside": "Semester set-aside",
+    "left": "Left per month"
+  }
 }
