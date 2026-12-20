@@ -10,6 +10,7 @@ import { liveQuery } from 'dexie';
 import {
   nextDueAfterPaid,
   todayLocalIso,
+  type BankAccount,
   type Cadence,
   type CategoryKind,
   type Currency,
@@ -55,7 +56,7 @@ export type ImportRow = {
   note: string | null;
   categoryKey: string;
   importHash: string;
-  source: 'manual' | 'csv' | 'bank';
+  source: 'manual' | 'csv' | 'bank' | 'parsed';
 };
 
 export type NewTransactionInput = {
@@ -66,7 +67,7 @@ export type NewTransactionInput = {
   occurredOn: string;
   merchant: string | null;
   note: string | null;
-  source?: 'manual' | 'csv' | 'bank';
+  source?: 'manual' | 'csv' | 'bank' | 'parsed';
   importHash?: string | null;
 };
 
@@ -138,6 +139,10 @@ export type AppActions = {
   importTransactions(
     rows: ImportRow[],
   ): Promise<{ imported: number; duplicates: number }>;
+  applyBankSync(
+    accounts: BankAccount[],
+    rows: ImportRow[],
+  ): Promise<{ imported: number; duplicates: number }>;
   addRecurringItem(input: RecurringInput): Promise<void>;
   updateRecurringItem(
     id: string,
@@ -201,6 +206,43 @@ async function firstAccount(db: AppDatabase): Promise<LocalAccount> {
   const account = await db.accounts.toCollection().first();
   if (!account) throw new Error('no_account');
   return account;
+}
+
+async function importRows(
+  db: AppDatabase,
+  rows: ImportRow[],
+): Promise<{ imported: number; duplicates: number }> {
+  const account = await firstAccount(db);
+  const existing = await db.transactions.toArray();
+  const seen = new Set<string>();
+  for (const transaction of existing) {
+    if (transaction.importHash) seen.add(transaction.importHash);
+  }
+  const toAdd: LocalTransaction[] = [];
+  let duplicates = 0;
+  for (const row of rows) {
+    if (seen.has(row.importHash)) {
+      duplicates += 1;
+      continue;
+    }
+    seen.add(row.importHash);
+    toAdd.push({
+      ...meta(),
+      id: crypto.randomUUID(),
+      accountId: account.id,
+      categoryKey: row.categoryKey,
+      kind: row.kind,
+      amountMinor: row.amountMinor,
+      currency: row.currency,
+      occurredOn: row.occurredOn,
+      merchant: row.merchant,
+      note: row.note,
+      source: row.source,
+      importHash: row.importHash,
+    });
+  }
+  if (toAdd.length > 0) await db.transactions.bulkAdd(toAdd);
+  return { imported: toAdd.length, duplicates };
 }
 
 function createActions(db: AppDatabase): AppActions {
@@ -292,37 +334,82 @@ function createActions(db: AppDatabase): AppActions {
     async importTransactions(
       rows: ImportRow[],
     ): Promise<{ imported: number; duplicates: number }> {
-      const account = await firstAccount(db);
-      const existing = await db.transactions.toArray();
-      const seen = new Set<string>();
-      for (const transaction of existing) {
-        if (transaction.importHash) seen.add(transaction.importHash);
-      }
-      const toAdd: LocalTransaction[] = [];
-      let duplicates = 0;
-      for (const row of rows) {
-        if (seen.has(row.importHash)) {
-          duplicates += 1;
-          continue;
-        }
-        seen.add(row.importHash);
-        toAdd.push({
-          ...meta(),
-          id: crypto.randomUUID(),
-          accountId: account.id,
-          categoryKey: row.categoryKey,
-          kind: row.kind,
-          amountMinor: row.amountMinor,
-          currency: row.currency,
-          occurredOn: row.occurredOn,
-          merchant: row.merchant,
-          note: row.note,
-          source: row.source,
-          importHash: row.importHash,
-        });
-      }
-      if (toAdd.length > 0) await db.transactions.bulkAdd(toAdd);
-      return { imported: toAdd.length, duplicates };
+      return importRows(db, rows);
+    },
+
+    /**
+     * Stores synced bank accounts and transactions locally. Imported bank rows
+     * belong to the primary account; the first synced account re-bases that
+     * account's opening balance so recorded balance matches the bank after the
+     * imported rows are applied. Additional synced accounts are stored with
+     * their reported balance. Single-currency only.
+     */
+    async applyBankSync(
+      accounts: BankAccount[],
+      rows: ImportRow[],
+    ): Promise<{ imported: number; duplicates: number }> {
+      return db.transaction(
+        'rw',
+        db.accounts,
+        db.transactions,
+        async () => {
+          const primary = await firstAccount(db);
+          const currency = primary.currency;
+          if (
+            accounts.some((account) => account.currency !== currency) ||
+            rows.some((row) => row.currency !== currency)
+          ) {
+            throw new Error('currency_mismatch');
+          }
+          const result = await importRows(db, rows);
+          const now = new Date().toISOString();
+          const allTransactions = await db.transactions.toArray();
+          let bankNetMinor = 0;
+          for (const transaction of allTransactions) {
+            if (transaction.deletedAt || transaction.source !== 'bank') continue;
+            bankNetMinor +=
+              transaction.kind === 'income'
+                ? transaction.amountMinor
+                : -transaction.amountMinor;
+          }
+          for (let index = 0; index < accounts.length; index += 1) {
+            const synced = accounts[index]!;
+            if (synced.balanceMinor === null) continue;
+            if (index === 0) {
+              await db.accounts.update(primary.id, {
+                openingBalanceMinor: synced.balanceMinor - bankNetMinor,
+                updatedAt: now,
+              });
+              continue;
+            }
+            const displayName = (
+              synced.name ??
+              synced.iban ??
+              `Bank account ${synced.id.slice(0, 6)}`
+            ).trim();
+            const existing = (await db.accounts.toArray()).find(
+              (account) => account.id !== primary.id && account.name === displayName,
+            );
+            if (existing) {
+              await db.accounts.update(existing.id, {
+                openingBalanceMinor: synced.balanceMinor,
+                updatedAt: now,
+              });
+            } else {
+              await db.accounts.add({
+                ...meta(now),
+                id: crypto.randomUUID(),
+                name: displayName,
+                type: 'bank',
+                currency: synced.currency,
+                openingBalanceMinor: synced.balanceMinor,
+                isArchived: false,
+              });
+            }
+          }
+          return result;
+        },
+      );
     },
 
     async addRecurringItem(input: RecurringInput): Promise<void> {

@@ -55,6 +55,37 @@ function cadenceForInterval(days: number): Cadence | null {
 }
 
 /**
+ * Majority cadence by interval bucket. A single off-cadence charge (for
+ * example an early "mark paid" entry) must not drop a detected subscription;
+ * ties go to the bucket with the longer average interval (monthly over weekly).
+ */
+function cadenceFromIntervals(intervals: number[]): Cadence | null {
+  const buckets = new Map<Cadence, { count: number; totalDays: number }>();
+  for (const days of intervals) {
+    const cadence = cadenceForInterval(days);
+    if (!cadence) continue;
+    const bucket = buckets.get(cadence) ?? { count: 0, totalDays: 0 };
+    bucket.count += 1;
+    bucket.totalDays += days;
+    buckets.set(cadence, bucket);
+  }
+  let best: { cadence: Cadence; count: number; average: number } | null = null;
+  for (const [cadence, bucket] of buckets) {
+    const average = bucket.totalDays / bucket.count;
+    if (
+      !best ||
+      bucket.count > best.count ||
+      (bucket.count === best.count && average > best.average)
+    ) {
+      best = { cadence, count: bucket.count, average };
+    }
+  }
+  if (!best) return null;
+  const required = Math.ceil(intervals.length / 2);
+  return best.count >= required ? best.cadence : null;
+}
+
+/**
  * Finds recurring expense merchants from imported history: stable amount
  * (within tolerance of the median), consistent interval cadence and at least
  * `minOccurrences` charges. Income and deleted rows are ignored. Latest charge
@@ -92,10 +123,19 @@ export function detectRecurring(
 
     const amounts = txs.map((tx) => tx.amountMinor);
     const amountMedian = median(amounts);
+    if (amountMedian <= 0) continue;
     const tolerance = (amountMedian * tolerancePct) / 100;
+    const outlierIndexes = amounts
+      .map((amount, index) =>
+        Math.abs(amount - amountMedian) > tolerance ? index : -1,
+      )
+      .filter((index) => index >= 0);
+    // One outlier is tolerated only when it is the latest charge (a price rise);
+    // varying everyday spend keeps a merchant out of recurring detection.
+    if (outlierIndexes.length > 1) continue;
     if (
-      amountMedian <= 0 ||
-      amounts.some((amount) => Math.abs(amount - amountMedian) > tolerance)
+      outlierIndexes.length === 1 &&
+      outlierIndexes[0] !== amounts.length - 1
     ) {
       continue;
     }
@@ -104,10 +144,8 @@ export function detectRecurring(
     for (let i = 1; i < txs.length; i += 1) {
       intervals.push(diffDays(txs[i - 1]!.occurredOn, txs[i]!.occurredOn));
     }
-    const intervalMedian = median(intervals);
-    const cadence = cadenceForInterval(intervalMedian);
+    const cadence = cadenceFromIntervals(intervals);
     if (!cadence) continue;
-    if (intervals.some((days) => cadenceForInterval(days) !== cadence)) continue;
 
     const latest = txs[txs.length - 1]!;
     const previous = txs.length >= 2 ? txs[txs.length - 2]! : null;

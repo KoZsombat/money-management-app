@@ -94,6 +94,7 @@ export function App() {
               </PublicOnly>
             }
           />
+          <Route path="/share" element={<SharePage />} />
 
           <Route element={<OnboardingLayout />}>
             <Route path="/onboarding" element={<OnboardingPage />} />
@@ -101,7 +102,6 @@ export function App() {
 
           <Route element={<AuthedLayout />}>
             <Route path="/home" element={<HomePage />} />
-            <Route path="/share" element={<SharePage />} />
             <Route path="/transactions" element={<TransactionsPage />} />
             <Route path="/transactions/new" element={<TransactionNewPage />} />
             <Route

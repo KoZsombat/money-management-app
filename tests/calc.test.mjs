@@ -16,6 +16,7 @@ import {
   parseCsv,
   inferCsvMapping,
   mapCsvRow,
+  mapCsvRows,
   dedupeCandidates,
   detectRecurring,
   mergeEffectiveBills,
@@ -279,6 +280,15 @@ test('bank message parser reads HU and EN alerts, flags missing data', () => {
     code: 'no_currency',
   });
   assert.deepEqual(parseBankMessage(''), { ok: false, code: 'empty' });
+
+  const dayFirst = parseBankMessage(
+    'Card purchase 12.50 EUR at SPAR, 20/11/2026',
+    { today: TODAY },
+  );
+  assert.equal(dayFirst.ok, true);
+  assert.equal(dayFirst.occurredOn, '2026-11-20');
+  assert.equal(dayFirst.currency, 'EUR');
+  assert.equal(dayFirst.amountMinor, 1250);
 });
 
 test('CSV parser handles quoted cells, delimiters, mapping and row errors', () => {
@@ -386,6 +396,36 @@ test('CSV parser handles quoted cells, delimiters, mapping and row errors', () =
   const dedup = dedupeCandidates([a.importHash], [a, b, b]);
   assert.equal(dedup.accepted.length, 1);
   assert.equal(dedup.duplicates, 2);
+
+  const textMapping = inferCsvMapping(['Transaction Date', 'Amount', 'Text']);
+  assert.equal(textMapping.date, 0);
+  assert.equal(textMapping.amount, 1);
+  assert.equal(textMapping.description, 2);
+
+  const duplicateRows = [
+    ['2026-12-10', '-4860', 'LIDL', 'HUF'],
+    ['2026-12-10', '-4860', 'LIDL', 'HUF'],
+    ['bad-date', '-1000', 'X', 'HUF'],
+  ];
+  const mapped = mapCsvRows(duplicateRows, mapping, {
+    defaultCurrency: 'HUF',
+    today: TODAY,
+  });
+  assert.equal(mapped.total, 3);
+  assert.equal(mapped.invalid, 1);
+  assert.equal(mapped.candidates.length, 2);
+  assert.notEqual(
+    mapped.candidates[0].importHash,
+    mapped.candidates[1].importHash,
+  );
+  const remapped = mapCsvRows(duplicateRows, mapping, {
+    defaultCurrency: 'HUF',
+    today: TODAY,
+  });
+  assert.deepEqual(
+    remapped.candidates.map((candidate) => candidate.importHash),
+    mapped.candidates.map((candidate) => candidate.importHash),
+  );
 });
 
 test('recurring detection finds subscriptions, price rises, ignores groceries', () => {
@@ -428,6 +468,35 @@ test('recurring detection finds subscriptions, price rises, ignores groceries', 
   assert.equal(byKey.lidl, undefined);
   assert.equal(byKey.salary, undefined);
   assert.ok(detected.every((d) => !d.id.includes('income')));
+});
+
+test('recurring survives one off-cadence charge and alerts on a >25% price rise', () => {
+  const outlierInterval = [
+    tx({ merchant: 'Spotify', amountMinor: 2500, occurredOn: '2026-10-12' }),
+    tx({ merchant: 'Spotify', amountMinor: 2500, occurredOn: '2026-11-12' }),
+    tx({ merchant: 'Spotify', amountMinor: 3000, occurredOn: '2026-12-12' }),
+    tx({ merchant: 'Spotify', amountMinor: 3000, occurredOn: '2026-12-20' }),
+  ];
+  const detected = detectRecurring(outlierInterval, { today: TODAY });
+  assert.equal(detected.length, 1);
+  assert.equal(detected[0].key, 'spotify');
+  assert.equal(detected[0].cadence, 'monthly');
+  assert.equal(detected[0].amountMinor, 3000);
+
+  const bigRise = [
+    tx({ merchant: 'Streaming', amountMinor: 2500, occurredOn: '2026-10-12' }),
+    tx({ merchant: 'Streaming', amountMinor: 2500, occurredOn: '2026-11-12' }),
+    tx({ merchant: 'Streaming', amountMinor: 3250, occurredOn: '2026-12-12' }),
+  ];
+  const risen = detectRecurring(bigRise, { today: TODAY });
+  assert.equal(risen.length, 1);
+  assert.equal(risen[0].amountMinor, 3250);
+  assert.equal(risen[0].priceIncrease, true);
+  assert.equal(risen[0].priceIncreasePercent, 30);
+  const alerts = findAlerts(bigRise, risen);
+  assert.equal(alerts.length, 1);
+  assert.equal(alerts[0].type, 'price-rise');
+  assert.equal(alerts[0].percentIncrease, 30);
 });
 
 test('effective bills merge scheduled + detected without double counting', () => {

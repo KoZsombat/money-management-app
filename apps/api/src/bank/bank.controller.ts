@@ -73,11 +73,36 @@ export class BankController {
       }
       throw createBankHttpError(400, 'bank.invalid_request', fieldErrors);
     }
+    this.assertAllowedRedirect(parsed.data.redirectUrl);
     try {
       const requisition = await this.bank.createRequisition(parsed.data);
       return bankRequisitionSchema.parse(requisition);
     } catch (error) {
       throw this.mapProviderError(error);
+    }
+  }
+
+  /**
+   * The consent flow may only return to this app's own callback page; never
+   * forward an arbitrary redirect to the provider.
+   */
+  private assertAllowedRedirect(redirectUrl: string): void {
+    const allowedOrigin = process.env.WEB_ORIGIN ?? 'http://localhost:5173';
+    let target: URL;
+    let allowed: URL;
+    try {
+      target = new URL(redirectUrl);
+      allowed = new URL(allowedOrigin);
+    } catch {
+      throw createBankHttpError(400, 'bank.invalid_redirect');
+    }
+    if (
+      target.origin !== allowed.origin ||
+      target.pathname !== '/bank/callback' ||
+      target.search !== '' ||
+      target.hash !== ''
+    ) {
+      throw createBankHttpError(400, 'bank.invalid_redirect');
     }
   }
 

@@ -41,6 +41,8 @@
     "date": "Target date (optional)",
     "submit": "Add goal"
   },
+  "edit": "Edit",
+  "updated": "Goal updated.",
   "useInCalculator": "Use in calculator",
   "selected": "Selected",
   "selectedGoalLabel": "Selected: {{name}}",

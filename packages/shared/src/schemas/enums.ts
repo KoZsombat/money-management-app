@@ -15,7 +15,7 @@ export const accountTypeSchema = z.enum([
 
 export const categoryKindSchema = z.enum(['expense', 'income']);
 
-export const txSourceSchema = z.enum(['manual', 'csv', 'bank']);
+export const txSourceSchema = z.enum(['manual', 'csv', 'bank', 'parsed']);
 
 export const cadenceSchema = z.enum([
   'weekly',

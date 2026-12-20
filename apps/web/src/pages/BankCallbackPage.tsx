@@ -54,7 +54,7 @@ export default function BankCallbackPage() {
           importHash: transaction.importHash,
           source: 'bank' as const,
         }));
-        const result = await actions.importTransactions(rows);
+        const result = await actions.applyBankSync(body.accounts, rows);
         window.sessionStorage.removeItem('mm-bank-requisition');
         setState({
           phase: 'done',

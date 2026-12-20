@@ -11,7 +11,9 @@ import {
   parseAmountToMinor,
   todayLocalIso,
   type Cadence,
+  type EffectiveBill,
   type LocalCategory,
+  type LocalIncomeSource,
   type LocalPeriod,
 } from '@mm/shared';
 import {
@@ -28,6 +30,7 @@ import {
 import { CategoryIcon } from '../components/CategoryIcon';
 import { useAppData } from '../lib/data';
 import { useFormat } from '../lib/format';
+import { minorToAmountInput } from '../lib/money-input';
 
 type Tab = 'bills' | 'income' | 'semesters';
 
@@ -130,6 +133,17 @@ function BillsTab() {
     amount?: string;
     date?: string;
   }>({});
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editName, setEditName] = useState('');
+  const [editAmount, setEditAmount] = useState('');
+  const [editCadence, setEditCadence] = useState<Cadence>('monthly');
+  const [editNextDue, setEditNextDue] = useState(today);
+  const [editCategory, setEditCategory] = useState(categories[0]?.key ?? 'other');
+  const [editErrors, setEditErrors] = useState<{
+    name?: string;
+    amount?: string;
+    date?: string;
+  }>({});
 
   const handleAdd = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -160,6 +174,52 @@ function BillsTab() {
       setCadence('monthly');
       setNextDueOn(today);
       setStatus({ tone: 'success', text: t('bills.added') });
+    } catch {
+      setStatus({ tone: 'error', text: t('errors.save') });
+    }
+  };
+
+  const startEditBill = (bill: EffectiveBill) => {
+    setEditingId(bill.id);
+    setEditName(bill.name);
+    setEditAmount(minorToAmountInput(bill.amountMinor, bill.currency));
+    setEditCadence(bill.cadence);
+    setEditNextDue(bill.nextDueOn);
+    setEditCategory(bill.categoryKey);
+    setEditErrors({});
+  };
+
+  const saveBillEdit = async (
+    event: FormEvent<HTMLFormElement>,
+    bill: EffectiveBill,
+  ) => {
+    event.preventDefault();
+    if (!bill.scheduledId) return;
+    setStatus(null);
+    const nextErrors: { name?: string; amount?: string; date?: string } = {};
+    const amountMinor = parseAmountToMinor(editAmount, bill.currency);
+    if (!editName.trim()) nextErrors.name = t('errors.name');
+    if (amountMinor === null || amountMinor <= 0) {
+      nextErrors.amount = t('errors.amount');
+    }
+    if (!editNextDue || !isIsoDate(editNextDue)) {
+      nextErrors.date = t('errors.date');
+    }
+    if (Object.keys(nextErrors).length > 0) {
+      setEditErrors(nextErrors);
+      return;
+    }
+    setEditErrors({});
+    try {
+      await actions.updateRecurringItem(bill.scheduledId, {
+        name: editName.trim(),
+        amountMinor: Math.abs(amountMinor ?? 0),
+        cadence: editCadence,
+        nextDueOn: editNextDue,
+        categoryKey: editCategory,
+      });
+      setEditingId(null);
+      setStatus({ tone: 'success', text: t('bills.updated') });
     } catch {
       setStatus({ tone: 'error', text: t('errors.save') });
     }
@@ -258,6 +318,14 @@ function BillsTab() {
                     <>
                       <Button
                         variant="ghost"
+                        data-testid="bill-edit"
+                        aria-label={`${t('bills.edit')}: ${bill.name}`}
+                        onClick={() => startEditBill(bill)}
+                      >
+                        {t('bills.edit')}
+                      </Button>
+                      <Button
+                        variant="ghost"
                         icon={
                           bill.isActive ? (
                             <Pause size={15} aria-hidden />
@@ -319,6 +387,110 @@ function BillsTab() {
                     </Button>
                   )}
                 </div>
+                {bill.source === 'scheduled' && bill.scheduledId && editingId === bill.id ? (
+                  <form
+                    className="grid gap-3 border-t border-border-subtle pt-3 sm:col-span-2"
+                    onSubmit={(event) => void saveBillEdit(event, bill)}
+                    noValidate
+                    data-testid="bill-edit-form"
+                  >
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <Field
+                        label={t('bills.form.name')}
+                        htmlFor={`bill-edit-name-${bill.id}`}
+                        error={editErrors.name}
+                      >
+                        <input
+                          id={`bill-edit-name-${bill.id}`}
+                          className="input"
+                          value={editName}
+                          data-testid="bill-edit-name"
+                          onChange={(event) => setEditName(event.target.value)}
+                        />
+                      </Field>
+                      <Field
+                        label={`${t('bills.form.amount')} (${tc(`currencies.${bill.currency}`)})`}
+                        htmlFor={`bill-edit-amount-${bill.id}`}
+                        error={editErrors.amount}
+                      >
+                        <input
+                          id={`bill-edit-amount-${bill.id}`}
+                          className="input money"
+                          inputMode="decimal"
+                          value={editAmount}
+                          data-testid="bill-edit-amount"
+                          onChange={(event) => setEditAmount(event.target.value)}
+                        />
+                      </Field>
+                      <Field
+                        label={t('bills.form.cadence')}
+                        htmlFor={`bill-edit-cadence-${bill.id}`}
+                      >
+                        <select
+                          id={`bill-edit-cadence-${bill.id}`}
+                          className="input"
+                          value={editCadence}
+                          data-testid="bill-edit-cadence"
+                          onChange={(event) =>
+                            setEditCadence(event.target.value as Cadence)
+                          }
+                        >
+                          {ALL_CADENCES.map((value) => (
+                            <option key={value} value={value}>
+                              {cadenceLabel(value)}
+                            </option>
+                          ))}
+                        </select>
+                      </Field>
+                      <Field
+                        label={t('bills.form.nextDueOn')}
+                        htmlFor={`bill-edit-due-${bill.id}`}
+                        error={editErrors.date}
+                      >
+                        <input
+                          id={`bill-edit-due-${bill.id}`}
+                          className="input"
+                          type="date"
+                          value={editNextDue}
+                          data-testid="bill-edit-due"
+                          onChange={(event) => setEditNextDue(event.target.value)}
+                        />
+                      </Field>
+                      <Field
+                        label={t('bills.form.category')}
+                        htmlFor={`bill-edit-category-${bill.id}`}
+                      >
+                        <select
+                          id={`bill-edit-category-${bill.id}`}
+                          className="input"
+                          value={editCategory}
+                          data-testid="bill-edit-category"
+                          onChange={(event) => setEditCategory(event.target.value)}
+                        >
+                          {categories.map((category) => (
+                            <option key={category.id} value={category.key}>
+                              {tc(`categories.${category.key}`, {
+                                defaultValue: category.name,
+                              })}
+                            </option>
+                          ))}
+                        </select>
+                      </Field>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <Button type="submit" data-testid="bill-edit-save">
+                        {tc('actions.save')}
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        data-testid="bill-edit-cancel"
+                        onClick={() => setEditingId(null)}
+                      >
+                        {tc('actions.cancel')}
+                      </Button>
+                    </div>
+                  </form>
+                ) : null}
               </li>
             ))}
           </ul>
@@ -449,6 +621,14 @@ function IncomeTab() {
   const [amount, setAmount] = useState('');
   const [cadence, setCadence] = useState<Cadence>('monthly');
   const [errors, setErrors] = useState<{ name?: string; amount?: string }>({});
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editName, setEditName] = useState('');
+  const [editAmount, setEditAmount] = useState('');
+  const [editCadence, setEditCadence] = useState<Cadence>('monthly');
+  const [editErrors, setEditErrors] = useState<{
+    name?: string;
+    amount?: string;
+  }>({});
 
   const monthlyIncome = data.incomeSources
     .filter((source) => source.isActive)
@@ -482,6 +662,44 @@ function IncomeTab() {
       setAmount('');
       setCadence('monthly');
       setStatus({ tone: 'success', text: t('income.added') });
+    } catch {
+      setStatus({ tone: 'error', text: t('errors.save') });
+    }
+  };
+
+  const startEditIncome = (source: LocalIncomeSource) => {
+    setEditingId(source.id);
+    setEditName(source.name);
+    setEditAmount(minorToAmountInput(source.amountMinor, source.currency));
+    setEditCadence(source.cadence);
+    setEditErrors({});
+  };
+
+  const saveIncomeEdit = async (
+    event: FormEvent<HTMLFormElement>,
+    source: LocalIncomeSource,
+  ) => {
+    event.preventDefault();
+    setStatus(null);
+    const nextErrors: { name?: string; amount?: string } = {};
+    const amountMinor = parseAmountToMinor(editAmount, source.currency);
+    if (!editName.trim()) nextErrors.name = t('errors.name');
+    if (amountMinor === null || amountMinor <= 0) {
+      nextErrors.amount = t('errors.amount');
+    }
+    if (Object.keys(nextErrors).length > 0) {
+      setEditErrors(nextErrors);
+      return;
+    }
+    setEditErrors({});
+    try {
+      await actions.updateIncomeSource(source.id, {
+        name: editName.trim(),
+        amountMinor: Math.abs(amountMinor ?? 0),
+        cadence: editCadence,
+      });
+      setEditingId(null);
+      setStatus({ tone: 'success', text: t('income.updated') });
     } catch {
       setStatus({ tone: 'error', text: t('errors.save') });
     }
@@ -546,6 +764,14 @@ function IncomeTab() {
                 <div className="flex flex-wrap gap-1">
                   <Button
                     variant="ghost"
+                    data-testid="income-edit"
+                    aria-label={`${t('income.edit')}: ${source.name}`}
+                    onClick={() => startEditIncome(source)}
+                  >
+                    {t('income.edit')}
+                  </Button>
+                  <Button
+                    variant="ghost"
                     icon={
                       source.isActive ? (
                         <Pause size={15} aria-hidden />
@@ -578,6 +804,76 @@ function IncomeTab() {
                     {tc('actions.delete')}
                   </Button>
                 </div>
+                {editingId === source.id ? (
+                  <form
+                    className="grid w-full gap-3 border-t border-border-subtle pt-3"
+                    onSubmit={(event) => void saveIncomeEdit(event, source)}
+                    noValidate
+                    data-testid="income-edit-form"
+                  >
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <Field
+                        label={t('income.form.name')}
+                        htmlFor={`income-edit-name-${source.id}`}
+                        error={editErrors.name}
+                      >
+                        <input
+                          id={`income-edit-name-${source.id}`}
+                          className="input"
+                          value={editName}
+                          data-testid="income-edit-name"
+                          onChange={(event) => setEditName(event.target.value)}
+                        />
+                      </Field>
+                      <Field
+                        label={`${t('income.form.amount')} (${tc(`currencies.${source.currency}`)})`}
+                        htmlFor={`income-edit-amount-${source.id}`}
+                        error={editErrors.amount}
+                      >
+                        <input
+                          id={`income-edit-amount-${source.id}`}
+                          className="input money"
+                          inputMode="decimal"
+                          value={editAmount}
+                          data-testid="income-edit-amount"
+                          onChange={(event) => setEditAmount(event.target.value)}
+                        />
+                      </Field>
+                      <Field
+                        label={t('income.form.cadence')}
+                        htmlFor={`income-edit-cadence-${source.id}`}
+                      >
+                        <select
+                          id={`income-edit-cadence-${source.id}`}
+                          className="input"
+                          value={editCadence}
+                          data-testid="income-edit-cadence"
+                          onChange={(event) =>
+                            setEditCadence(event.target.value as Cadence)
+                          }
+                        >
+                          {ALL_CADENCES.map((value) => (
+                            <option key={value} value={value}>
+                              {t(`cadence.${value}`)}
+                            </option>
+                          ))}
+                        </select>
+                      </Field>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <Button type="submit" data-testid="income-edit-save">
+                        {tc('actions.save')}
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        data-testid="income-edit-cancel"
+                        onClick={() => setEditingId(null)}
+                      >
+                        {tc('actions.cancel')}
+                      </Button>
+                    </div>
+                  </form>
+                ) : null}
               </li>
             ))}
           </ul>

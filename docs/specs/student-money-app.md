@@ -1,6 +1,6 @@
 # Spec: Student money app — automatic ingestion + safe-to-spend helpers
 
-Status: ready
+Status: done
 Tracker: none
 Budget: standard
 Slug: student-money-app
@@ -110,7 +110,7 @@ Each task is implemented test-first where logic exists, kept inside its files, a
 - [x] **T9 — i18n, accessibility, responsive + design audit**
   - All new strings in EN + HU; keyboard/focus/contrast/reduced-motion pass; `check.mjs` light+dark at 1440×900 and 390×844 against dev server; fix lint findings; manifest colours + `share_target`; save screenshots under `docs/evidence/student-money-app/`.
   - Acceptance: `npm run i18n:check -w @mm/web && npm run build` exits 0; check.mjs passes and evidence files exist.
-- [ ] **T10 — ACCEPT harness, review, evidence, log**
+- [x] **T10 — ACCEPT harness, review, evidence, log**
   - `scripts/accept.sh`: shared build, `node --test tests/*.test.mjs`, typecheck, i18n check, full build, `auth-check.sh`, `smoke-ui.mjs --all`, artifact/manifest assertions; fail fast.
   - `code-review` pass (reviewer subagent + self on standards/spec axes), fix findings in one pass; run `verify` (ACCEPT + check.mjs + screenshots light/dark at 1440/390).
   - Write `docs/specs/student-money-app.log.md` (budget, cost, exemplars, decisions, review panel, resume) — do not invent tokens/wall.

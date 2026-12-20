@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Download, LogOut, Trash2 } from 'lucide-react';
 import { parseAmountToMinor, todayLocalIso, type Currency } from '@mm/shared';
+import { minorToAmountInput } from '../lib/money-input';
 import { LanguageSwitch } from '../components/LanguageSwitch';
 import {
   Button,
@@ -14,7 +15,6 @@ import {
 } from '../components/ui';
 import { signOut, useSession } from '../lib/auth-client';
 import { useAppData } from '../lib/data';
-import { currencyDigits } from '@mm/shared';
 
 export default function SettingsPage() {
   const { t } = useTranslation('settings');
@@ -27,13 +27,9 @@ export default function SettingsPage() {
   const account = data.accounts[0];
   const today = todayLocalIso();
 
-  const [balanceInput, setBalanceInput] = useState(() => {
-    if (!account) return '';
-    const digits = currencyDigits(currency);
-    return digits === 0
-      ? String(account.openingBalanceMinor)
-      : (account.openingBalanceMinor / 10 ** digits).toFixed(digits);
-  });
+  const [balanceInput, setBalanceInput] = useState(() =>
+    account ? minorToAmountInput(account.openingBalanceMinor, account.currency) : '',
+  );
   const [balanceError, setBalanceError] = useState<string | null>(null);
   const [balanceStatus, setBalanceStatus] = useState<
     { tone: 'success' | 'error'; text: string } | null

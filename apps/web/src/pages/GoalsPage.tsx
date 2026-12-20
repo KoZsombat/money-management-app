@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, Plus, Trash2 } from 'lucide-react';
+import { Check, Pencil, Plus, Trash2 } from 'lucide-react';
 import {
   addMonths,
   computeGoalPlan,
@@ -24,6 +24,7 @@ import {
 } from '../components/ui';
 import { useAppData } from '../lib/data';
 import { useFormat } from '../lib/format';
+import { minorToAmountInput } from '../lib/money-input';
 
 type Status = { tone: 'success' | 'warning' | 'error'; text: string } | null;
 
@@ -52,12 +53,24 @@ export default function GoalsPage() {
 
   const selectedGoal =
     data.goals.find((goal) => goal.id === selectedId) ?? data.goals[0] ?? null;
+  const calcCurrency = selectedGoal?.currency ?? currency;
 
   const [calcTarget, setCalcTarget] = useState('');
   const [calcSaved, setCalcSaved] = useState('');
   const [calcDate, setCalcDate] = useState('');
   const [contributeInput, setContributeInput] = useState('');
   const [contributeError, setContributeError] = useState<string | null>(null);
+  const [editingGoalId, setEditingGoalId] = useState<string | null>(null);
+  const [editName, setEditName] = useState('');
+  const [editTarget, setEditTarget] = useState('');
+  const [editSaved, setEditSaved] = useState('');
+  const [editDate, setEditDate] = useState('');
+  const [editErrors, setEditErrors] = useState<{
+    name?: string;
+    target?: string;
+    saved?: string;
+    date?: string;
+  }>({});
   const [celebrate, setCelebrate] = useState<{
     name: string;
     percent: number;
@@ -66,8 +79,12 @@ export default function GoalsPage() {
 
   useEffect(() => {
     if (!selectedGoal) return;
-    setCalcTarget(String(selectedGoal.targetAmountMinor));
-    setCalcSaved(String(selectedGoal.currentAmountMinor));
+    setCalcTarget(
+      minorToAmountInput(selectedGoal.targetAmountMinor, selectedGoal.currency),
+    );
+    setCalcSaved(
+      minorToAmountInput(selectedGoal.currentAmountMinor, selectedGoal.currency),
+    );
     setCalcDate(selectedGoal.targetDate ?? addMonths(today, 6));
     setContributeInput('');
     setContributeError(null);
@@ -168,8 +185,8 @@ export default function GoalsPage() {
 
   const calcPlan = useMemo(() => {
     if (!selectedGoal) return null;
-    const targetMinor = parseAmountToMinor(calcTarget, currency);
-    const savedMinor = parseAmountToMinor(calcSaved, currency) ?? 0;
+    const targetMinor = parseAmountToMinor(calcTarget, calcCurrency);
+    const savedMinor = parseAmountToMinor(calcSaved, calcCurrency) ?? 0;
     if (targetMinor === null || targetMinor <= 0) return null;
     return computeGoalPlan({
       id: selectedGoal.id,
@@ -177,9 +194,57 @@ export default function GoalsPage() {
       savedMinor: Math.max(0, savedMinor),
       targetDate: isIsoDate(calcDate) ? calcDate : selectedGoal.targetDate ?? addMonths(today, 6),
       today,
-      currency,
+      currency: calcCurrency,
     });
-  }, [selectedGoal, calcTarget, calcSaved, calcDate, currency, today]);
+  }, [selectedGoal, calcTarget, calcSaved, calcDate, calcCurrency, today]);
+
+  const startEditingGoal = (goal: LocalGoal) => {
+    setEditingGoalId(goal.id);
+    setEditName(goal.name);
+    setEditTarget(minorToAmountInput(goal.targetAmountMinor, goal.currency));
+    setEditSaved(minorToAmountInput(goal.currentAmountMinor, goal.currency));
+    setEditDate(goal.targetDate ?? '');
+    setEditErrors({});
+  };
+
+  const saveGoalEdit = async (event: FormEvent<HTMLFormElement>, goal: LocalGoal) => {
+    event.preventDefault();
+    setStatus(null);
+    const nextErrors: {
+      name?: string;
+      target?: string;
+      saved?: string;
+      date?: string;
+    } = {};
+    const targetMinor = parseAmountToMinor(editTarget, goal.currency);
+    const savedMinor =
+      editSaved.trim() === '' ? 0 : parseAmountToMinor(editSaved, goal.currency);
+    if (!editName.trim()) nextErrors.name = t('errors.name');
+    if (targetMinor === null || targetMinor <= 0) {
+      nextErrors.target = t('errors.target');
+    }
+    if (savedMinor === null || savedMinor < 0) {
+      nextErrors.saved = t('errors.amount');
+    }
+    if (editDate && !isIsoDate(editDate)) nextErrors.date = t('errors.date');
+    if (Object.keys(nextErrors).length > 0) {
+      setEditErrors(nextErrors);
+      return;
+    }
+    setEditErrors({});
+    try {
+      await actions.updateGoal(goal.id, {
+        name: editName.trim(),
+        targetAmountMinor: Math.abs(targetMinor ?? 0),
+        currentAmountMinor: Math.max(0, savedMinor ?? 0),
+        targetDate: editDate || null,
+      });
+      setEditingGoalId(null);
+      setStatus({ tone: 'success', text: t('updated') });
+    } catch {
+      setStatus({ tone: 'error', text: t('errors.save') });
+    }
+  };
 
   const milestoneBanner = useMemo(() => {
     if (!selectedGoal) return null;
@@ -248,6 +313,15 @@ export default function GoalsPage() {
                       </Button>
                       <Button
                         variant="ghost"
+                        icon={<Pencil size={15} aria-hidden />}
+                        data-testid="goal-edit"
+                        aria-label={`${t('edit')}: ${goal.name}`}
+                        onClick={() => startEditingGoal(goal)}
+                      >
+                        {t('edit')}
+                      </Button>
+                      <Button
+                        variant="ghost"
                         icon={<Trash2 size={15} aria-hidden />}
                         aria-label={`${t('delete')}: ${goal.name}`}
                         onClick={() => setConfirmDelete(goal)}
@@ -256,6 +330,87 @@ export default function GoalsPage() {
                       </Button>
                     </div>
                   </div>
+                  {editingGoalId === goal.id ? (
+                    <form
+                      className="grid gap-3 rounded-row border border-border-subtle p-3"
+                      onSubmit={(event) => void saveGoalEdit(event, goal)}
+                      noValidate
+                      data-testid="goal-edit-form"
+                    >
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <Field
+                          label={t('form.name')}
+                          htmlFor={`goal-edit-name-${goal.id}`}
+                          error={editErrors.name}
+                        >
+                          <input
+                            id={`goal-edit-name-${goal.id}`}
+                            className="input"
+                            value={editName}
+                            data-testid="goal-edit-name"
+                            onChange={(event) => setEditName(event.target.value)}
+                          />
+                        </Field>
+                        <Field
+                          label={`${t('form.target')} (${tc(`currencies.${goal.currency}`)})`}
+                          htmlFor={`goal-edit-target-${goal.id}`}
+                          error={editErrors.target}
+                        >
+                          <input
+                            id={`goal-edit-target-${goal.id}`}
+                            className="input money"
+                            inputMode="decimal"
+                            value={editTarget}
+                            data-testid="goal-edit-target"
+                            onChange={(event) => setEditTarget(event.target.value)}
+                          />
+                        </Field>
+                        <Field
+                          label={`${t('form.saved')} (${tc(`currencies.${goal.currency}`)})`}
+                          htmlFor={`goal-edit-saved-${goal.id}`}
+                          error={editErrors.saved}
+                        >
+                          <input
+                            id={`goal-edit-saved-${goal.id}`}
+                            className="input money"
+                            inputMode="decimal"
+                            value={editSaved}
+                            data-testid="goal-edit-saved"
+                            onChange={(event) => setEditSaved(event.target.value)}
+                          />
+                        </Field>
+                        <Field
+                          label={t('form.date')}
+                          htmlFor={`goal-edit-date-${goal.id}`}
+                          error={editErrors.date}
+                        >
+                          <input
+                            id={`goal-edit-date-${goal.id}`}
+                            className="input"
+                            type="date"
+                            value={editDate}
+                            data-testid="goal-edit-date"
+                            onChange={(event) => setEditDate(event.target.value)}
+                          />
+                        </Field>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        <Button
+                          type="submit"
+                          data-testid="goal-edit-save"
+                        >
+                          {tc('actions.save')}
+                        </Button>
+                        <Button
+                          variant="secondary"
+                          data-testid="goal-edit-cancel"
+                          onClick={() => setEditingGoalId(null)}
+                        >
+                          {tc('actions.cancel')}
+                        </Button>
+                      </div>
+                    </form>
+                  ) : null}
                   <ProgressBar percent={progress.percent} label={t('progress')} />
                   <div className="flex flex-wrap justify-between gap-2 text-xs text-muted">
                     <span>

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Upload } from 'lucide-react';
@@ -27,8 +27,11 @@ export default function OnboardingPage() {
   const goTo = (next: Step) => {
     setError(null);
     setStep(next);
-    headingRef.current?.focus();
   };
+
+  useEffect(() => {
+    headingRef.current?.focus();
+  }, [step]);
 
   const finish = async (destination: '/home' | '/import') => {
     const balanceMinor = parseAmountToMinor(balanceInput, currency) ?? 0;
@@ -43,6 +46,14 @@ export default function OnboardingPage() {
         currency,
         monthlyIncomeMinor: incomeMinor,
       });
+      const shared = window.sessionStorage.getItem('mm-shared-text');
+      if (shared && shared.trim()) {
+        window.sessionStorage.removeItem('mm-shared-text');
+        window.location.assign(
+          `/import?tab=message&text=${encodeURIComponent(shared)}`,
+        );
+        return;
+      }
       window.location.assign(destination);
     } catch {
       setError(t('errors.submitFailed'));

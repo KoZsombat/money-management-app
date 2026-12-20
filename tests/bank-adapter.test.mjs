@@ -727,9 +727,11 @@ test('controller maps status, validation and provider errors', async () => {
     'bank.invalid_country',
   );
 
+  const allowedOrigin = process.env.WEB_ORIGIN ?? 'http://localhost:5173';
+  const redirectUrl = new URL('/bank/callback', allowedOrigin).toString();
   const requisition = await configured.controller.createRequisition({
     institutionId: 'inst-1',
-    redirectUrl: 'https://app.example/cb',
+    redirectUrl,
     extra: 'stripped',
   });
   assert.deepEqual(requisition, {
@@ -742,8 +744,18 @@ test('controller maps status, validation and provider errors', async () => {
   );
   assert.deepEqual(createCall.input, {
     institutionId: 'inst-1',
-    redirectUrl: 'https://app.example/cb',
+    redirectUrl,
   });
+
+  await expectHttpError(
+    () =>
+      configured.controller.createRequisition({
+        institutionId: 'inst-1',
+        redirectUrl: 'https://attacker.example/bank/callback',
+      }),
+    400,
+    'bank.invalid_redirect',
+  );
 
   await expectHttpError(
     () =>

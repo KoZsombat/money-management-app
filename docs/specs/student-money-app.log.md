@@ -3,7 +3,7 @@
 Spec: `docs/specs/student-money-app.md`
 Branch: `spec/student-money-app`
 Budget: standard
-Panel: 1 reviewer (`Reviewer`, commandcode/deepseek/deepseek-v4.1-flash; one-family panel with the main agent), axes Standards + Spec, one pass; self pass on the same diff.
+Panel: 1 reviewer (`Reviewer`, `commandcode/deepseek/deepseek-v4.1-flash`; one-family panel with the main agent), axes Standards + Spec, one pass; self pass on the same diff.
 
 ## Cost T1
 budget: standard
@@ -29,23 +29,33 @@ panel: 0 (build; reviewer panel ran after T10 started)
 tokens: not measured
 wall: not measured
 
+## Cost T10
+budget: standard
+panel: 1 (Reviewer, one-family: commandcode/deepseek/deepseek-v4.1-flash)
+tokens: not measured
+wall: not measured
+
 ## Decisions
-- style profile + prototype verified | `plan_check.py STYLE.md --new` OK; `design_lint.py prototype/flow.html` 0 failures/0 warnings; `check.mjs` desktop 1440×900 + mobile 390×844 light/dark ok | yes
-- Exemplar | none, asked: new app with no existing row; user supplied reference style (Revolut/Cash App), colour `#00b867`, and the prototype/flow.html + STYLE.md established the pattern for the real pages | yes
-- shared calc engine + tests | `npm run build -w @mm/shared && node --test tests/calc.test.mjs` -> 16/16 pass | yes
+- style profile + prototype verified | `plan_check.py STYLE.md --new` OK; `design_lint.py prototype/flow.html` 0 failures/0 warnings; `check.mjs` desktop 1440×900 + mobile 390×844 light/dark ok; throwaway prototype removed before ship | yes
+- Exemplar | none, asked: new app with no existing row; user supplied reference style (Revolut/Cash App), colour `#00b867`, and `STYLE.md` + prototype set the pattern for the real pages | yes
+- shared calc engine + tests | `npm run build -w @mm/shared && node --test tests/calc.test.mjs` -> 17/17 pass after review fixes | yes
 - auth backend + data layer | local `.env` via `scripts/setup-local-env.sh` (ports 55432/3210/5240; 3000/3100/5173 held by other local apps); `npm run db:migrate`; `bash scripts/auth-check.sh` -> sign-up, session, sign-in, sign-out ok | yes
 - ingestion model | CSV + message parser/share target now; GoCardless adapter env-gated behind `GOCARDLESS_SECRET_ID/KEY`; unconfigured UI shows an honest state; live bank link deferred (no credentials) | yes
 - safe-to-spend basis | recorded cash only: opening balances + income transactions − expense transactions − recurring due in 30 days (incl. overdue) − unpaid big costs due <= window end; expected income never counted | yes
-- detection rules | recurring needs ≥2 charges, amounts within 25% of median, consistent cadence interval; ≥5% rise flagged; duplicate = same merchant+amount within 2 days; dismissed detected keys are excluded and restorable | yes
-- bank adapter contract | GoCardless provider tested against a local fake HTTP server (`tests/bank-adapter.test.mjs`, 9 tests), endpoints session-gated via Better Auth; `apps/web` bank tab shows `bank-unconfigured` without credentials | yes
-- browser verification | `scripts/smoke-ui.mjs` (zero-dep Chrome CDP): auth, onboarding, import, app stages at 1440×900 and 390×844; `--stage all` passed (smoke worker run + ACCEPT run); evidence screenshots saved in `docs/evidence/student-money-app/` (light + dark, 16 files) | yes
-- issue found and fixed | `Card` dropped extra props so `message-preview`/`bank-unconfigured`/`semester-row` testids were missing; Card now spreads HTML attributes (apps/web/src/components/ui.tsx) | yes
-- issue found and fixed | CSV import success notice was hidden when preview reset; notice moved above the CSV card; smoke import stage passes with dedupe | yes
-- smoke ledger numbers | deleting the edited LIDL transaction raises balance by 4860 → confirmed safe values 94140 after Rent added and paid, 145860 after Tuition and after sign-in; app math correct | yes
-- T8 test path | `tests/bank-adapter.test.mjs` imports compiled `apps/api/dist/bank/gocardless.js`, so ACCEPT builds before running it | yes
+- detection rules | recurring needs ≥2 charges; one outlier amount tolerated only when it is the latest charge (price change), varying everyday spend skipped; majority interval cadence with single off-cadence charge tolerated; ≥5% rise flagged; duplicate = same merchant+amount within 2 days; dismissed detected keys excluded/restorable | yes
+- bank adapter contract | GoCardless provider tested against a local fake HTTP server (`tests/bank-adapter.test.mjs`, 9 tests, incl. redirect-host rejection); endpoints session-gated via Better Auth; `/bank/callback` sync stores accounts/balances via `actions.applyBankSync` and imports transactions with dedupe; single-currency guard | yes
+- browser verification | `scripts/smoke-ui.mjs` (zero-dep Chrome CDP): auth, onboarding, import, app stages at 1440×900 and 390×844; `--stage all` passed in ACCEPT and with `--out docs/evidence/student-money-app/` for light + dark (16 PNGs) | yes
+- review fix pass (T10) | Blocker: CSV mapped/imported only first 8 rows -> `mapCsvRows` maps all rows, previews 8, counts all invalid, imports all valid (verified in browser: 10 rows -> Import 10); identical same-day rows get stable occurrence suffixes so both import and re-import dedupes (`mapCsvRows` tests, browser probe). High: message minor units relabeled -> preview uses parsed currency + major-unit input, foreign-currency messages in a single-currency profile are explained and cannot be saved (`currencyMismatch`), source saved as `parsed`; transaction edit + goal calculator + settings seed inputs via `minorToAmountInput` with currency digits (EUR browser probe: €12.50 saved/edited as €12.50, goal €1,200 -> €100/mo); bank sync no longer discards accounts. Medium: bill/income/goal edit UIs wired to existing update actions; message text persists across tabs and shared text survives sign-in/onboarding and auto-parses preview; recurring detection tolerates one off-cadence charge and >25% latest-charge rise; DD/MM/YYYY message dates parsed; CSV mapping skips used columns; CSV preview formatted with Intl. Low: onboarding heading focus on step, segmented 44px, bank redirect restricted to `WEB_ORIGIN/bank/callback`, ACCEPT asserts manifest share_target + icons + 16 evidence PNGs | all verified by `tests/calc.test.mjs` (17), `tests/bank-adapter.test.mjs` (9), Chrome probes for the fixed flows, `bash scripts/accept.sh` exit 0 | yes
+- smoke ledger numbers | deleting the edited LIDL transaction removes a −4860 expense (balance +4860) -> confirmed safe values 94140 after Rent added and paid, 145860 after Tuition and after sign-in; app math correct | yes
+
+## Review panel
+- Reviewer model/family: `commandcode/deepseek/deepseek-v4.1-flash` (one-family panel; no second model/family ran)
+- Axes covered: Spec (Outcome 1–8, T1–T10, ACCEPT) and Standards (TypeScript, security, React/Dexie, accessibility, i18n, PWA, dead code, runtime date/amount bugs)
+- Reviewer findings: Blocker 1 · High 4 · Medium 10 · Low 5 — all fixed in one pass (see review fix pass row) and re-verified
+- Date: 2026-12-20
 
 ## Resume
 - branch: spec/student-money-app
-- last green check: `bash scripts/accept.sh` -> exit 0 (calc 16/16, build all, bank adapter 9/9, typecheck, i18n parity, auth round-trip, smoke all stages desktop+mobile)
-- next task: T10 — review findings fix pass, final `verify`, log/evidence completion, PR
+- last green check: `bash scripts/accept.sh` -> exit 0 (calc 17/17, build all, manifest share_target, 16 evidence PNGs, bank adapter 9/9, typecheck, i18n parity, auth round-trip, smoke auth/onboarding/import/app desktop+mobile)
+- next task: none — spec done; push + PR await the user's go-ahead (normal profile)
 - open question: none

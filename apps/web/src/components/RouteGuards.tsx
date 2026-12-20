@@ -11,7 +11,7 @@ export function SignedInDestination() {
   const { t } = useTranslation();
   const session = useSession();
   const userId = session.data?.user.id;
-  const [target, setTarget] = useState<'/home' | '/onboarding' | null>(null);
+  const [target, setTarget] = useState<string | null>(null);
 
   useEffect(() => {
     if (!userId) return;
@@ -19,7 +19,18 @@ export function SignedInDestination() {
     getDb(userId)
       .profile.get('profile')
       .then((profile) => {
-        if (active) setTarget(profile ? '/home' : '/onboarding');
+        if (!active) return;
+        const shared = window.sessionStorage.getItem('mm-shared-text');
+        if (!profile) {
+          setTarget('/onboarding');
+          return;
+        }
+        if (shared && shared.trim()) {
+          window.sessionStorage.removeItem('mm-shared-text');
+          setTarget(`/import?tab=message&text=${encodeURIComponent(shared)}`);
+          return;
+        }
+        setTarget('/home');
       })
       .catch(() => {
         if (active) setTarget('/onboarding');

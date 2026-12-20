@@ -89,7 +89,7 @@ export function parseCsv(text: string): {
 const HEADER_PATTERNS: Record<keyof CsvMapping, string[]> = {
   date: ['date', 'datum', 'bookingdate', 'transactiondate', 'valuedate', 'konyvelesdatuma', 'tranzakciodatum'],
   amount: ['amount', 'osszeg', 'value', 'ertek', 'sum', 'transactionamount'],
-  description: ['description', 'leiras', 'merchant', 'payee', 'name', 'partner', 'kereskedo', 'narrative', 'memo', 'details', 'reszletek', 'transaction', 'tranzakcio', 'kozlemeny', 'subject'],
+  description: ['description', 'leiras', 'merchant', 'payee', 'name', 'partner', 'kereskedo', 'narrative', 'memo', 'details', 'reszletek', 'transaction', 'tranzakcio', 'kozlemeny', 'subject', 'text', 'szoveg'],
   currency: ['currency', 'penznem', 'deviza'],
   type: ['type', 'tipus', 'direction', 'irany', 'transactiontype', 'crdr'],
   debit: ['debit', 'terheles', 'kiadas', 'withdrawal', 'koltes', 'outflow', 'money out'],
@@ -107,25 +107,34 @@ export function inferCsvMapping(header: string[]): CsvMapping {
     debit: -1,
     credit: -1,
   };
-  for (const field of Object.keys(HEADER_PATTERNS) as (keyof CsvMapping)[]) {
+  const used = new Set<number>();
+  const fields = Object.keys(HEADER_PATTERNS) as (keyof CsvMapping)[];
+  for (const field of fields) {
     const patterns = HEADER_PATTERNS[field];
     for (const pattern of patterns) {
       const needle = normalizeText(pattern).replace(/\s+/g, '');
-      const exact = normalized.findIndex((cell) => cell === needle);
+      const exact = normalized.findIndex(
+        (cell, index) => cell === needle && !used.has(index),
+      );
       if (exact >= 0) {
         mapping[field] = exact;
+        used.add(exact);
         break;
       }
     }
-    if (mapping[field] === -1) {
-      for (const pattern of patterns) {
-        const needle = normalizeText(pattern).replace(/\s+/g, '');
-        if (needle.length < 4) continue;
-        const partial = normalized.findIndex((cell) => cell.includes(needle));
-        if (partial >= 0) {
-          mapping[field] = partial;
-          break;
-        }
+  }
+  for (const field of fields) {
+    if (mapping[field] !== -1) continue;
+    for (const pattern of HEADER_PATTERNS[field]) {
+      const needle = normalizeText(pattern).replace(/\s+/g, '');
+      if (needle.length < 4) continue;
+      const partial = normalized.findIndex(
+        (cell, index) => cell.includes(needle) && !used.has(index),
+      );
+      if (partial >= 0) {
+        mapping[field] = partial;
+        used.add(partial);
+        break;
       }
     }
   }
@@ -252,6 +261,43 @@ export function mapCsvRow(
       importHash,
     },
   };
+}
+
+export type MappedCsvRows = {
+  candidates: CsvCandidate[];
+  invalid: number;
+  total: number;
+};
+
+/**
+ * Maps every data row and gives identical rows a stable occurrence suffix so
+ * two legitimate same-day charges survive import while re-importing the same
+ * statement produces the same hashes and is skipped.
+ */
+export function mapCsvRows(
+  rows: string[][],
+  mapping: CsvMapping,
+  options?: { defaultCurrency?: Currency; today?: string },
+): MappedCsvRows {
+  const occurrences = new Map<string, number>();
+  const candidates: CsvCandidate[] = [];
+  let invalid = 0;
+  for (const row of rows) {
+    const result = mapCsvRow(row, mapping, options);
+    if (!result.ok) {
+      invalid += 1;
+      continue;
+    }
+    const base = result.candidate.importHash;
+    const ordinal = occurrences.get(base) ?? 0;
+    occurrences.set(base, ordinal + 1);
+    candidates.push(
+      ordinal === 0
+        ? result.candidate
+        : { ...result.candidate, importHash: `${base}:${ordinal}` },
+    );
+  }
+  return { candidates, invalid, total: rows.length };
 }
 
 export function dedupeCandidates(

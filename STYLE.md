@@ -94,7 +94,7 @@ Overrides of house defaults:
 - No user counts, reviews, ratings, uptime or awards exist; none are shown.
 
 ## Prototype record (T1)
-- Prototype: `prototype/flow.html` (throwaway, not shipped). `design_lint.py`: 0 failures, 0 warnings. `check.mjs`: desktop 1440×900 and mobile 390×844, light + dark ok. `plan_check.py STYLE.md --new`: OK.
+- Prototype: `prototype/flow.html` (throwaway; removed after T1 verification, not shipped). `design_lint.py`: 0 failures, 0 warnings. `check.mjs`: desktop 1440×900 and mobile 390×844, light + dark ok. `plan_check.py STYLE.md --new`: OK.
 - Accepted interactions: landing split (registration left, deep-green live example right) with toggleable example bills; Home hero + afford helper + parse preview updating balance and safe-to-spend; Import message parser with category select and preview before save.
 - Accepted changes from checks: removed off-screen label; segmented controls and bill rows min 44px height; replaced middle-dot strings with commas; single h1 + `<main>`; favicon; reduced-motion rule without `!important`; link styling in the real build uses tokens.
 - Open items: none; the real build adds real auth, CSV mapping, bank config state, and full EN/HU copy.

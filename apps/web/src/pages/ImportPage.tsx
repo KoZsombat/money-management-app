@@ -8,14 +8,15 @@ import {
   bankStatusSchema,
   inferCsvMapping,
   mapCsvRow,
+  mapCsvRows,
   parseAmountToMinor,
   parseBankMessage,
   parseCsv,
   todayLocalIso,
   type BankInstitution,
   type BankStatus,
-  type CsvCandidate,
   type CsvMapping,
+  type Currency,
   type ParsedBankMessage,
 } from '@mm/shared';
 import {
@@ -28,6 +29,8 @@ import {
   Segmented,
 } from '../components/ui';
 import { useAppData } from '../lib/data';
+import { useFormat } from '../lib/format';
+import { minorToAmountInput } from '../lib/money-input';
 
 type Tab = 'message' | 'csv' | 'bank';
 
@@ -54,13 +57,9 @@ export default function ImportPage() {
   );
   const initialText = searchParams.get('text') ?? '';
   const [messageText, setMessageText] = useState(initialText);
-
-  useEffect(() => {
-    if (initialTab === 'csv' || initialTab === 'bank' || initialTab === 'message') {
-      setTab(initialTab);
-    }
-    if (initialText) setMessageText(initialText);
-  }, [initialTab, initialText]);
+  const [autoParse, setAutoParse] = useState(
+    initialText.trim().length > 0,
+  );
 
   return (
     <div className="grid gap-4">
@@ -83,6 +82,8 @@ export default function ImportPage() {
           today={today}
           initialText={messageText}
           onTextChange={setMessageText}
+          autoParse={autoParse}
+          onAutoParsed={() => setAutoParse(false)}
           createTransaction={actions.createTransaction}
           categories={data.categories}
         />
@@ -104,22 +105,26 @@ function MessageImport({
   today,
   initialText,
   onTextChange,
+  autoParse,
+  onAutoParsed,
   createTransaction,
   categories,
 }: {
-  currency: 'HUF' | 'EUR' | 'USD';
+  currency: Currency;
   today: string;
   initialText: string;
   onTextChange: (text: string) => void;
+  autoParse: boolean;
+  onAutoParsed: () => void;
   createTransaction: (input: {
     kind: 'expense' | 'income';
     amountMinor: number;
-    currency: 'HUF' | 'EUR' | 'USD';
+    currency: Currency;
     categoryKey: string;
     occurredOn: string;
     merchant: string | null;
     note: string | null;
-    source?: 'manual' | 'csv' | 'bank';
+    source?: 'manual' | 'csv' | 'bank' | 'parsed';
     importHash?: string | null;
   }) => Promise<{ duplicate: boolean }>;
   categories: { id: string; key: string; name: string; kind: 'expense' | 'income' }[];
@@ -129,6 +134,7 @@ function MessageImport({
   const [text, setText] = useState(initialText);
   const [parsed, setParsed] = useState<ParsedBankMessage | null>(null);
   const [parseError, setParseError] = useState<string | null>(null);
+  const [txCurrency, setTxCurrency] = useState<Currency>(currency);
   const [amountInput, setAmountInput] = useState('');
   const [kind, setKind] = useState<'expense' | 'income'>('expense');
   const [merchant, setMerchant] = useState('');
@@ -139,10 +145,7 @@ function MessageImport({
     { tone: 'success' | 'warning' | 'error'; text: string } | null
   >(null);
 
-  useEffect(() => {
-    if (initialText) setText(initialText);
-  }, [initialText]);
-
+  const autoParsedRef = useRef<string | null>(null);
   const activeCategories = categories
     .filter((category) => category.kind === kind)
     .sort((a, b) => a.name.localeCompare(b.name));
@@ -161,22 +164,46 @@ function MessageImport({
     }
     setParsed({
       ...result,
-      amountMinor: result.amountMinor,
       merchant: result.merchant ?? '',
       kind: result.kind,
       occurredOn: result.occurredOn,
       categoryKey: result.categoryKey,
     });
-    setAmountInput(String(result.amountMinor));
+    setTxCurrency(result.currency);
+    setAmountInput(minorToAmountInput(result.amountMinor, result.currency));
     setKind(result.kind);
     setMerchant(result.merchant ?? '');
     setOccurredOn(result.occurredOn);
     setCategoryKey(result.categoryKey);
   };
 
+  useEffect(() => {
+    if (
+      autoParse &&
+      initialText.trim().length > 0 &&
+      autoParsedRef.current !== initialText
+    ) {
+      autoParsedRef.current = initialText;
+      parse(initialText);
+      onAutoParsed();
+    }
+    // parse only reacts to the shared prefill, not each keystroke
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoParse, initialText]);
+
+  const currencyMismatch = txCurrency !== currency;
+  const mismatchMessage = t('message.errors.currencyMismatch', {
+    messageCurrency: tc(`currencies.${txCurrency}`),
+    accountCurrency: tc(`currencies.${currency}`),
+  });
+
   const save = async () => {
     if (!parsed) return;
-    const amountMinor = parseAmountToMinor(amountInput, currency);
+    if (currencyMismatch) {
+      setStatus({ tone: 'error', text: mismatchMessage });
+      return;
+    }
+    const amountMinor = parseAmountToMinor(amountInput, txCurrency);
     if (amountMinor === null || amountMinor <= 0) {
       setStatus({ tone: 'error', text: t('message.errors.invalid_amount') });
       return;
@@ -186,12 +213,12 @@ function MessageImport({
       const result = await createTransaction({
         kind,
         amountMinor,
-        currency,
+        currency: txCurrency,
         categoryKey,
         occurredOn,
         merchant: merchant.trim() || null,
         note: parsed.note,
-        source: 'manual',
+        source: 'parsed',
         importHash: parsed.importHash,
       });
       if (result.duplicate) {
@@ -202,14 +229,8 @@ function MessageImport({
         setText('');
         onTextChange('');
       }
-    } catch (error) {
-      setStatus({
-        tone: 'error',
-        text:
-          error instanceof Error && error.message === 'no_account'
-            ? t('message.errors.save')
-            : t('message.errors.save'),
-      });
+    } catch {
+      setStatus({ tone: 'error', text: t('message.errors.save') });
     } finally {
       setSaving(false);
     }
@@ -226,7 +247,10 @@ function MessageImport({
             value={text}
             placeholder={t('message.placeholder')}
             data-testid="bank-message"
-            onChange={(event) => setText(event.target.value)}
+            onChange={(event) => {
+              setText(event.target.value);
+              onTextChange(event.target.value);
+            }}
           />
         </Field>
         <div className="flex flex-wrap items-center gap-2">
@@ -254,7 +278,7 @@ function MessageImport({
           />
           <div className="grid gap-3 sm:grid-cols-2">
             <Field
-              label={`${t('message.amount')} (${tc(`currencies.${currency}`)})`}
+              label={`${t('message.amount')} (${tc(`currencies.${txCurrency}`)})`}
               htmlFor="preview-amount-input"
             >
               <input
@@ -321,11 +345,15 @@ function MessageImport({
               </select>
             </Field>
           </div>
+          {currencyMismatch ? (
+            <Notice tone="warning">{mismatchMessage}</Notice>
+          ) : null}
           {status ? <Notice tone={status.tone}>{status.text}</Notice> : null}
           <div>
             <Button
               icon={<Upload size={16} aria-hidden />}
               loading={saving}
+              disabled={currencyMismatch}
               data-testid="preview-save"
               onClick={() => void save()}
             >
@@ -363,6 +391,7 @@ function CsvImport({
 }) {
   const { t } = useTranslation('import');
   const { t: tc } = useTranslation();
+  const format = useFormat();
   const fileRef = useRef<HTMLInputElement>(null);
   const [csvText, setCsvText] = useState('');
   const [delimiter, setDelimiter] = useState<string>('');
@@ -378,17 +407,20 @@ function CsvImport({
   } | null>(null);
   const [importing, setImporting] = useState(false);
 
-  const examples = useMemo(() => {
-    const runs = dataRows.slice(0, 8).map((row) =>
-      mapCsvRow(row, mapping, { defaultCurrency, today }),
-    );
-    return runs;
-  }, [dataRows, mapping, defaultCurrency, today]);
-
-  const validCandidates = examples
-    .filter((row): row is { ok: true; candidate: CsvCandidate } => row.ok)
-    .map((row) => row.candidate);
-  const invalidCount = examples.length - validCandidates.length;
+  const allRows = useMemo(
+    () =>
+      mapCsvRows(dataRows, mapping, { defaultCurrency, today }),
+    [dataRows, mapping, defaultCurrency, today],
+  );
+  const previewRows = useMemo(
+    () =>
+      dataRows
+        .slice(0, 8)
+        .map((row) => mapCsvRow(row, mapping, { defaultCurrency, today })),
+    [dataRows, mapping, defaultCurrency, today],
+  );
+  const validCandidates = allRows.candidates;
+  const invalidCount = allRows.invalid;
 
   const analyze = (text: string) => {
     setStatus(null);
@@ -574,7 +606,7 @@ function CsvImport({
               title={t('csv.previewTitle')}
               hint={t('csv.rows', {
                 count: validCandidates.length,
-                total: examples.length,
+                total: allRows.total,
               })}
               aside={
                 invalidCount > 0 ? (
@@ -584,11 +616,11 @@ function CsvImport({
                 ) : null
               }
             />
-            {examples.length === 0 ? (
+            {previewRows.length === 0 ? (
               <p className="text-sm text-muted">{t('csv.empty')}</p>
             ) : (
               <ul data-testid="csv-preview" className="grid gap-0">
-                {examples.map((row, index) => (
+                {previewRows.map((row, index) => (
                   <li
                     key={index}
                     className="flex items-center justify-between gap-3 border-b border-border-subtle py-2.5 text-sm last:border-0"
@@ -612,7 +644,10 @@ function CsvImport({
                           }`}
                         >
                           {row.candidate.kind === 'income' ? '+' : '−'}
-                          {row.candidate.amountMinor} {row.candidate.currency}
+                          {format.money(
+                            row.candidate.amountMinor,
+                            row.candidate.currency,
+                          )}
                         </span>
                       </>
                     ) : (
@@ -629,6 +664,14 @@ function CsvImport({
                 ))}
               </ul>
             )}
+            {previewRows.length < dataRows.length ? (
+              <p className="text-xs text-faint" data-testid="csv-preview-more">
+                {t('csv.previewMore', {
+                  shown: previewRows.length,
+                  total: dataRows.length,
+                })}
+              </p>
+            ) : null}
             <div>
               <Button
                 icon={<Upload size={16} aria-hidden />}
@@ -637,10 +680,7 @@ function CsvImport({
                 data-testid="csv-import"
                 onClick={() => void handleImport()}
               >
-                {t('csv.import', {
-                  count: validCandidates.length,
-                  formatted: validCandidates.length,
-                })}
+                {t('csv.import', { count: validCandidates.length })}
               </Button>
             </div>
           </Card>

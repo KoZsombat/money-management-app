@@ -29,6 +29,7 @@
       "no_amount": "Nem találtunk tranzakciós összeget. Adj meg egy összeget, például 4 200 Ft.",
       "no_currency": "Add meg az összeg pénznemét (Ft, HUF, EUR vagy USD).",
       "invalid_amount": "Az összeg nem számként olvasható. Ellenőrizd az üzenetet.",
+      "currencyMismatch": "Ez az üzenet {{messageCurrency}} pénznemben van, a fiókod viszont {{accountCurrency}} pénznemet használ. Csak {{accountCurrency}} üzenetet lehet menteni.",
       "save": "Nem sikerült elmenteni a tranzakciót. Próbáld újra."
     }
   },
@@ -53,7 +54,8 @@
     "defaultCurrency": "Alapértelmezett pénznem",
     "none": "Nincs a fájlban",
     "previewTitle": "Előnézet",
-    "rows": "{{count}} érvényes sor a megjelenített {{total}} sorból",
+    "rows": "{{count}} érvényes sor a(z) {{total}} sorból",
+    "previewMore": "Az első {{shown}} sor látszik a(z) {{total}} sorból.",
     "invalidRows": "{{count}} érvénytelen sor",
     "invalidRow": "A(z) {{row}}. sor érvénytelen",
     "empty": "Válassz CSV-fájlt vagy illessz be sorokat az előnézethez.",

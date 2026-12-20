@@ -29,6 +29,7 @@
       "no_amount": "No transaction amount found. Include an amount like 4 200 Ft.",
       "no_currency": "Add the currency to the amount (Ft, HUF, EUR or USD).",
       "invalid_amount": "The amount did not read as a number. Check the message.",
+      "currencyMismatch": "This message is in {{messageCurrency}}, but your account uses {{accountCurrency}}. Only {{accountCurrency}} messages can be saved.",
       "save": "Could not save the transaction. Try again."
     }
   },
@@ -53,7 +54,8 @@
     "defaultCurrency": "Default currency",
     "none": "Not in file",
     "previewTitle": "Preview",
-    "rows": "{{count}} valid rows of {{total}} shown",
+    "rows": "{{count}} valid rows of {{total}}",
+    "previewMore": "Showing the first {{shown}} of {{total}} rows.",
     "invalidRows": "{{count}} invalid rows",
     "invalidRow": "Row {{row}} is invalid",
     "empty": "Choose a CSV file or paste rows to preview.",

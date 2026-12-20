@@ -41,6 +41,8 @@
     "date": "Céldátum (opcionális)",
     "submit": "Cél hozzáadása"
   },
+  "edit": "Szerkesztés",
+  "updated": "Cél frissítve.",
   "useInCalculator": "Használat a kalkulátorban",
   "selected": "Kiválasztva",
   "selectedGoalLabel": "Kiválasztva: {{name}}",

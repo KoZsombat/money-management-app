@@ -43,19 +43,33 @@ function currencyFromToken(token: string): Currency {
   return 'HUF';
 }
 
-function parseMessageDate(text: string): string | null {
-  const match = text.match(/(\d{4})[.\-/](\d{1,2})[.\-/](\d{1,2})/);
-  if (!match) return null;
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  const day = Number(match[3]);
+function validIsoDate(year: number, month: number, day: number): string | null {
   if (month < 1 || month > 12 || day < 1 || day > 31) return null;
-  const iso = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
   const check = new Date(Date.UTC(year, month - 1, day));
   if (check.getUTCMonth() !== month - 1 || check.getUTCDate() !== day) {
     return null;
   }
-  return iso;
+  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+function parseMessageDate(text: string): string | null {
+  const yearFirst = text.match(/(\d{4})[.\-/](\d{1,2})[.\-/](\d{1,2})/);
+  if (yearFirst) {
+    return validIsoDate(
+      Number(yearFirst[1]),
+      Number(yearFirst[2]),
+      Number(yearFirst[3]),
+    );
+  }
+  const dayFirst = text.match(/(?:^|[^\d])(\d{1,2})[.\-/](\d{1,2})[.\-/](\d{4})(?!\d)/);
+  if (!dayFirst) return null;
+  const first = Number(dayFirst[1]);
+  const second = Number(dayFirst[2]);
+  const year = Number(dayFirst[3]);
+  // EU day-first by default; swap only when that is the only reading.
+  const day = first > 12 && second <= 12 ? first : second > 12 && first <= 12 ? second : first;
+  const month = first > 12 && second <= 12 ? second : second > 12 && first <= 12 ? first : second;
+  return validIsoDate(year, month, day);
 }
 
 const LEADING_LABEL =

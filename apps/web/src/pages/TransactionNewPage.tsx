@@ -17,6 +17,7 @@ import {
   Segmented,
 } from '../components/ui';
 import { useAppData } from '../lib/data';
+import { minorToAmountInput } from '../lib/money-input';
 
 export default function TransactionNewPage() {
   const { t } = useTranslation('transactions');
@@ -28,7 +29,7 @@ export default function TransactionNewPage() {
   const existing = editingId
     ? data.transactions.find((transaction) => transaction.id === editingId)
     : undefined;
-  const currency = data.profile?.currency ?? 'HUF';
+  const currency = existing?.currency ?? data.profile?.currency ?? 'HUF';
 
   const categories = useMemo(
     () =>
@@ -41,7 +42,7 @@ export default function TransactionNewPage() {
   const initialKind: CategoryKind = existing?.kind ?? 'expense';
   const [kind, setKind] = useState<CategoryKind>(initialKind);
   const [amountInput, setAmountInput] = useState(
-    existing ? String(existing.amountMinor) : '',
+    existing ? minorToAmountInput(existing.amountMinor, existing.currency) : '',
   );
   const [categoryKey, setCategoryKey] = useState(
     existing?.categoryKey ??
