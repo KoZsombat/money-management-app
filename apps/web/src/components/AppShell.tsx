@@ -100,7 +100,6 @@ export function AppShell() {
           <div className="grid gap-2 border-t border-border pt-4">
             <div className="min-w-0">
               <p className="truncate text-sm font-medium text-text">{user.name}</p>
-              <p className="truncate text-xs text-muted">{user.email}</p>
             </div>
             <Button
               variant="ghost"
