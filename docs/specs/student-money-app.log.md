@@ -15,8 +15,16 @@ wall: not measured
 - style profile + prototype verified | `plan_check.py STYLE.md --new` OK; `design_lint.py prototype/flow.html` 0 failures/0 warnings; `check.mjs` desktop 1440×900 + mobile 390×844 light/dark ok | yes
 - Exemplar | none, asked: new app with no existing row; user supplied reference style (Revolut/Cash App) and colour; prototype/flow.html set the shape | yes
 
+- shared calc engine + tests | `npm run build -w @mm/shared && node --test tests/calc.test.mjs` -> 16 tests pass | yes
+
+## Cost T2
+budget: standard
+panel: 0
+tokens: not measured
+wall: not measured
+
 ## Resume
 - branch: spec/student-money-app
-- last green check: `python3 ~/.agents/skills/product-ui/scripts/plan_check.py STYLE.md --new` -> OK; `bun ~/.agents/skills/product-ui/scripts/check.mjs prototype/flow.html` -> desktop+mobile ok (light+dark); `design_lint.py prototype/flow.html` -> 0 failures, 0 warnings
-- next task: T2 — Shared calculation engine + unit tests
+- last green check: `npm run build -w @mm/shared && node --test tests/calc.test.mjs` -> 16/16 pass (exit 0)
+- next task: T3 — Auth backend + per-user local data layer
 - open question: none
