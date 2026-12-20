@@ -19,7 +19,7 @@ export const recurringItems = pgTable(
     kind: recurringKind('kind').notNull().default('expense'),
     accountId: uuid('account_id')
       .notNull()
-      .references(() => accounts.id, { onDelete: 'restrict' }),
+      .references(() => accounts.id, { onDelete: 'cascade' }),
     categoryKey: text('category_key').notNull(),
     amountMinor: integer('amount_minor').notNull(),
     currency: text('currency').notNull().default('HUF'),

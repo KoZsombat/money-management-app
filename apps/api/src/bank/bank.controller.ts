@@ -87,17 +87,24 @@ export class BankController {
    * forward an arbitrary redirect to the provider.
    */
   private assertAllowedRedirect(redirectUrl: string): void {
-    const allowedOrigin = process.env.WEB_ORIGIN ?? 'http://localhost:5173';
+    const rawOrigins =
+      process.env.WEB_ORIGINS ??
+      process.env.WEB_ORIGIN ??
+      'http://localhost:5173';
     let target: URL;
-    let allowed: URL;
+    let allowedOrigins: string[];
     try {
       target = new URL(redirectUrl);
-      allowed = new URL(allowedOrigin);
+      allowedOrigins = rawOrigins
+        .split(',')
+        .map((origin) => origin.trim())
+        .filter(Boolean)
+        .map((origin) => new URL(origin).origin);
     } catch {
       throw createBankHttpError(400, 'bank.invalid_redirect');
     }
     if (
-      target.origin !== allowed.origin ||
+      !allowedOrigins.includes(target.origin) ||
       target.pathname !== '/bank/callback' ||
       target.search !== '' ||
       target.hash !== ''

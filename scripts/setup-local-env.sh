@@ -1,6 +1,6 @@
 #!/bin/sh
 # Creates the gitignored root environment file for local dev if it is missing.
-# Values are local-only defaults; the auth secret is generated, never printed.
+# Values are local-only defaults; secrets are generated, never printed.
 # Host ports avoid clashing with other local projects: Postgres 55432, API 3210,
 # web 5240. Override with POSTGRES_PORT / API_PORT / WEB_PORT or pass --reset.
 set -eu
@@ -11,6 +11,7 @@ if [ -f "$TARGET" ] && [ "${1:-}" != "--reset" ]; then
   exit 0
 fi
 SECRET=$(openssl rand -hex 32)
+BACKUP_KEY=$(openssl rand -hex 32)
 DB_PORT=${POSTGRES_PORT:-55432}
 API_PORT=${API_PORT:-3210}
 WEB_PORT=${WEB_PORT:-5240}
@@ -21,7 +22,11 @@ WEB_PORT=${WEB_PORT:-5240}
   printf 'API_PROXY_TARGET=http://localhost:%s\n' "$API_PORT"
   printf 'DATABASE_URL=postgres://postgres:postgres@localhost:%s/money_management\n' "$DB_PORT"
   printf 'BETTER_AUTH_SECRET=%s\n' "$SECRET"
+  printf 'BACKUP_MASTER_KEY=%s\n' "$BACKUP_KEY"
   printf 'BETTER_AUTH_URL=http://localhost:%s\n' "$WEB_PORT"
+  printf 'WEB_ORIGINS=http://localhost:%s\n' "$WEB_PORT"
   printf 'WEB_ORIGIN=http://localhost:%s\n' "$WEB_PORT"
+  printf 'TRUST_PROXY=false\n'
+  printf 'LOG_LEVEL=info\n'
 } > "$TARGET"
 echo "local env created"

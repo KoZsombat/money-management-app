@@ -24,17 +24,17 @@ You'll need Node 22.12+ (Node 24 recommended for the test runner and smoke scrip
 
 ```bash
 npm install
-sh scripts/setup-local-env.sh      # writes gitignored .env with a generated auth secret
+sh scripts/setup-local-env.sh      # writes gitignored .env with generated auth and backup secrets
 docker compose up -d db
 npm run db:migrate
 npm run dev
 ```
 
-`setup-local-env.sh` picks free local ports to avoid clashing with other projects: Postgres host port `55432`, API `3210`, web `5240` (override with `POSTGRES_PORT`, `API_PORT`, `WEB_PORT` or pass `--reset`). The frontend runs at `http://localhost:5240` and the API health check is at `http://localhost:3210/api/health`.
+`setup-local-env.sh` picks free local ports to avoid clashing with other projects: Postgres host port `55432`, API `3210`, web `5240` (override with `POSTGRES_PORT`, `API_PORT`, `WEB_PORT` or pass `--reset`). It writes `BETTER_AUTH_SECRET`, `BACKUP_MASTER_KEY`, `WEB_ORIGINS`, and the legacy `WEB_ORIGIN` for local tools. The frontend runs at `http://localhost:5240`, liveness is at `http://localhost:3210/api/health/live`, and readiness is at `http://localhost:3210/api/health/ready`.
 
 Sign-up/sign-in use Better Auth against the local Postgres. Passwords must be at least 8 characters. Re-run `sh scripts/setup-local-env.sh --reset` to regenerate the local env file.
 
-If you already use the default ports (5432/3000/5173) and prefer them, edit `.env` accordingly and set `WEB_ORIGIN`/`BETTER_AUTH_URL` to the web origin.
+If you already use the default ports (5432/3000/5173) and prefer them, edit `.env` accordingly and set `WEB_ORIGINS`/`BETTER_AUTH_URL` (and `WEB_ORIGIN` for local smoke/auth scripts) to the web origin.
 
 ## Connecting a bank (optional)
 
@@ -73,9 +73,9 @@ cp .env.example .env   # edit the secret and public URLs
 docker compose up -d --build
 ```
 
-Web: `http://localhost:8081` · API: `http://localhost:3000/api/health`
+Web: `http://localhost:8081` · API: `http://localhost:3000/api/health/ready`
 
-Change `WEB_PORT` / `API_PORT` in the root `.env` to move the published ports. Set `BETTER_AUTH_URL_PUBLIC` and `WEB_ORIGIN_PUBLIC` to the public origin when deploying behind a domain.
+Change `WEB_PORT` / `API_PORT` in the root `.env` to move the published ports. The API port is bound to loopback because it trusts one nginx proxy hop; expose nginx, not the API, publicly. Set `BETTER_AUTH_URL_PUBLIC` and `WEB_ORIGINS_PUBLIC` to the public origin when deploying behind a domain. Production `BETTER_AUTH_SECRET` and `BACKUP_MASTER_KEY` are required: Compose fails to start without them.
 
 ## Under the hood
 
@@ -88,8 +88,77 @@ React 19 + TypeScript + Vite 8 + Tailwind CSS 4 + Dexie 4 + i18next on the front
 | `packages/shared/src/calc` | Safe-to-spend, recurring detection, parsers, forecast, goals, periods, alerts |
 | `packages/shared/src/schemas` | Shared Zod schemas, bank contracts |
 | `apps/api/src/bank` | GoCardless provider + auth-gated Nest endpoints |
+| `apps/api/src/config` | Validated environment schema and global config |
+| `apps/api/src/db` | Global Drizzle provider and schema |
+| `apps/api/src/auth` | Better Auth instance, route, session guard and auth throttling |
+| `apps/api/src/crypto` | Per-user AES-256 data-encryption keys wrapped by `BACKUP_MASTER_KEY` |
+| `apps/api/src/backup` | Encrypted per-user snapshots readable only with the user's key |
+| `apps/api/src/user` | Physical, cascading account deletion |
+| `apps/api/src/health` | Liveness and database readiness |
+| `apps/api/drizzle` | Migrations |
+| `compose.yaml` | Deployment stack |
 | `tests/` | Node test-runner suites for calc and the bank adapter |
 | `scripts/` | Env setup, auth check, browser smoke, ACCEPT |
+
+## Sync API
+
+Both routes require the Better Auth session cookie and only ever touch the current user's rows.
+
+**`POST /api/sync/pull`**
+
+```json
+{ "cursor": 0, "limit": 200, "tables": ["accounts"] }
+```
+
+`tables` is optional. Returns rows with `server_version > cursor`, including soft-deleted rows:
+
+```json
+{
+  "changes": [
+    { "table": "accounts", "record": { "id": "…", "updatedAt": "…", "deletedAt": null, "syncState": "synced", "name": "Cash" } }
+  ],
+  "cursor": 42,
+  "hasMore": false
+}
+```
+
+Use one cursor across all tables. The cursor is global because every domain table draws `server_version` from one sequence. Do not advance a shared cursor from a filtered (`tables`) pull; use filtered pulls only with `cursor: 0`.
+
+**`POST /api/sync/push`**
+
+```json
+{
+  "changes": [
+    { "table": "accounts", "op": "upsert", "record": { "id": "…", "updatedAt": "…", "deletedAt": null, "syncState": "pending", "name": "Cash" } }
+  ]
+}
+```
+
+`op` is `upsert` or `delete`. Soft deletes can also be sent as an upsert with `deletedAt` set. Maximum 500 changes per request. Response:
+
+```json
+{
+  "cursor": 43,
+  "applied": 1,
+  "rejected": [{ "index": 0, "table": "accounts", "id": "…", "reason": "stale", "message": "Record is not newer" }]
+}
+```
+
+Rejection reasons: `invalid`, `stale`, `forbidden`, `missing`, `conflict`. Each record is validated with the shared Zod schema; one bad record does not fail the batch. Last-write-wins compares `updatedAt`; equal or older timestamps are rejected as `stale`, which makes retries idempotent. Timestamps more than 60 seconds in the future are clamped to the server time. Tombstones older than `SYNC_TOMBSTONE_RETENTION_DAYS` (default 30) are purged daily.
+
+## Security baseline
+
+- Deleting a user row cascades at the database level through every owned table, including sessions, auth accounts, backups, and the wrapped encryption key; a delete trigger removes email-keyed verification rows. Nothing is soft-deleted, and retained backup ciphertext can never be decrypted again.
+- Every user gets an independent AES-256 data-encryption key at sign-up. Backups are encrypted with that key; the key is stored only wrapped by `BACKUP_MASTER_KEY` and is bound to the user id with GCM additional authenticated data.
+- Helmet security headers and a strict JSON API CSP.
+- Explicit CORS allowlist with credentials; Better Auth trusts the same origins.
+- Global 100 requests/minute/IP throttler, with 10/minute/IP and 5/minute/email limits on sign-in, sign-up, password reset, verification email, and magic-link paths. Better Auth's own limiter remains enabled.
+- Health endpoints skip authentication and throttling.
+- JSON and URL-encoded bodies are capped at 1 MB; payload errors use the same `{ code, message }` envelope.
+- Structured pino logs include request IDs and redact authorization, cookies, and request bodies.
+- Startup fails on invalid environment configuration, including weak production secrets and wildcard CORS origins.
+- Throttler counters are in memory; this deployment is single-instance.
+- `npm audit --audit-level=high` runs in CI and Dependabot keeps dependencies updated.
 
 ## License
 

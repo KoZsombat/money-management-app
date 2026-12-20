@@ -29,8 +29,8 @@ fi
 npm run db:migrate >/dev/null 2>&1 || npm run db:migrate
 
 API_PID=""
-if ! curl -sf "$BASE/api/health" 2>/dev/null | grep -q '"status":"ok"'; then
-  if curl -sf "$BASE/api/health" >/dev/null 2>&1; then
+if ! curl -sf "$BASE/api/health/ready" 2>/dev/null | grep -q '"status":"ok"'; then
+  if curl -sf "$BASE/api/health/ready" >/dev/null 2>&1; then
     echo "auth-check: port $API_PORT is held by another service (health did not match)" >&2
     exit 1
   fi
@@ -41,7 +41,7 @@ if ! curl -sf "$BASE/api/health" 2>/dev/null | grep -q '"status":"ok"'; then
   trap 'kill "$API_PID" 2>/dev/null || true' EXIT INT TERM
   UP=0
   for _ in $(seq 1 40); do
-    if curl -sf "$BASE/api/health" 2>/dev/null | grep -q '"status":"ok"'; then
+    if curl -sf "$BASE/api/health/ready" 2>/dev/null | grep -q '"status":"ok"'; then
       UP=1
       break
     fi

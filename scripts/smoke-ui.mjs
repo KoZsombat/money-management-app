@@ -271,7 +271,7 @@ function spawnDetached(command, args, { label, logName, env = {}, extra = {} }) 
 }
 
 async function ensureApi() {
-  const healthUrl = `http://127.0.0.1:${PORT}/api/health`;
+  const healthUrl = `http://127.0.0.1:${PORT}/api/health/ready`;
   const first = await fetchText(healthUrl, 2000);
   if (first.ok && first.text.includes('"status":"ok"')) return;
   if (!first.error) {

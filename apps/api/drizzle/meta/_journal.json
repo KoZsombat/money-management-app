@@ -22,6 +22,27 @@
       "when": 1795870527366,
       "tag": "0002_server_version_triggers",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796054549824,
+      "tag": "0003_user_keys_backups",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796055059917,
+      "tag": "0004_cascade_user_delete",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796055377497,
+      "tag": "0005_global_sync_cursor",
+      "breakpoints": true
     }
   ]
 }
