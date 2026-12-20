@@ -1855,6 +1855,12 @@ async function runAppStage(ctx) {
       timeout: 12000,
       label: 'safe-amount persisted after sign-in',
     });
+    if (OUT_DIR) {
+      await sleep(150);
+      await captureScreenshot(
+        path.join(OUT_DIR, `app-${currentViewport}-${opts.scheme}.png`),
+      );
+    }
   });
 
   await step('settings: delete all data returns to onboarding', async () => {
@@ -1896,7 +1902,7 @@ async function runStage(stage, viewport) {
     flowError = error;
   }
 
-  if (OUT_DIR) {
+  if (OUT_DIR && stage !== 'app') {
     try {
       await sleep(150);
       const file = path.join(OUT_DIR, `${stage}-${viewport.name}-${opts.scheme}.png`);
