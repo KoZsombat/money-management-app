@@ -30,7 +30,7 @@ npm run db:migrate
 npm run dev
 ```
 
-`setup-local-env.sh` picks free local ports to avoid clashing with other projects: Postgres host port `55432`, API `3210`, web `5240` (override with `POSTGRES_PORT`, `API_PORT`, `WEB_PORT` or pass `--reset`). It writes `BETTER_AUTH_SECRET`, `BACKUP_MASTER_KEY`, `WEB_ORIGINS`, and the legacy `WEB_ORIGIN` for local tools. The frontend runs at `http://localhost:5240`, liveness is at `http://localhost:3210/api/health/live`, and readiness is at `http://localhost:3210/api/health/ready`.
+`setup-local-env.sh` picks free local ports to avoid clashing with other projects: Postgres host port `55432`, API `3210`, web `5240` (override with `POSTGRES_PORT`, `PORT`, `WEB_PORT` or pass `--reset`). It writes the same root `.env` keys consumed by `compose.yaml`, including `BETTER_AUTH_SECRET`, `BACKUP_MASTER_KEY`, `WEB_ORIGINS`, and the legacy `WEB_ORIGIN` for local tools. The frontend runs at `http://localhost:5240`, liveness is at `http://localhost:3210/api/health/live`, and readiness is at `http://localhost:3210/api/health/ready`.
 
 Sign-up/sign-in use Better Auth against the local Postgres. Passwords must be at least 8 characters. Re-run `sh scripts/setup-local-env.sh --reset` to regenerate the local env file.
 
@@ -68,16 +68,17 @@ bash scripts/accept.sh     # compatibility wrapper for verify.sh
 
 ## Deploying
 
-`compose.yaml` runs Postgres, a one-shot migration container, the API and nginx. nginx serves the built PWA and proxies `/api` to the API.
+`compose.yaml` is the single stack and reads all service settings from the root `.env`: Postgres, a one-shot migration container, the API, nginx serving the built PWA and proxying `/api`, and a `cloudflared` Cloudflare Tunnel service in the `prod` compose profile. There is one env file and one compose file for local and production. Published ports bind to loopback; nginx is the only public entry point, reached through the tunnel in production.
 
 ```bash
-cp .env.example .env   # edit the secret and public URLs
-docker compose up -d --build
+cp .env.example .env   # edit secrets, public URLs and tunnel settings
+docker compose up -d --build                     # local stack without tunnel
+docker compose --profile prod up -d --build      # production with cloudflared
 ```
 
-Web: `http://localhost:8081` · API: `http://localhost:3000/api/health/ready`
+For production set in the root `.env`: `NODE_ENV=production`, `BETTER_AUTH_URL` and `WEB_ORIGINS` to the public `https://` origin, random `BETTER_AUTH_SECRET` and `BACKUP_MASTER_KEY`, `TRUST_PROXY=1`, and `CLOUDFLARE_TUNNEL_TOKEN` from the Cloudflare Tunnel. Run with `--profile prod`, or set `COMPOSE_PROFILES=prod` in `.env` so plain `docker compose up -d` starts the tunnel too. Point the tunnel's public hostname at `http://web:80`; nginx forwards `CF-Connecting-IP` to the API, which trusts one nginx proxy hop (`TRUST_PROXY=1`). Existing `API_PORT`, `BETTER_AUTH_URL_PUBLIC` and `WEB_ORIGINS_PUBLIC` keys are still read as fallbacks.
 
-Change `WEB_PORT` / `API_PORT` in the root `.env` to move the published ports. The API port is bound to loopback because it trusts one nginx proxy hop; expose nginx, not the API, publicly. Set `BETTER_AUTH_URL_PUBLIC` and `WEB_ORIGINS_PUBLIC` to the public origin when deploying behind a domain. Production `BETTER_AUTH_SECRET` and `BACKUP_MASTER_KEY` are required: Compose fails to start without them.
+Local stack: Web `http://localhost:${WEB_PORT:-8081}` · API readiness `http://localhost:${PORT:-3000}/api/health/ready`. `PORT`, `WEB_PORT` and `POSTGRES_PORT` in the root `.env` move the published ports and the nginx upstream. Production `BETTER_AUTH_SECRET` and `BACKUP_MASTER_KEY` are required: Compose fails to start without them, and the API rejects placeholder values when `NODE_ENV=production`.
 
 ## Under the hood
 
@@ -98,7 +99,7 @@ React 19 + TypeScript + Vite 8 + Tailwind CSS 4 + Dexie 4 + i18next on the front
 | `apps/api/src/user`                  | Physical, cascading account deletion                                          |
 | `apps/api/src/health`                | Liveness and database readiness                                               |
 | `apps/api/drizzle`                   | Migrations                                                                    |
-| `compose.yaml`                       | Deployment stack                                                              |
+| `compose.yaml`                       | Single local/prod stack; `prod` profile adds cloudflared                      |
 | `tests/`                             | Node test-runner suites for calc and the bank adapter                         |
 | `scripts/`                           | Env setup, auth check, browser smoke, ACCEPT                                  |
 

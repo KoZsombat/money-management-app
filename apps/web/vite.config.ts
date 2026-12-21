@@ -8,7 +8,8 @@ const rootDir = fileURLToPath(new URL('../..', import.meta.url));
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, rootDir, '');
-  const apiTarget = env.API_PROXY_TARGET ?? 'http://localhost:3000';
+  const apiTarget =
+    env.API_PROXY_TARGET ?? `http://localhost:${env.PORT ?? 3000}`;
   const port = Number(env.WEB_PORT ?? 5173);
   const authOrigin = env.WEB_ORIGIN ?? `http://localhost:${port}`;
 

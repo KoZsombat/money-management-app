@@ -30,7 +30,7 @@ sh scripts/doctor.sh
 sh verify.sh
 ```
 
-`npm run dev` runs API + web. Local liveness: `http://localhost:3210/api/health/live`; readiness: `http://localhost:3210/api/health/ready`. Frontend: `http://localhost:5240`. Evidence/smoke screenshots are CI artifacts, not committed.
+`npm run dev` runs API + web. Local liveness: `http://localhost:3210/api/health/live`; readiness: `http://localhost:3210/api/health/ready`. Frontend: `http://localhost:5240`. The full local stack is `docker compose up -d --build` using the same root `.env`; `docker compose --profile prod up -d --build` adds the `cloudflared` tunnel using `CLOUDFLARE_TUNNEL_TOKEN`. Evidence/smoke screenshots are CI artifacts, not committed.
 
 ## Invariants
 
