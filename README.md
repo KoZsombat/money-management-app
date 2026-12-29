@@ -82,7 +82,7 @@ Production `.env` must set: `NODE_ENV=production`, `POSTGRES_PASSWORD`/`DATABASE
 
 Point the tunnel's public hostname at `http://web:80`; nginx forwards `CF-Connecting-IP` to the API, which trusts one nginx proxy hop (`TRUST_PROXY=1`). `cloudflared` receives its token through `TUNNEL_TOKEN` in the environment, not the command line. Published ports stay bound to loopback: nginx is the only public entry point, reached through the tunnel, so never publish or reverse-proxy `web`, `api` or `db` directly. Enable Cloudflare Always Use HTTPS; nginx serves HSTS (`Strict-Transport-Security: max-age=31536000`) and hides its server token. Throttling is in memory, so run exactly one API instance.
 
-Local stack: Web `http://localhost:${WEB_PORT:-8081}` · API readiness `http://localhost:${PORT:-3000}/api/health/ready`. `PORT`, `WEB_PORT` and `POSTGRES_PORT` in the root `.env` move the published ports and the nginx upstream. Production `BETTER_AUTH_SECRET` and `BACKUP_MASTER_KEY` are required: Compose fails to start without them, and the API rejects placeholder values when `NODE_ENV=production`.
+Local stack: Web `http://localhost:${WEB_PORT:-8081}` · API readiness `http://localhost:${PORT:-3000}/api/health/ready`. `PORT`, `WEB_PORT` and `POSTGRES_PORT` in the root `.env` move the host-published ports; inside the Compose network the API always listens on 3000 and nginx proxies `/api` to `api:3000`. Production `BETTER_AUTH_SECRET` and `BACKUP_MASTER_KEY` are required: Compose fails to start without them, and the API rejects placeholder values when `NODE_ENV=production`.
 
 ## Backups
 
