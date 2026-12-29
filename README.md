@@ -84,6 +84,22 @@ Point the tunnel's public hostname at `http://web:80`; nginx forwards `CF-Connec
 
 Local stack: Web `http://localhost:${WEB_PORT:-8081}` · API readiness `http://localhost:${PORT:-3000}/api/health/ready`. `PORT`, `WEB_PORT` and `POSTGRES_PORT` in the root `.env` move the published ports and the nginx upstream. Production `BETTER_AUTH_SECRET` and `BACKUP_MASTER_KEY` are required: Compose fails to start without them, and the API rejects placeholder values when `NODE_ENV=production`.
 
+## Backups
+
+Server-side finance snapshots are written as per-user encrypted files, not plaintext database dumps. Run the backup command through the API image:
+
+```bash
+sh scripts/backup-users.sh export
+# backups/users/<sha256(userId)>/<timestamp>.json.enc
+sh scripts/backup-users.sh restore <userId> users/<sha256(userId)>/<timestamp>.json.enc --yes
+```
+
+Each snapshot is JSON sealed with that user's AES-256-GCM DEK (AAD binds user id and key version). The wrapped DEK stays in `user_encryption_keys` in the live database; deleting the user cascades it away, so every old snapshot for that user becomes permanently unreadable (crypto-shredding). Export creates a wrapped key for a legacy user missing one and aborts if an existing wrapped key cannot be opened (for example after changing `BACKUP_MASTER_KEY`). Restore requires the live user and key row, validates that every row belongs to that user, and transactionally replaces that user's domain rows (account, session and key rows are untouched). If the database or key table is lost, these files cannot be restored; browser Dexie remains the primary local copy. No operator `pg_dump` backup is provided. `backups/` is gitignored and created with private permissions. Manual cron example:
+
+```cron
+0 3 * * * cd /path/to/money-management && sh scripts/backup-users.sh export >> /var/log/money-backup.log 2>&1
+```
+
 ## Under the hood
 
 React 19 + TypeScript + Vite 8 + Tailwind CSS 4 + Dexie 4 + i18next on the front; NestJS 11 + PostgreSQL + Drizzle ORM + Better Auth (and an env-gated GoCardless adapter) on the back. Shared Zod schemas and pure calculation/parsing modules live in `packages/shared`.
@@ -183,7 +199,7 @@ Rejection reasons: `invalid`, `stale`, `forbidden`, `missing`, `conflict`. Each 
 ## Security baseline
 
 - Deleting a user row cascades at the database level through every owned table, including sessions, auth accounts, backups, bank requisitions, and the wrapped encryption key; a delete trigger removes email-keyed verification rows. Nothing is soft-deleted, and retained backup ciphertext can never be decrypted again.
-- Every user gets an independent AES-256 data-encryption key at sign-up. Backups are encrypted with that key; the key is stored only wrapped by `BACKUP_MASTER_KEY` and is bound to the user id with GCM additional authenticated data.
+- Every user gets an independent AES-256 data-encryption key at sign-up. Backups are encrypted with that key; the key is stored only wrapped by `BACKUP_MASTER_KEY` and is bound to the user id with GCM additional authenticated data. `scripts/backup-users.sh` writes only per-user sealed snapshots, and deleting the user removes the wrapped key so those files cannot be decrypted.
 - Helmet security headers and a strict JSON API CSP.
 - Explicit CORS allowlist with credentials; Better Auth trusts the same origins.
 - Global 100 requests/minute/IP throttler, with 10/minute/IP and 5/minute/email limits on sign-in, sign-up, password reset, verification email, and magic-link paths. Better Auth's own limiter remains enabled.
