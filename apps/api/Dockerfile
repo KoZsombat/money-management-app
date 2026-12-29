@@ -12,10 +12,6 @@ COPY packages/shared packages/shared
 COPY apps/api apps/api
 RUN npm run build -w @mm/shared && npm run build -w @mm/api
 
-# Migration target keeps dev dependencies (drizzle-kit).
-FROM build AS migrate
-CMD ["npm", "run", "db:migrate", "-w", "@mm/api"]
-
 FROM node:24-alpine AS prod-deps
 WORKDIR /app
 
@@ -36,7 +32,8 @@ COPY --from=build /app/apps/api/package.json apps/api/package.json
 COPY --from=build /app/packages/shared/package.json packages/shared/package.json
 COPY --from=build /app/packages/shared/dist packages/shared/dist
 COPY --from=build /app/apps/api/dist apps/api/dist
+COPY --from=build /app/apps/api/drizzle apps/api/drizzle
 
 USER node
 EXPOSE 3000
-CMD ["node", "apps/api/dist/main.js"]
+CMD ["sh", "-c", "node apps/api/dist/db/migrate.js && exec node apps/api/dist/main.js"]
