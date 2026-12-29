@@ -1,6 +1,7 @@
 export * from './accounts';
 export * from './auth';
 export * from './backups';
+export * from './bank-requisitions';
 export * from './categories';
 export * from './columns';
 export * from './enums';
