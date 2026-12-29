@@ -68,7 +68,7 @@ bash scripts/accept.sh     # compatibility wrapper for verify.sh
 
 ## Deploying
 
-`compose.yaml` is the single stack and reads all service settings from the root `.env`: Postgres, a one-shot migration container, the API, nginx serving the built PWA and proxying `/api`, and a `cloudflared` Cloudflare Tunnel service in the `prod` compose profile. Local development uses the gitignored env written by `sh scripts/setup-local-env.sh` with `NODE_ENV=development` and the local in-memory throttle. `.env.example` is a production deployment template with empty required secrets.
+`compose.yaml` is the single stack and reads all service settings from the root `.env`: Postgres, the API (which applies pending Drizzle migrations on startup before listening), nginx serving the built PWA and proxying `/api`, and a `cloudflared` Cloudflare Tunnel service in the `prod` compose profile. Local development uses the gitignored env written by `sh scripts/setup-local-env.sh` with `NODE_ENV=development` and the local in-memory throttle. `.env.example` is a production deployment template with empty required secrets.
 
 ```bash
 # Local stack (after sh scripts/setup-local-env.sh)
