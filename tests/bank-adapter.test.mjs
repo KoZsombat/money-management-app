@@ -610,6 +610,8 @@ test('HTTP failures surface as BankProviderError', async (t) => {
   );
 });
 
+const USER = { id: 'user-1', email: 'user-1@example.test', name: 'User One' };
+
 let controllerModules;
 
 async function loadControllerModules() {
@@ -654,7 +656,11 @@ function createControllerFixture(BankController, options = {}) {
       return { accounts: [], transactions: [] };
     },
   };
-  return { controller: new BankController(provider), calls };
+  const store = {
+    record: async () => {},
+    owns: async () => true,
+  };
+  return { controller: new BankController(provider, store), calls };
 }
 
 async function expectHttpError(promiseFactory, status, code, checkBody) {
@@ -686,7 +692,7 @@ test('controller maps status, validation and provider errors', async () => {
   );
   await expectHttpError(
     () =>
-      unconfigured.controller.createRequisition({
+      unconfigured.controller.createRequisition(USER, {
         institutionId: 'inst-1',
         redirectUrl: 'https://app.example/cb',
       }),
@@ -694,7 +700,7 @@ test('controller maps status, validation and provider errors', async () => {
     'bank.not_configured',
   );
   await expectHttpError(
-    () => unconfigured.controller.sync('req-1'),
+    () => unconfigured.controller.sync(USER, 'req-1'),
     503,
     'bank.not_configured',
   );
@@ -723,7 +729,7 @@ test('controller maps status, validation and provider errors', async () => {
 
   const allowedOrigin = process.env.WEB_ORIGIN ?? 'http://localhost:5173';
   const redirectUrl = new URL('/bank/callback', allowedOrigin).toString();
-  const requisition = await configured.controller.createRequisition({
+  const requisition = await configured.controller.createRequisition(USER, {
     institutionId: 'inst-1',
     redirectUrl,
     extra: 'stripped',
@@ -743,7 +749,7 @@ test('controller maps status, validation and provider errors', async () => {
 
   await expectHttpError(
     () =>
-      configured.controller.createRequisition({
+      configured.controller.createRequisition(USER, {
         institutionId: 'inst-1',
         redirectUrl: 'https://attacker.example/bank/callback',
       }),
@@ -753,7 +759,7 @@ test('controller maps status, validation and provider errors', async () => {
 
   await expectHttpError(
     () =>
-      configured.controller.createRequisition({
+      configured.controller.createRequisition(USER, {
         institutionId: '',
         redirectUrl: 'not-a-url',
       }),
@@ -771,7 +777,7 @@ test('controller maps status, validation and provider errors', async () => {
     },
   });
   await expectHttpError(
-    () => notReady.controller.sync('req-1'),
+    () => notReady.controller.sync(USER, 'req-1'),
     409,
     'bank.not_ready',
   );
@@ -791,12 +797,12 @@ test('controller maps status, validation and provider errors', async () => {
     sync: () => Promise.reject(new BankProviderError('boom')),
   });
   await expectHttpError(
-    () => syncError.controller.sync('req-1'),
+    () => syncError.controller.sync(USER, 'req-1'),
     502,
     'bank.provider_error',
   );
 
-  const okSync = await configured.controller.sync('req-1');
+  const okSync = await configured.controller.sync(USER, 'req-1');
   assert.deepEqual(okSync, { accounts: [], transactions: [] });
 
   await expectHttpError(

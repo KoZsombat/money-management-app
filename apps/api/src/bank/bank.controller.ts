@@ -20,6 +20,14 @@ import {
   type BankStatus,
   type BankSyncResponse,
 } from '@mm/shared';
+import { Optional } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { CurrentUser } from '../auth/current-user.decorator';
+import { type AuthenticatedUser } from '../auth/session.guard';
+import {
+  BANK_REQUISITION_STORE,
+  type BankRequisitionStore,
+} from './bank-requisition.service';
 import { BANK_PROVIDER, type BankProviderPort } from './bank-provider';
 import { BankSessionGuard, createBankHttpError } from './bank-session.guard';
 import { BankNotConfiguredError, BankNotReadyError } from './gocardless';
@@ -27,7 +35,12 @@ import { BankNotConfiguredError, BankNotReadyError } from './gocardless';
 @Controller('bank')
 @UseGuards(BankSessionGuard)
 export class BankController {
-  constructor(@Inject(BANK_PROVIDER) private readonly bank: BankProviderPort) {}
+  constructor(
+    @Inject(BANK_PROVIDER) private readonly bank: BankProviderPort,
+    @Inject(BANK_REQUISITION_STORE)
+    private readonly requisitions: BankRequisitionStore,
+    @Optional() private readonly config?: ConfigService,
+  ) {}
 
   @Get('status')
   status(): BankStatus {
@@ -55,7 +68,10 @@ export class BankController {
   }
 
   @Post('requisitions')
-  async createRequisition(@Body() body: unknown): Promise<BankRequisition> {
+  async createRequisition(
+    @CurrentUser() currentUser: AuthenticatedUser,
+    @Body() body: unknown,
+  ): Promise<BankRequisition> {
     this.requireConfigured();
     const parsed = bankRequisitionInputSchema.safeParse(body);
     if (!parsed.success) {
@@ -68,12 +84,20 @@ export class BankController {
       throw createBankHttpError(400, 'bank.invalid_request', fieldErrors);
     }
     this.assertAllowedRedirect(parsed.data.redirectUrl);
+    let requisition: BankRequisition;
     try {
-      const requisition = await this.bank.createRequisition(parsed.data);
-      return bankRequisitionSchema.parse(requisition);
+      requisition = bankRequisitionSchema.parse(
+        await this.bank.createRequisition(parsed.data),
+      );
     } catch (error) {
       throw this.mapProviderError(error);
     }
+    await this.requisitions.record(
+      currentUser.id,
+      requisition.id,
+      parsed.data.institutionId,
+    );
+    return requisition;
   }
 
   /**
@@ -82,6 +106,7 @@ export class BankController {
    */
   private assertAllowedRedirect(redirectUrl: string): void {
     const rawOrigins =
+      this.config?.getOrThrow<string[]>('WEB_ORIGINS').join(',') ??
       process.env.WEB_ORIGINS ??
       process.env.WEB_ORIGIN ??
       'http://localhost:5173';
@@ -108,11 +133,17 @@ export class BankController {
   }
 
   @Post('requisitions/:id/sync')
-  async sync(@Param('id') id: string): Promise<BankSyncResponse> {
+  async sync(
+    @CurrentUser() currentUser: AuthenticatedUser,
+    @Param('id') id: string,
+  ): Promise<BankSyncResponse> {
     this.requireConfigured();
-    const requisitionId = (typeof id === 'string' ? id : '').trim();
+    const requisitionId = id.trim();
     if (!requisitionId) {
       throw createBankHttpError(400, 'bank.invalid_request');
+    }
+    if (!(await this.requisitions.owns(currentUser.id, requisitionId))) {
+      throw createBankHttpError(404, 'bank.requisition_not_found');
     }
     try {
       const result = await this.bank.sync(requisitionId);

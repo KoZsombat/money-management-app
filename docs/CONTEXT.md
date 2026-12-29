@@ -16,7 +16,7 @@ Student money app (English + Hungarian, HUF/EUR/USD single fixed currency per pr
 
 ## Routes
 
-`/` landing/registration · `/login` · `/register` · `/share` PWA share target · `/onboarding` · `/home` · `/transactions` · `/transactions/new` · `/transactions/:id/edit` · `/import` · `/bank/callback` · `/plan` · `/goals` · `/settings`.
+`/` landing/registration · `/login` · `/register` · `/verify-email` · `/forgot-password` · `/reset-password` · `/share` PWA share target · `/onboarding` · `/home` · `/transactions` · `/transactions/new` · `/transactions/:id/edit` · `/import` · `/bank/callback` · `/plan` · `/goals` · `/settings`.
 
 ## Local setup and fresh clone
 

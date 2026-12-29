@@ -7,50 +7,23 @@ import {
 } from '@nestjs/common';
 import { and, desc, eq } from 'drizzle-orm';
 import { DB, type Database } from '../db/db.module';
+import { DecryptionFailedError } from '../crypto/envelope';
+import { backups } from '../db/schema';
 import {
-  accounts,
-  backups,
-  categories,
-  goals,
-  incomeSources,
-  periods,
-  recurringItems,
-  transactions,
-  user,
-  userSettings,
-} from '../db/schema';
-import {
-  DecryptionFailedError,
   UserKeyService,
   UserKeyUnavailableError,
 } from '../crypto/user-key.service';
-
-const SNAPSHOT_VERSION = 1;
+import {
+  backupSnapshotSchema,
+  captureSnapshot,
+  type BackupSnapshot,
+} from './snapshot';
 
 export type BackupSummary = {
   id: string;
   keyVersion: number;
   byteSize: number;
   createdAt: Date;
-};
-
-export type BackupSnapshot = {
-  version: number;
-  generatedAt: string;
-  user: {
-    name: string;
-    email: string;
-  };
-  data: {
-    accounts: unknown[];
-    categories: unknown[];
-    goals: unknown[];
-    incomeSources: unknown[];
-    periods: unknown[];
-    recurringItems: unknown[];
-    transactions: unknown[];
-    userSettings: unknown[];
-  };
 };
 
 /**
@@ -66,7 +39,7 @@ export class BackupService {
   ) {}
 
   async create(userId: string): Promise<BackupSummary> {
-    const snapshot = await this.capture(userId);
+    const snapshot = await captureSnapshot(this.db, userId);
     const plaintext = Buffer.from(JSON.stringify(snapshot), 'utf8');
     const { keyVersion, payload } = await this.keys.encryptForUser(
       userId,
@@ -146,7 +119,13 @@ export class BackupService {
     }
 
     try {
-      return JSON.parse(plaintext.toString('utf8')) as BackupSnapshot;
+      const parsed = backupSnapshotSchema.safeParse(
+        JSON.parse(plaintext.toString('utf8')),
+      );
+      if (!parsed.success) {
+        throw new Error('Snapshot shape is invalid');
+      }
+      return parsed.data;
     } catch {
       throw new UnprocessableEntityException({
         code: 'backup.corrupt',
@@ -162,65 +141,5 @@ export class BackupService {
       .returning({ id: backups.id });
 
     return deleted.length > 0;
-  }
-
-  private async capture(userId: string): Promise<BackupSnapshot> {
-    const [profile] = await this.db
-      .select({ name: user.name, email: user.email })
-      .from(user)
-      .where(eq(user.id, userId))
-      .limit(1);
-
-    if (!profile) {
-      throw new NotFoundException('User not found');
-    }
-
-    const [
-      accountRows,
-      categoryRows,
-      goalRows,
-      incomeSourceRows,
-      periodRows,
-      recurringItemRows,
-      transactionRows,
-      userSettingRows,
-    ] = await Promise.all([
-      this.db.select().from(accounts).where(eq(accounts.userId, userId)),
-      this.db.select().from(categories).where(eq(categories.userId, userId)),
-      this.db.select().from(goals).where(eq(goals.userId, userId)),
-      this.db
-        .select()
-        .from(incomeSources)
-        .where(eq(incomeSources.userId, userId)),
-      this.db.select().from(periods).where(eq(periods.userId, userId)),
-      this.db
-        .select()
-        .from(recurringItems)
-        .where(eq(recurringItems.userId, userId)),
-      this.db
-        .select()
-        .from(transactions)
-        .where(eq(transactions.userId, userId)),
-      this.db
-        .select()
-        .from(userSettings)
-        .where(eq(userSettings.userId, userId)),
-    ]);
-
-    return {
-      version: SNAPSHOT_VERSION,
-      generatedAt: new Date().toISOString(),
-      user: profile,
-      data: {
-        accounts: accountRows,
-        categories: categoryRows,
-        goals: goalRows,
-        incomeSources: incomeSourceRows,
-        periods: periodRows,
-        recurringItems: recurringItemRows,
-        transactions: transactionRows,
-        userSettings: userSettingRows,
-      },
-    };
   }
 }

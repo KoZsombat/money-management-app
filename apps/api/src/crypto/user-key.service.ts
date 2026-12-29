@@ -1,31 +1,17 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { eq } from 'drizzle-orm';
-import {
-  createCipheriv,
-  createDecipheriv,
-  createHash,
-  randomBytes,
-} from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 import { DB, type Database } from '../db/db.module';
 import { userEncryptionKeys } from '../db/schema';
+import { deriveMasterKey, open, payloadAad, seal, wrapAad } from './envelope';
 
-const ENVELOPE_VERSION = 'v1';
-const IV_BYTES = 12;
-const TAG_BYTES = 16;
 const DEK_BYTES = 32;
 
 export class UserKeyUnavailableError extends Error {
   constructor(readonly userId: string) {
     super('The user encryption key is no longer available');
     this.name = 'UserKeyUnavailableError';
-  }
-}
-
-export class DecryptionFailedError extends Error {
-  constructor() {
-    super('Encrypted payload could not be decrypted');
-    this.name = 'DecryptionFailedError';
   }
 }
 
@@ -47,9 +33,9 @@ export class UserKeyService {
     @Inject(DB) private readonly db: Database,
     config: ConfigService,
   ) {
-    this.masterKey = createHash('sha256')
-      .update(config.getOrThrow<string>('BACKUP_MASTER_KEY'), 'utf8')
-      .digest();
+    this.masterKey = deriveMasterKey(
+      config.getOrThrow<string>('BACKUP_MASTER_KEY'),
+    );
   }
 
   async getOrCreateKey(
@@ -67,7 +53,7 @@ export class UserKeyService {
       .values({
         userId,
         keyVersion: version,
-        wrappedKey: seal(this.masterKey, dek, this.wrapAad(userId, version)),
+        wrappedKey: seal(this.masterKey, dek, wrapAad(userId, version)),
       })
       .onConflictDoNothing();
 
@@ -87,7 +73,7 @@ export class UserKeyService {
 
     return {
       keyVersion: version,
-      payload: seal(key, plaintext, this.payloadAad(userId, version)),
+      payload: seal(key, plaintext, payloadAad(userId, version)),
     };
   }
 
@@ -101,7 +87,7 @@ export class UserKeyService {
       throw new UserKeyUnavailableError(userId);
     }
 
-    return open(stored.key, payload, this.payloadAad(userId, keyVersion));
+    return open(stored.key, payload, payloadAad(userId, keyVersion));
   }
 
   private async findKey(
@@ -125,7 +111,7 @@ export class UserKeyService {
       key = open(
         this.masterKey,
         row.wrappedKey,
-        this.wrapAad(userId, row.keyVersion),
+        wrapAad(userId, row.keyVersion),
       );
     } catch {
       // Wrong master key or tampered wrapped key: treat as unavailable.
@@ -136,51 +122,5 @@ export class UserKeyService {
       key,
       version: row.keyVersion,
     };
-  }
-
-  private wrapAad(userId: string, version: number): string {
-    return `mm:user-key:${userId}:${version}`;
-  }
-
-  private payloadAad(userId: string, version: number): string {
-    return `mm:backup:${userId}:${version}`;
-  }
-}
-
-/** Format: `v1.<iv>.<tag>.<ciphertext>`, every part base64url. */
-function seal(key: Buffer, plaintext: Buffer, aad: string): string {
-  const iv = randomBytes(IV_BYTES);
-  const cipher = createCipheriv('aes-256-gcm', key, iv);
-  cipher.setAAD(Buffer.from(aad, 'utf8'));
-  const ciphertext = Buffer.concat([cipher.update(plaintext), cipher.final()]);
-
-  return [
-    ENVELOPE_VERSION,
-    iv.toString('base64url'),
-    cipher.getAuthTag().toString('base64url'),
-    ciphertext.toString('base64url'),
-  ].join('.');
-}
-
-function open(key: Buffer, envelope: string, aad: string): Buffer {
-  const parts = envelope.split('.');
-  if (parts.length !== 4 || parts[0] !== ENVELOPE_VERSION) {
-    throw new DecryptionFailedError();
-  }
-
-  const iv = Buffer.from(parts[1] ?? '', 'base64url');
-  const tag = Buffer.from(parts[2] ?? '', 'base64url');
-  const ciphertext = Buffer.from(parts[3] ?? '', 'base64url');
-  if (iv.length !== IV_BYTES || tag.length !== TAG_BYTES) {
-    throw new DecryptionFailedError();
-  }
-
-  try {
-    const decipher = createDecipheriv('aes-256-gcm', key, iv);
-    decipher.setAAD(Buffer.from(aad, 'utf8'));
-    decipher.setAuthTag(tag);
-    return Buffer.concat([decipher.update(ciphertext), decipher.final()]);
-  } catch {
-    throw new DecryptionFailedError();
   }
 }

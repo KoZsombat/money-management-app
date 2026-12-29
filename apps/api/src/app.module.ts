@@ -8,6 +8,10 @@ import { Logger, LoggerModule } from 'nestjs-pino';
 import { AuthModule } from './auth/auth.module';
 import { BankController } from './bank/bank.controller';
 import { BANK_PROVIDER } from './bank/bank-provider';
+import {
+  BANK_REQUISITION_STORE,
+  BankRequisitionService,
+} from './bank/bank-requisition.service';
 import { BankSessionGuard } from './bank/bank-session.guard';
 import { GoCardlessProvider } from './bank/gocardless';
 import { BackupModule } from './backup/backup.module';
@@ -85,6 +89,10 @@ import { UserModule } from './user/user.module';
       useClass: ThrottlerGuard,
     },
     BankSessionGuard,
+    {
+      provide: BANK_REQUISITION_STORE,
+      useClass: BankRequisitionService,
+    },
     {
       provide: BANK_PROVIDER,
       inject: [ConfigService],

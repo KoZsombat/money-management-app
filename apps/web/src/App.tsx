@@ -28,6 +28,18 @@ const LandingPage = lazyPage(
 );
 const SignInPage = lazyPage(['auth'], () => import('./pages/auth/SignInPage'));
 const SignUpPage = lazyPage(['auth'], () => import('./pages/auth/SignUpPage'));
+const VerifyEmailPage = lazyPage(
+  ['auth'],
+  () => import('./pages/auth/VerifyEmailPage'),
+);
+const ForgotPasswordPage = lazyPage(
+  ['auth'],
+  () => import('./pages/auth/ForgotPasswordPage'),
+);
+const ResetPasswordPage = lazyPage(
+  ['auth'],
+  () => import('./pages/auth/ResetPasswordPage'),
+);
 const OnboardingPage = lazyPage(
   ['onboarding'],
   () => import('./pages/OnboardingPage'),
@@ -95,6 +107,30 @@ export function App() {
             element={
               <PublicOnly>
                 <SignUpPage />
+              </PublicOnly>
+            }
+          />
+          <Route
+            path="/verify-email"
+            element={
+              <PublicOnly>
+                <VerifyEmailPage />
+              </PublicOnly>
+            }
+          />
+          <Route
+            path="/forgot-password"
+            element={
+              <PublicOnly>
+                <ForgotPasswordPage />
+              </PublicOnly>
+            }
+          />
+          <Route
+            path="/reset-password"
+            element={
+              <PublicOnly>
+                <ResetPasswordPage />
               </PublicOnly>
             }
           />
