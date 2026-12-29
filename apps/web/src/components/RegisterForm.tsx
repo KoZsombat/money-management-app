@@ -16,6 +16,7 @@ export function RegisterForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
+  const [checkEmail, setCheckEmail] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -37,10 +38,11 @@ export function RegisterForm() {
     setErrors({});
     setSubmitting(true);
     try {
-      const { error } = await signUp.email({
+      const { data, error } = await signUp.email({
         name: parsed.data.name,
         email: parsed.data.email,
         password: parsed.data.password,
+        callbackURL: '/verify-email?verified=1',
       });
       if (error) {
         const message = (error.message ?? '').toLowerCase();
@@ -53,6 +55,10 @@ export function RegisterForm() {
         }
         return;
       }
+      if ((data as { token?: string | null } | null)?.token === null) {
+        setCheckEmail(parsed.data.email);
+        return;
+      }
       window.location.assign('/');
     } catch {
       setFormError(t('errors.generic'));
@@ -60,6 +66,36 @@ export function RegisterForm() {
       setSubmitting(false);
     }
   };
+
+  if (checkEmail) {
+    return (
+      <div className="grid gap-3">
+        <h2 className="text-base font-semibold text-text">
+          {t('signUp.checkEmailTitle')}
+        </h2>
+        <Notice tone="success">
+          {t('signUp.checkEmail', { email: checkEmail })}
+        </Notice>
+        <p className="text-[13px] text-muted">
+          <Link
+            className="font-medium text-main underline underline-offset-4"
+            to="/verify-email"
+          >
+            {t('signUp.resendLink')}
+          </Link>
+        </p>
+        <p className="text-[13px] text-muted">
+          {t('signUp.haveAccount')}{' '}
+          <Link
+            className="font-medium text-main underline underline-offset-4"
+            to="/login"
+          >
+            {t('signIn.submit')}
+          </Link>
+        </p>
+      </div>
+    );
+  }
 
   return (
     <form

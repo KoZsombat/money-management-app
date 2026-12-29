@@ -34,6 +34,8 @@ const AUTH_ERROR_CODES: Record<string, string> = {
   SESSION_EXPIRED: 'auth.session_expired',
   INVALID_SESSION_TOKEN: 'auth.invalid_session',
   TOO_MANY_REQUESTS: 'auth.rate_limited',
+  EMAIL_NOT_VERIFIED: 'auth.email_not_verified',
+  RESET_PASSWORD_DISABLED: 'auth.reset_password_disabled',
 };
 
 const STATUS_CODES: Record<number, string> = {

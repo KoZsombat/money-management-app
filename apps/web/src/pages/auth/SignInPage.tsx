@@ -14,6 +14,7 @@ export default function SignInPage() {
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
+  const [needsVerification, setNeedsVerification] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -38,10 +39,13 @@ export default function SignInPage() {
         password: parsed.data.password,
       });
       if (error) {
+        setNeedsVerification(error.status === 403);
         setFormError(
-          error.status === 401 || error.status === 400
-            ? t('errors.invalidCredentials')
-            : t('errors.generic'),
+          error.status === 403
+            ? t('errors.emailNotVerified')
+            : error.status === 401 || error.status === 400
+              ? t('errors.invalidCredentials')
+              : t('errors.generic'),
         );
         return;
       }
@@ -99,7 +103,25 @@ export default function SignInPage() {
               onChange={(event) => setPassword(event.target.value)}
             />
           </Field>
+          <p className="text-right text-[13px]">
+            <Link
+              className="font-medium text-main underline underline-offset-4"
+              to="/forgot-password"
+            >
+              {t('signIn.forgotPassword')}
+            </Link>
+          </p>
           {formError ? <Notice tone="error">{formError}</Notice> : null}
+          {needsVerification ? (
+            <p className="text-[13px]">
+              <Link
+                className="font-medium text-main underline underline-offset-4"
+                to="/verify-email"
+              >
+                {t('signIn.resendVerification')}
+              </Link>
+            </p>
+          ) : null}
           <Button
             type="submit"
             className="mt-1 w-full"

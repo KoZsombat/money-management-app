@@ -13,7 +13,7 @@ const AUTH_WINDOW_MS = 60_000;
 const AUTH_IP_LIMIT = 10;
 const AUTH_EMAIL_LIMIT = 5;
 const SENSITIVE_AUTH_PATH =
-  /^\/(sign-in|sign-up|forget-password|request-password-reset|send-verification-email)(\/|$)/;
+  /^\/(sign-in|sign-up|forget-password|request-password-reset|reset-password|send-verification-email)(\/|$)/;
 
 type AuthRequest = Request & {
   body?: {

@@ -54,6 +54,8 @@ export const authErrorCodeSchema = z.enum([
   'auth.session_expired',
   'auth.invalid_session',
   'auth.rate_limited',
+  'auth.email_not_verified',
+  'auth.reset_password_disabled',
   'auth.unknown',
 ]);
 

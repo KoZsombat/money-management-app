@@ -15,5 +15,17 @@ export const registerSchema = z.object({
     .min(8, 'The password must be at least 8 characters long'),
 });
 
+export const emailRequestSchema = z.object({
+  email: z.email('Must be a valid email'),
+});
+
+export const resetPasswordSchema = z.object({
+  password: z
+    .string()
+    .min(8, 'The password must be at least 8 characters long'),
+});
+
 export type Login = z.infer<typeof loginSchema>;
 export type Register = z.infer<typeof registerSchema>;
+export type EmailRequest = z.infer<typeof emailRequestSchema>;
+export type ResetPassword = z.infer<typeof resetPasswordSchema>;
