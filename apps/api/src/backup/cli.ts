@@ -1,16 +1,13 @@
 import { existsSync } from 'node:fs';
 import { isAbsolute, join, resolve } from 'node:path';
-import { randomBytes } from 'node:crypto';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { asc, eq, getTableColumns, sql } from 'drizzle-orm';
 import type { PgTable } from 'drizzle-orm/pg-core';
 import { Pool } from 'pg';
-import { z } from 'zod';
 import {
   DecryptionFailedError,
   deriveMasterKey,
   open,
-  seal,
   wrapAad,
 } from '../crypto/envelope';
 import type { Database } from '../db/db.module';
@@ -28,28 +25,13 @@ import {
   userSettings,
 } from '../db/schema';
 import { readEncryptedSnapshot, writeEncryptedSnapshot } from './backup-files';
-import { captureSnapshot } from './snapshot';
+import {
+  backupSnapshotSchema,
+  captureSnapshot,
+  type BackupSnapshot,
+} from './snapshot';
 
 const DEFAULT_BACKUP_DIR = '/app/backups';
-
-const rowSchema = z.record(z.string(), z.unknown());
-const snapshotSchema = z.object({
-  version: z.literal(1),
-  generatedAt: z.string(),
-  user: z.object({ name: z.string(), email: z.string() }),
-  data: z.object({
-    accounts: z.array(rowSchema),
-    categories: z.array(rowSchema),
-    goals: z.array(rowSchema),
-    incomeSources: z.array(rowSchema),
-    periods: z.array(rowSchema),
-    recurringItems: z.array(rowSchema),
-    transactions: z.array(rowSchema),
-    userSettings: z.array(rowSchema),
-  }),
-});
-
-type Snapshot = z.infer<typeof snapshotSchema>;
 
 const DOMAIN_TABLES = [
   { key: 'accounts', name: 'accounts', table: accounts },
@@ -61,7 +43,7 @@ const DOMAIN_TABLES = [
   { key: 'recurringItems', name: 'recurring_items', table: recurringItems },
   { key: 'transactions', name: 'transactions', table: transactions },
 ] as const satisfies readonly {
-  key: keyof Snapshot['data'];
+  key: keyof BackupSnapshot['data'];
   name: string;
   table: PgTable;
 }[];
@@ -91,8 +73,8 @@ function resolveSnapshotFile(rootDir: string, fileArg: string): string {
   return resolve(process.cwd(), fileArg);
 }
 
-function validateSnapshot(raw: unknown, userId: string): Snapshot {
-  const parsed = snapshotSchema.safeParse(raw);
+function validateSnapshot(raw: unknown, userId: string): BackupSnapshot {
+  const parsed = backupSnapshotSchema.safeParse(raw);
   if (!parsed.success) {
     throw new Error('Backup snapshot is malformed');
   }
@@ -138,7 +120,7 @@ async function insertSnapshotRows(
 async function restoreSnapshot(
   db: Database,
   userId: string,
-  snapshot: Snapshot,
+  snapshot: BackupSnapshot,
 ): Promise<void> {
   await db.transaction(async (tx) => {
     for (const table of [...DOMAIN_TABLES].reverse()) {
@@ -158,26 +140,19 @@ async function restoreSnapshot(
   });
 }
 
-async function getOrCreateUserKey(
+async function getUserKey(
   db: Database,
   masterKey: Buffer,
   userId: string,
+  mode: 'export' | 'restore',
 ): Promise<{ key: Buffer; keyVersion: number }> {
-  let keyRow = await selectUserKey(db, userId);
+  const keyRow = await selectUserKey(db, userId);
   if (!keyRow) {
-    const dek = randomBytes(32);
-    await db
-      .insert(userEncryptionKeys)
-      .values({
-        userId,
-        keyVersion: 1,
-        wrappedKey: seal(masterKey, dek, wrapAad(userId, 1)),
-      })
-      .onConflictDoNothing();
-    keyRow = await selectUserKey(db, userId);
-  }
-  if (!keyRow) {
-    throw new Error(`User key unavailable for user ${userId}; export aborted`);
+    throw new Error(
+      mode === 'export'
+        ? `User key unavailable for user ${userId}; export aborted`
+        : "User key is unavailable; a deleted user's backups cannot be restored",
+    );
   }
 
   try {
@@ -192,7 +167,9 @@ async function getOrCreateUserKey(
   } catch (error) {
     if (error instanceof DecryptionFailedError) {
       throw new Error(
-        `User key unavailable for user ${userId}; export aborted`,
+        mode === 'export'
+          ? `User key unavailable for user ${userId}; export aborted`
+          : "User key is unavailable; a deleted user's backups cannot be restored",
       );
     }
     throw error;
@@ -225,10 +202,11 @@ async function runExport(db: Database, masterKey: Buffer): Promise<void> {
   let exported = 0;
   for (const current of users) {
     const snapshot = await captureSnapshot(db, current.id);
-    const { key, keyVersion } = await getOrCreateUserKey(
+    const { key, keyVersion } = await getUserKey(
       db,
       masterKey,
       current.id,
+      'export',
     );
     await writeEncryptedSnapshot({
       rootDir,
@@ -251,8 +229,8 @@ async function runRestore(
   masterKey: Buffer,
   args: string[],
 ): Promise<void> {
-  const [userId, fileArg] = args;
-  if (!userId || !fileArg || !args.includes('--yes')) {
+  const [userId, fileArg, confirm] = args;
+  if (!userId || !fileArg || args.length !== 3 || confirm !== '--yes') {
     throw new Error('Usage: restore <userId> <file> --yes');
   }
 
@@ -265,35 +243,19 @@ async function runRestore(
     throw new Error('User does not exist');
   }
 
-  const keyRow = await selectUserKey(db, userId);
-  if (!keyRow) {
-    throw new Error(
-      "User key is unavailable; a deleted user's backups cannot be restored",
-    );
-  }
-
-  let dek: Buffer;
-  try {
-    dek = open(
-      masterKey,
-      keyRow.wrappedKey,
-      wrapAad(userId, keyRow.keyVersion),
-    );
-  } catch (error) {
-    if (error instanceof DecryptionFailedError) {
-      throw new Error(
-        "User key is unavailable; a deleted user's backups cannot be restored",
-      );
-    }
-    throw error;
-  }
+  const { key: dek, keyVersion } = await getUserKey(
+    db,
+    masterKey,
+    userId,
+    'restore',
+  );
 
   const rootDir = process.env.BACKUP_DIR?.trim() || DEFAULT_BACKUP_DIR;
   const filePath = resolveSnapshotFile(rootDir, fileArg);
   const raw = await readEncryptedSnapshot({
     filePath,
     userId,
-    keyVersion: keyRow.keyVersion,
+    keyVersion,
     key: dek,
   });
   const snapshot = validateSnapshot(raw, userId);
@@ -327,8 +289,10 @@ async function main(): Promise<void> {
   }
 }
 
-void main().catch((error: unknown) => {
-  const message = error instanceof Error ? error.message : String(error);
-  console.error(`backup-users: ${message}`);
-  process.exit(1);
-});
+if (require.main === module) {
+  void main().catch((error: unknown) => {
+    const message = error instanceof Error ? error.message : String(error);
+    console.error(`backup-users: ${message}`);
+    process.exit(1);
+  });
+}

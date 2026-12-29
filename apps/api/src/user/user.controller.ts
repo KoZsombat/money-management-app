@@ -64,15 +64,14 @@ export class UserController {
       });
     }
 
-    try {
-      const verification = await this.auth.api.verifyPassword({
+    const verified = await this.auth.api
+      .verifyPassword({
         body: { password: parsed.data.password },
         headers: fromNodeHeaders(request.headers),
-      });
-      if (!verification?.status) {
-        throw new Error('Password verification failed');
-      }
-    } catch {
+      })
+      .then((verification) => verification?.status === true)
+      .catch(() => false);
+    if (!verified) {
       throw new UnauthorizedException({
         code: 'auth.invalid_credentials',
         message: 'Password does not match',

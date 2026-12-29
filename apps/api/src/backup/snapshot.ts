@@ -1,5 +1,6 @@
 import { NotFoundException } from '@nestjs/common';
 import { eq } from 'drizzle-orm';
+import { z } from 'zod';
 import type { Database } from '../db/db.module';
 import {
   accounts,
@@ -15,24 +16,24 @@ import {
 
 export const SNAPSHOT_VERSION = 1;
 
-export type BackupSnapshot = {
-  version: number;
-  generatedAt: string;
-  user: {
-    name: string;
-    email: string;
-  };
-  data: {
-    accounts: unknown[];
-    categories: unknown[];
-    goals: unknown[];
-    incomeSources: unknown[];
-    periods: unknown[];
-    recurringItems: unknown[];
-    transactions: unknown[];
-    userSettings: unknown[];
-  };
-};
+const snapshotRowSchema = z.record(z.string(), z.unknown());
+export const backupSnapshotSchema = z.object({
+  version: z.literal(SNAPSHOT_VERSION),
+  generatedAt: z.string(),
+  user: z.object({ name: z.string(), email: z.string() }),
+  data: z.object({
+    accounts: z.array(snapshotRowSchema),
+    categories: z.array(snapshotRowSchema),
+    goals: z.array(snapshotRowSchema),
+    incomeSources: z.array(snapshotRowSchema),
+    periods: z.array(snapshotRowSchema),
+    recurringItems: z.array(snapshotRowSchema),
+    transactions: z.array(snapshotRowSchema),
+    userSettings: z.array(snapshotRowSchema),
+  }),
+});
+
+export type BackupSnapshot = z.infer<typeof backupSnapshotSchema>;
 
 /** Reads one user's profile and domain rows for an encrypted snapshot. */
 export async function captureSnapshot(

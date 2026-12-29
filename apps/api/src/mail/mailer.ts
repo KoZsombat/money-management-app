@@ -58,7 +58,6 @@ type RenderInput = {
   name?: string | null;
   url: string;
   subject: string;
-  heading: string;
   body: string;
   linkLabel: string;
 };
@@ -86,7 +85,6 @@ export function buildVerificationEmail(input: {
   return renderEmail({
     ...input,
     subject: 'Verify your Money account email',
-    heading: 'Verify your email',
     body: 'Verify your Money email address by opening this link:',
     linkLabel: 'Verify email',
   });
@@ -101,7 +99,6 @@ export function buildPasswordResetEmail(input: {
   return renderEmail({
     ...input,
     subject: 'Reset your Money account password',
-    heading: 'Reset your password',
     body: 'Reset your Money account password by opening this link:',
     linkLabel: 'Reset password',
   });

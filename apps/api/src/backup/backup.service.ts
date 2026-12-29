@@ -7,15 +7,17 @@ import {
 } from '@nestjs/common';
 import { and, desc, eq } from 'drizzle-orm';
 import { DB, type Database } from '../db/db.module';
+import { DecryptionFailedError } from '../crypto/envelope';
 import { backups } from '../db/schema';
 import {
-  DecryptionFailedError,
   UserKeyService,
   UserKeyUnavailableError,
 } from '../crypto/user-key.service';
-import { captureSnapshot, type BackupSnapshot } from './snapshot';
-
-export type { BackupSnapshot } from './snapshot';
+import {
+  backupSnapshotSchema,
+  captureSnapshot,
+  type BackupSnapshot,
+} from './snapshot';
 
 export type BackupSummary = {
   id: string;
@@ -117,7 +119,13 @@ export class BackupService {
     }
 
     try {
-      return JSON.parse(plaintext.toString('utf8')) as BackupSnapshot;
+      const parsed = backupSnapshotSchema.safeParse(
+        JSON.parse(plaintext.toString('utf8')),
+      );
+      if (!parsed.success) {
+        throw new Error('Snapshot shape is invalid');
+      }
+      return parsed.data;
     } catch {
       throw new UnprocessableEntityException({
         code: 'backup.corrupt',

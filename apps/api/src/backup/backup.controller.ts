@@ -13,11 +13,8 @@ import {
 } from '@nestjs/common';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { SessionGuard, type AuthenticatedUser } from '../auth/session.guard';
-import {
-  BackupService,
-  type BackupSnapshot,
-  type BackupSummary,
-} from './backup.service';
+import { BackupService, type BackupSummary } from './backup.service';
+import type { BackupSnapshot } from './snapshot';
 
 @Controller('backups')
 @UseGuards(SessionGuard)

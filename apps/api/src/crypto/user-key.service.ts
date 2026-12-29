@@ -6,8 +6,6 @@ import { DB, type Database } from '../db/db.module';
 import { userEncryptionKeys } from '../db/schema';
 import { deriveMasterKey, open, payloadAad, seal, wrapAad } from './envelope';
 
-export { DecryptionFailedError } from './envelope';
-
 const DEK_BYTES = 32;
 
 export class UserKeyUnavailableError extends Error {

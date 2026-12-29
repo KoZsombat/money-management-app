@@ -20,6 +20,8 @@ import {
   type BankStatus,
   type BankSyncResponse,
 } from '@mm/shared';
+import { Optional } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { type AuthenticatedUser } from '../auth/session.guard';
 import {
@@ -37,6 +39,7 @@ export class BankController {
     @Inject(BANK_PROVIDER) private readonly bank: BankProviderPort,
     @Inject(BANK_REQUISITION_STORE)
     private readonly requisitions: BankRequisitionStore,
+    @Optional() private readonly config?: ConfigService,
   ) {}
 
   @Get('status')
@@ -81,19 +84,20 @@ export class BankController {
       throw createBankHttpError(400, 'bank.invalid_request', fieldErrors);
     }
     this.assertAllowedRedirect(parsed.data.redirectUrl);
+    let requisition: BankRequisition;
     try {
-      const requisition = bankRequisitionSchema.parse(
+      requisition = bankRequisitionSchema.parse(
         await this.bank.createRequisition(parsed.data),
       );
-      await this.requisitions.record(
-        currentUser.id,
-        requisition.id,
-        parsed.data.institutionId,
-      );
-      return requisition;
     } catch (error) {
       throw this.mapProviderError(error);
     }
+    await this.requisitions.record(
+      currentUser.id,
+      requisition.id,
+      parsed.data.institutionId,
+    );
+    return requisition;
   }
 
   /**
@@ -102,6 +106,7 @@ export class BankController {
    */
   private assertAllowedRedirect(redirectUrl: string): void {
     const rawOrigins =
+      this.config?.getOrThrow<string[]>('WEB_ORIGINS').join(',') ??
       process.env.WEB_ORIGINS ??
       process.env.WEB_ORIGIN ??
       'http://localhost:5173';
@@ -133,7 +138,7 @@ export class BankController {
     @Param('id') id: string,
   ): Promise<BankSyncResponse> {
     this.requireConfigured();
-    const requisitionId = (typeof id === 'string' ? id : '').trim();
+    const requisitionId = id.trim();
     if (!requisitionId) {
       throw createBankHttpError(400, 'bank.invalid_request');
     }

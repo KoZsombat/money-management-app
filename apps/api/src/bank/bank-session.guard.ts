@@ -9,8 +9,8 @@ import {
 import { apiErrorSchema } from '@mm/shared';
 import { fromNodeHeaders } from 'better-auth/node';
 import type { Auth } from 'better-auth';
-import type { Request } from 'express';
 import { AUTH } from '../auth/auth.constants';
+import type { AuthenticatedUser, RequestWithUser } from '../auth/session.guard';
 
 type AuthService = Pick<Auth, 'api'>;
 
@@ -26,23 +26,27 @@ export function createBankHttpError(
 }
 
 export async function requireBankSession(
-  request: Request,
+  request: RequestWithUser,
   authService?: AuthService,
 ): Promise<void> {
-  let authenticated = false;
+  let session: { user: AuthenticatedUser } | null = null;
   if (authService) {
     try {
-      const session = await authService.api.getSession({
+      session = await authService.api.getSession({
         headers: fromNodeHeaders(request.headers),
       });
-      authenticated = Boolean(session);
     } catch {
-      authenticated = false;
+      session = null;
     }
   }
-  if (!authenticated) {
+  if (!session) {
     throw createBankHttpError(401, 'auth.invalid_session');
   }
+  request.authUser = {
+    id: session.user.id,
+    email: session.user.email,
+    name: session.user.name,
+  };
 }
 
 @Injectable()
@@ -52,7 +56,7 @@ export class BankSessionGuard implements CanActivate {
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const request = context.switchToHttp().getRequest<Request>();
+    const request = context.switchToHttp().getRequest<RequestWithUser>();
     await requireBankSession(request, this.authService);
     return true;
   }

@@ -110,9 +110,30 @@ export function App() {
               </PublicOnly>
             }
           />
-          <Route path="/verify-email" element={<VerifyEmailPage />} />
-          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-          <Route path="/reset-password" element={<ResetPasswordPage />} />
+          <Route
+            path="/verify-email"
+            element={
+              <PublicOnly>
+                <VerifyEmailPage />
+              </PublicOnly>
+            }
+          />
+          <Route
+            path="/forgot-password"
+            element={
+              <PublicOnly>
+                <ForgotPasswordPage />
+              </PublicOnly>
+            }
+          />
+          <Route
+            path="/reset-password"
+            element={
+              <PublicOnly>
+                <ResetPasswordPage />
+              </PublicOnly>
+            }
+          />
           <Route path="/share" element={<SharePage />} />
 
           <Route element={<OnboardingLayout />}>
