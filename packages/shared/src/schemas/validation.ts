@@ -25,7 +25,12 @@ export const resetPasswordSchema = z.object({
     .min(8, 'The password must be at least 8 characters long'),
 });
 
+export const deleteAccountInputSchema = z.object({
+  password: z.string().min(1, 'Password is required'),
+});
+
 export type Login = z.infer<typeof loginSchema>;
 export type Register = z.infer<typeof registerSchema>;
 export type EmailRequest = z.infer<typeof emailRequestSchema>;
 export type ResetPassword = z.infer<typeof resetPasswordSchema>;
+export type DeleteAccountInput = z.infer<typeof deleteAccountInputSchema>;
