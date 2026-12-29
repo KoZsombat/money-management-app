@@ -5,7 +5,7 @@ COPY package.json package-lock.json ./
 COPY apps/api/package.json apps/api/package.json
 COPY apps/web/package.json apps/web/package.json
 COPY packages/shared/package.json packages/shared/package.json
-RUN npm ci --no-audit --no-fund
+RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund -w @mm/api -w @mm/shared
 
 COPY tsconfig.base.json ./
 COPY packages/shared packages/shared
@@ -16,8 +16,14 @@ RUN npm run build -w @mm/shared && npm run build -w @mm/api
 FROM build AS migrate
 CMD ["npm", "run", "db:migrate", "-w", "@mm/api"]
 
-FROM build AS prod-deps
-RUN npm prune --omit=dev
+FROM node:24-alpine AS prod-deps
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+COPY apps/api/package.json apps/api/package.json
+COPY apps/web/package.json apps/web/package.json
+COPY packages/shared/package.json packages/shared/package.json
+RUN --mount=type=cache,target=/root/.npm npm ci --omit=dev --no-audit --no-fund -w @mm/api -w @mm/shared
 
 FROM node:24-alpine AS runtime
 WORKDIR /app
