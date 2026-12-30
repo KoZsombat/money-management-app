@@ -1,7 +1,10 @@
 import { z } from 'zod';
 
 export const currencySchema = z.enum(['HUF', 'EUR', 'USD']);
-export const languageSchema = z.enum(['en', 'hu']);
+export const languageSchema = z.preprocess(
+  (value) => (value === 'hu' ? 'en' : value),
+  z.enum(['en']),
+);
 
 export const accountTypeSchema = z.enum([
   'cash',

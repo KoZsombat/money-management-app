@@ -20,14 +20,18 @@ export default defineConfig(({ mode }) => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['favicon.png', 'icons/apple-touch-icon.png'],
+        includeAssets: [
+          'favicon.png',
+          'icons/apple-touch-icon.png',
+          'brand/trellis-mark.png',
+        ],
         manifest: {
-          name: 'Money',
-          short_name: 'Money',
+          name: 'Trellis',
+          short_name: 'Trellis',
           description:
-            'Student money app: imports bank data and shows what is safe to spend',
-          theme_color: '#004627',
-          background_color: '#FBFBFB',
+            'Trellis is a student money app: imports bank data, reserves bills and shows what is safe to spend',
+          theme_color: '#0B1710',
+          background_color: '#0B1710',
           display: 'standalone',
           start_url: '/',
           scope: '/',

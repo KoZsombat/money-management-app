@@ -1,11 +1,73 @@
 {
   "nav": {
-    "signIn": "Sign in"
+    "how": "How it works",
+    "example": "Live example",
+    "features": "What you get",
+    "privacy": "Privacy",
+    "faq": "FAQ",
+    "signIn": "Sign in",
+    "create": "Create account",
+    "footer": "Footer"
   },
-  "title": "Know what you can spend",
-  "lead": "Money sets aside rent, phone, subscriptions and semester costs first, then shows the part that is really yours. Bring in a bank statement or share a payment message instead of typing every purchase.",
+  "hero": {
+    "titlePrefix": "Know what you can",
+    "titleEmphasis": "spend",
+    "lead": "Your balance ignores rent, subscriptions and semester costs that are already due. Trellis reserves them for the next 30 days and shows the amount that is actually yours today.",
+    "cta": "Create your account",
+    "secondary": "Try the live example",
+    "note1": "Only recorded cash counts. Expected income is never included.",
+    "note2": "Finance records stay in this browser."
+  },
+  "stats": {
+    "daysValue": "30",
+    "daysUnit": "days",
+    "daysLabel": "of bills and unpaid big costs reserved before anything is called safe.",
+    "expectedValue": "0",
+    "expectedUnit": "expected income",
+    "expectedLabel": "is ever counted in your safe-to-spend number.",
+    "waysValue": "3",
+    "waysUnit": "ways in",
+    "waysLabel": "bank message, CSV statement, or a bank link when the server is configured.",
+    "browserValue": "1",
+    "browserUnit": "browser",
+    "browserLabel": "holds your finance records, with JSON export and delete in Settings."
+  },
+  "statement": {
+    "title": "A healthy balance can still be rent money.",
+    "body": "Rent, phone, subscriptions and books are due before the month ends. Trellis sets them aside first, then shows the part that is yours for the next 30 days. You can check a purchase or see where month-end lands without opening a spreadsheet.",
+    "formula": {
+      "balance": "Recorded balance",
+      "bills": "bills due",
+      "bigCosts": "big costs due in 30 days",
+      "result": "safe to spend"
+    }
+  },
+  "steps": {
+    "title": "Three moves, less guesswork.",
+    "subtitle": "Trellis does the arithmetic between what you already have and what is already owed. You still see every row and decide what to keep.",
+    "items": {
+      "arrive": {
+        "label": "Bring money in",
+        "title": "Paste a bank message or import a CSV.",
+        "body": "Share or paste a bank SMS, upload a CSV statement, or link a bank where open banking is configured. Review the parsed row before it is saved."
+      },
+      "reserve": {
+        "label": "Reserve what is due",
+        "title": "Bills come out before the rest is yours.",
+        "body": "Recurring merchants are detected from your history. Active bills and unpaid big costs due in the next 30 days are reserved ahead of your safe number."
+      },
+      "yours": {
+        "label": "Spend with a clear number",
+        "title": "See what is safe to spend today.",
+        "body": "Your recorded balance minus bills due and big costs due is one honest figure. Expected salary never enters the calculation."
+      }
+    }
+  },
   "example": {
+    "title": "Watch the safe number move.",
+    "subtitle": "Untick a bill below. The example recalculates from your recorded balance, billed costs and unpaid big costs, using the same formula as the app.",
     "label": "Safe to spend, example",
+    "tag": "Example",
     "period": "Next 30 days, after bills and big costs",
     "barLabel": "Example of {{safe}}: {{bills}} in bills and {{bigCosts}} in big costs are set aside.",
     "legend": {
@@ -20,55 +82,121 @@
     "phone": "Phone",
     "streaming": "Streaming",
     "books": "Books and materials",
-    "toggleHint": "Untick a bill to see the safe number move. These are example values."
+    "toggleHint": "Untick a bill to see the safe number move. These are example values.",
+    "copyTitle": "See the number before you commit.",
+    "copyBody": "Untick Rent and the safe amount moves by 90\u00a0000\u00a0Ft. In the app, the same logic runs against your real accounts, transactions, bills and big costs.",
+    "bullets": {
+      "one": "Your bank message can become a categorized transaction",
+      "two": "Bills are reserved for the next 30 days, not just this month",
+      "three": "Every example figure is labeled and computed by the shared calculation"
+    },
+    "cta": "Create your account"
   },
-  "how": {
-    "kicker": "How the number works",
-    "title": "Three moves, no spreadsheet",
-    "rows": {
-      "arrive": {
-        "title": "Money arrives automatically",
-        "body": "Paste or share a bank message, upload a CSV statement, or link a bank where open banking is configured. Rules sort each row into a category for you."
+  "features": {
+    "title": "A calmer view of your money.",
+    "subtitle": "Trellis keeps the everyday work close: bring in transactions, reserve what is due, check a purchase and keep an eye on goals. Records stay in this browser.",
+    "items": {
+      "import": {
+        "title": "Import from a bank message or CSV",
+        "body": "Paste a bank SMS or notification and review the parsed merchant, amount and category. Upload a CSV export with column mapping and skip duplicate rows on re-import."
       },
       "reserve": {
-        "title": "Bills are already off-limits",
-        "body": "Recurring merchants are detected from your history and reserved for the next 30 days before anything is called safe. Price rises and duplicate charges get flagged."
+        "title": "Bills and big costs reserved up front",
+        "body": "Active bills and unpaid semester costs due in the next 30 days are set aside before Trellis shows what is safe. Price rises and possible duplicates are flagged."
       },
-      "yours": {
-        "title": "The rest is genuinely yours",
-        "body": "Safe to spend is your recorded balance minus bills and big costs due in the next 30 days. Expected salary is never counted. Check a purchase or see where month-end lands."
+      "afford": {
+        "title": "Can I afford it?",
+        "body": "Check a purchase against today's safe-to-spend and see what is left per day for the rest of the 30-day window. Month-end forecast projects your balance using trailing spend."
+      },
+      "goals": {
+        "title": "Goals with a reverse calculator",
+        "body": "Set a target and date, see the monthly or weekly amount needed and test scenarios. Milestones name the real amount reached at 25, 50, 75 and 100 percent."
+      },
+      "local": {
+        "title": "Local-first records and export",
+        "body": "Finance records live per user in this browser after sign-in. Export everything as JSON, delete local data with a confirmation, or keep an optional account backup."
+      },
+      "currency": {
+        "title": "One fixed currency per profile",
+        "body": "Use HUF, EUR or USD for a profile. HUF is shown without decimals; EUR and USD use two. Amounts use minor-unit arithmetic throughout."
       }
     }
   },
-  "imports": {
-    "kicker": "Bring money in",
-    "title": "Stop typing every purchase",
-    "message": {
-      "title": "Share or paste a bank message",
-      "body": "Paste a bank SMS or notification and review the parsed amount, merchant and category before saving. On Android, share it straight from your bank app."
+  "contrast": {
+    "title": "One honest number, built on cash you already have.",
+    "subtitle": "A balance can look comfortable while rent and semester costs are still waiting. Trellis reserves those obligations before it shows a spendable amount.",
+    "beforeLabel": "What your balance says",
+    "beforeValue": "320\u00a0000\u00a0Ft",
+    "beforeNote": "Recorded balance before bills and big costs are set aside.",
+    "afterLabel": "What Trellis says is yours",
+    "afterNote": "Recorded balance minus bills due and unpaid big costs due in the next 30 days.",
+    "mapLabel": "Example balance of 320 000 Ft split into 98 000 Ft bills, 38 000 Ft big costs and 184 000 Ft safe to spend.",
+    "map": {
+      "bills": "Bills",
+      "bigCosts": "Big costs",
+      "yours": "Yours"
     },
-    "csv": {
-      "title": "Import a CSV statement",
-      "body": "Upload or paste your bank's CSV export. Columns are matched automatically and can be adjusted, invalid rows are counted, and re-imports skip duplicates."
-    },
-    "bank": {
-      "title": "Link a bank account",
-      "body": "When open banking is configured on the server, connect your bank, finish consent there and pull accounts and transactions into this browser."
-    },
-    "sampleLabel": "Example message",
-    "sampleMessage": "Card purchase 4 200 Ft, LIDL, 2026.12.20. Balance: 315 800 Ft.",
-    "sampleCategory": "Food",
-    "sampleMerchant": "Merchant: LIDL",
-    "sampleDate": "Date: 20 Dec 2026",
-    "sampleNote": "Example only. The real parser handles English and Hungarian messages."
+    "note": "Example: 320,000 Ft recorded balance minus 90,000 rent, 5,000 phone, 3,000 streaming and 38,000 books equals 184,000 Ft safe to spend. Expected income is never counted.",
+    "cta": "Check your own number"
+  },
+  "audience": {
+    "title": "For the month where rent, phone and books land at once.",
+    "subtitle": "Three real situations Trellis is built around, with one routine that keeps the next 30 days visible.",
+    "items": {
+      "income": {
+        "title": "Irregular income",
+        "body": "Your money arrives from a student job, family or scholarship at different times. Trellis never counts money you expect to receive."
+      },
+      "costs": {
+        "title": "Big costs that are not monthly",
+        "body": "Semester fees, books and travel are real costs. Add them as big costs so they come out before what is safe to spend."
+      },
+      "phone": {
+        "title": "A phone-first routine",
+        "body": "Install Trellis as a PWA. Share a bank notification from Android, review the parsed transaction and save it without typing every row."
+      }
+    }
   },
   "privacy": {
-    "title": "Your money stays in this browser",
-    "body": "Finance records are stored on this device with an account for sign-in, not in a central ledger. Export everything as JSON or delete it from Settings whenever you want. English and Hungarian are built in, and the app installs as a PWA.",
-    "note": "Sign-in account, local finance data"
+    "title": "Your records stay in this browser.",
+    "body": "Finance records are stored per user in this browser with Dexie, not in a central ledger. The account handles sign-in, optional backups and deletion. Export everything as JSON or delete your local data from Settings whenever you want.",
+    "points": {
+      "signIn": {
+        "title": "Sign-in is separate from your records",
+        "body": "Create an account to sign in. Your transactions, bills, goals and plans stay on this device."
+      },
+      "export": {
+        "title": "Export or delete on your terms",
+        "body": "Download all local data as one JSON file, or delete local data with a confirmation dialog in Settings."
+      },
+      "bank": {
+        "title": "Bank linking only when configured",
+        "body": "Trellis shows an honest unconfigured state when open banking credentials are missing. Paste a message or import a CSV instead."
+      }
+    }
   },
-  "cta": {
-    "submit": "Create free account"
+  "faq": {
+    "title": "Good to know before your first balance.",
+    "subtitle": "Short answers to the questions that come up before a first balance.",
+    "questions": {
+      "q1": "Does Trellis count money I expect to receive?",
+      "a1": "No. Only the balance you have recorded counts. Expected income is never included in safe to spend.",
+      "q2": "Where is my finance data stored?",
+      "a2": "Per-user finance records stay in this browser after sign-in. Export everything as JSON or delete it from Settings whenever you want.",
+      "q3": "Do I have to connect my bank?",
+      "a3": "No. Paste a bank message or import a CSV statement. Bank linking stays available only when open banking is configured on the server.",
+      "q4": "Does Trellis work with HUF, EUR and USD?",
+      "a4": "Yes, one fixed currency per profile in minor units. HUF uses 0 decimals; EUR and USD use 2. No currency conversion is done.",
+      "q5": "Can I install it on my phone?",
+      "a5": "Yes. Trellis is an installable PWA, and Android can share a bank notification straight to the import screen."
+    }
   },
-  "footer": "Example figures illustrate the calculation. Money keeps your finance data in this browser."
+  "start": {
+    "title": "Start with the balance you have today.",
+    "body": "One account, then your money data stays in this browser. Record your balance and Trellis shows what is safe to spend for the next 30 days.",
+    "meta": "Sign-in account, local finance data"
+  },
+  "footer": "Example figures illustrate the calculation. Trellis keeps your finance data in this browser.",
+  "footerMeta": "Local-first, HUF / EUR / USD",
+  "footerTop": "Back to top"
 }

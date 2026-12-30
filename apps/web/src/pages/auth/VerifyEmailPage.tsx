@@ -51,10 +51,8 @@ export default function VerifyEmailPage() {
 
   return (
     <AuthLayout>
-      <section className="card p-5 sm:p-6">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {t('verify.title')}
-        </h1>
+      <section className="card p-5 sm:p-7">
+        <h1 className="type-section">{t('verify.title')}</h1>
         <p className="mt-1 text-sm text-muted">{t('verify.subtitle')}</p>
         {verified && !hasError ? (
           <div className="mt-4">

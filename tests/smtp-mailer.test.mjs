@@ -6,7 +6,7 @@ import {
   createMailer,
 } from '../apps/api/dist/mail/mailer.js';
 
-const FROM = 'Money <no-reply@money.example.test>';
+const FROM = 'Trellis <no-reply@money.example.test>';
 const TO = 'ada@example.test';
 const VERIFY_URL =
   'https://money.example.test/verify-email?token=verify-token-123&email=ada%40example.test';
@@ -22,7 +22,7 @@ test('buildVerificationEmail sets exact from, to and subject', () => {
   });
   assert.equal(message.from, FROM);
   assert.equal(message.to, TO);
-  assert.equal(message.subject, 'Verify your Money account email');
+  assert.equal(message.subject, 'Verify your Trellis account email');
 });
 
 test('buildVerificationEmail text contains plain name and exact url', () => {
@@ -61,7 +61,7 @@ test('buildPasswordResetEmail sets exact from, to and subject', () => {
   });
   assert.equal(message.from, FROM);
   assert.equal(message.to, TO);
-  assert.equal(message.subject, 'Reset your Money account password');
+  assert.equal(message.subject, 'Reset your Trellis account password');
 });
 
 test('buildPasswordResetEmail text contains plain name and exact token url', () => {

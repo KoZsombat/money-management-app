@@ -99,11 +99,10 @@ export function RegisterForm() {
 
   return (
     <form
-      className="grid gap-3"
+      className="grid gap-4"
       onSubmit={(event) => void handleSubmit(event)}
       noValidate
     >
-      <h2 className="text-base font-semibold text-text">{t('signUp.title')}</h2>
       <Field
         label={t('fields.name')}
         htmlFor="register-name"

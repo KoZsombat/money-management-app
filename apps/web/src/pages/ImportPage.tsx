@@ -60,10 +60,11 @@ export default function ImportPage() {
   const [autoParse, setAutoParse] = useState(initialText.trim().length > 0);
 
   return (
-    <div className="grid gap-4">
+    <div className="grid min-w-0 gap-4">
       <PageHeader title={t('title')} subtitle={t('subtitle')} />
-      <div>
+      <div className="min-w-0">
         <Segmented<Tab>
+          className="seg-wide"
           label={t('tabsLabel')}
           value={tab}
           onChange={setTab}

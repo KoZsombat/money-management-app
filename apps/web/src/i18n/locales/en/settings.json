@@ -1,8 +1,6 @@
 {
   "title": "Settings",
   "subtitle": "Preferences and account",
-  "language": "Language",
-  "languageHint": "Follows your browser at first. The choice is saved in this browser.",
   "currency": "Currency",
   "currencyHint": "HUF is shown without decimals; EUR and USD with two.",
   "currencyFixed": "Currency is set when you start and applies to all amounts. No conversion is done.",
@@ -35,6 +33,6 @@
   },
   "install": {
     "title": "Install app",
-    "hint": "Install Money from your browser menu to keep it on your home screen. On Android, sharing a bank message to Money opens it in the import screen."
+    "hint": "Install Trellis from your browser menu to keep it on your home screen. On Android, sharing a bank message to Trellis opens it in the import screen."
   }
 }

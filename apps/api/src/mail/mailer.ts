@@ -84,8 +84,8 @@ export function buildVerificationEmail(input: {
 }): MailMessage {
   return renderEmail({
     ...input,
-    subject: 'Verify your Money account email',
-    body: 'Verify your Money email address by opening this link:',
+    subject: 'Verify your Trellis account email',
+    body: 'Verify your Trellis email address by opening this link:',
     linkLabel: 'Verify email',
   });
 }
@@ -98,8 +98,8 @@ export function buildPasswordResetEmail(input: {
 }): MailMessage {
   return renderEmail({
     ...input,
-    subject: 'Reset your Money account password',
-    body: 'Reset your Money account password by opening this link:',
+    subject: 'Reset your Trellis account password',
+    body: 'Reset your Trellis account password by opening this link:',
     linkLabel: 'Reset password',
   });
 }

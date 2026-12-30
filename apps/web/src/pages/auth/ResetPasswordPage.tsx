@@ -57,10 +57,8 @@ export default function ResetPasswordPage() {
 
   return (
     <AuthLayout>
-      <section className="card p-5 sm:p-6">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {t('reset.title')}
-        </h1>
+      <section className="card p-5 sm:p-7">
+        <h1 className="type-section">{t('reset.title')}</h1>
         <p className="mt-1 text-sm text-muted">{t('reset.subtitle')}</p>
         {!token || linkError ? (
           <div className="mt-4">

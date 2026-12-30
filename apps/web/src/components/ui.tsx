@@ -93,13 +93,13 @@ export function PageHeader({
   action?: ReactNode;
 }) {
   return (
-    <header className="mb-4 flex flex-wrap items-end justify-between gap-3">
+    <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
-        <h1 className="text-2xl font-semibold tracking-tight text-text">
-          {title}
-        </h1>
+        <h1 className="type-section text-text">{title}</h1>
         {subtitle ? (
-          <p className="mt-1 max-w-[70ch] text-sm text-muted">{subtitle}</p>
+          <p className="mt-1.5 max-w-[68ch] text-[15px] leading-[1.55] text-muted">
+            {subtitle}
+          </p>
         ) : null}
       </div>
       {action}
@@ -119,9 +119,13 @@ export function SectionTitle({
   return (
     <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
       <div>
-        <h2 className="text-sm font-semibold text-text">{title}</h2>
+        <h2 className="text-[17px] font-semibold tracking-[-0.02em] text-text">
+          {title}
+        </h2>
         {hint ? (
-          <p className="mt-0.5 max-w-[70ch] text-[13px] text-muted">{hint}</p>
+          <p className="mt-1 max-w-[68ch] text-[13px] leading-[1.5] text-muted">
+            {hint}
+          </p>
         ) : null}
       </div>
       {aside}
@@ -164,14 +168,16 @@ export function Segmented<T extends string>({
   value,
   onChange,
   label,
+  className = '',
 }: {
   items: { value: T; label: string; testId?: string }[];
   value: T;
   onChange: (next: T) => void;
   label: string;
+  className?: string;
 }) {
   return (
-    <div className="seg" role="group" aria-label={label}>
+    <div className={`seg ${className}`} role="group" aria-label={label}>
       {items.map((item) => (
         <button
           key={item.value}
@@ -278,7 +284,7 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="grid gap-2 rounded-row border border-dashed border-border-strong px-4 py-8 text-center">
+    <div className="grid gap-2 rounded-tile bg-bg-subtle px-5 py-9 text-center">
       <p className="text-sm font-semibold text-text">{title}</p>
       <p className="mx-auto max-w-[48ch] text-[13px] text-muted">{body}</p>
       {action ? <div className="mt-2 flex justify-center">{action}</div> : null}
@@ -354,7 +360,10 @@ export function ConfirmDialog({
     >
       <div className="grid gap-3 p-5">
         <div className="flex items-start justify-between gap-3">
-          <h2 id={titleId} className="text-lg font-semibold text-text">
+          <h2
+            id={titleId}
+            className="text-[20px] font-semibold leading-[1.2] tracking-[-0.02em] text-text"
+          >
             {title}
           </h2>
           <button

@@ -6,9 +6,9 @@ Read-only unless a spec clause explicitly changes an assertion:
 
 - `tests/calc.test.mjs` — 17 shared calculation/parser tests.
 - `tests/bank-adapter.test.mjs` — 9 GoCardless provider/controller/guard contract tests.
-- `npm run test:web` — EN/HU i18n key parity via `apps/web/scripts/check-i18n.mjs`.
+- `npm run test:web` — English-only locale check via `apps/web/scripts/check-i18n.mjs`; spec clause `trellis-rebrand` supersedes prior EN/HU parity and smoke `language-select`/Hungarian-heading assertions.
 - `npm run test:auth` (`scripts/auth-check.sh`) — Better Auth sign-up/session/sign-in/sign-out round trip against Postgres.
-- `scripts/smoke-ui.mjs` — headless Chrome CDP assertions for auth, onboarding, import and app stages at 1440×900 and 390×844, zero console errors and no horizontal overflow.
+- `scripts/smoke-ui.mjs` — headless Chrome CDP assertions for auth, onboarding, import and app stages at 1440×900 and 390×844, zero console errors, no horizontal overflow, and English-only settings/UI assertions (updated via spec clause `trellis-rebrand`).
 
 ## Quality rules
 
@@ -25,6 +25,6 @@ Read-only unless a spec clause explicitly changes an assertion:
 - Cash-only safe-to-spend: expected income never counted; bills due and unpaid big costs due reserved for 30 days.
 - Per-user browser Dexie records plus Better Auth backend; sync/backup/user deletion API routes require a session guard.
 - Single fixed currency per profile; minor-unit arithmetic; HUF 0 decimals, EUR/USD 2.
-- EN/HU key parity; accessible names and routes preserved unless spec changes them.
+- English-only UI (legacy `hu` locale normalizes to `en`; Hungarian bank-SMS parsing stays); accessible names and routes preserved unless spec changes them.
 - `WEB_ORIGINS` CORS/trusted-origin allowlist (never `*` with credentials); `/bank/callback` redirect restricted to allowed origins; GoCardless stays env-gated and unconfigured UI never fakes a connection.
 - `.env` values are generated locally and gitignored; no secrets in repo, logs or PRs.

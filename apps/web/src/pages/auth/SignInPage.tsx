@@ -59,10 +59,8 @@ export default function SignInPage() {
 
   return (
     <AuthLayout>
-      <section className="card p-5 sm:p-6">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {t('signIn.title')}
-        </h1>
+      <section className="card p-5 sm:p-7">
+        <h1 className="type-section">{t('signIn.title')}</h1>
         <p className="mt-1 text-sm text-muted">{t('signIn.subtitle')}</p>
         <form
           className="mt-5 grid gap-3"
