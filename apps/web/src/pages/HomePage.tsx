@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   AlertTriangle,
+  ClipboardList,
   Eye,
   EyeOff,
   Plus,
@@ -25,11 +26,8 @@ import {
   todayLocalIso,
   type Currency,
 } from '@mm/shared';
-import {
-  SafeSpendGauge,
-  type SafeSpendStatus,
-} from '../components/SafeSpendGauge';
 import { TransactionRow } from '../components/TransactionRow';
+import { TrellisScene } from '../components/TrellisScene';
 import {
   Button,
   Card,
@@ -104,29 +102,16 @@ export default function HomePage() {
     const text = format.money(valueMinor, currency);
     return hidden ? '••••' : text;
   };
-  const safePct =
-    balanceMinor > 0
-      ? Math.max(0, Math.min(100, (safe.safeToSpendMinor / balanceMinor) * 100))
-      : 0;
-  const safeStatus: SafeSpendStatus =
-    negative || safePct < 15
-      ? 'short'
-      : safePct < 35
-        ? 'tight'
-        : safePct < 55
-          ? 'good'
-          : safePct < 75
-            ? 'great'
-            : 'superb';
-  const gaugeLabels: Record<SafeSpendStatus, string> = {
-    short: t('gauge.zones.short'),
-    tight: t('gauge.zones.tight'),
-    good: t('gauge.zones.good'),
-    great: t('gauge.zones.great'),
-    superb: t('gauge.zones.superb'),
-  };
-  const statusLabel = gaugeLabels[safeStatus];
-
+  const safeText = money(safe.safeToSpendMinor);
+  const amountParts = (() => {
+    if (hidden) return null;
+    const match = /^([^\d]+?)\s*([\d.,]+)$/.exec(safeText);
+    const currencyPart = match?.[1];
+    const valuePart = match?.[2];
+    return currencyPart && valuePart
+      ? { currency: currencyPart.trim(), value: valuePart }
+      : null;
+  })();
   const handleAfford = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const parsed = parseAmountToMinor(affordInput, currency);
@@ -145,132 +130,115 @@ export default function HomePage() {
       : null;
 
   return (
-    <div className="grid gap-4">
-      <PageHeader title={t('title')} />
+    <div className="grid gap-5">
+      <PageHeader
+        title={t('title')}
+        action={
+          <span className="chip chip-neutral hidden sm:inline-flex">
+            {tc('status.localOnly')}
+          </span>
+        }
+      />
 
       <section
-        className="hero-card grid gap-3"
+        className="hero-card"
         data-testid="safe-card"
         data-source="Computed from local accounts, transactions and reserves"
       >
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-[13px] hero-subtle">{t('safeToSpend')}</p>
+        <div className="hero-card-art" aria-hidden>
+          <TrellisScene kind="app" />
+        </div>
+        <div className="hero-card-scrim" aria-hidden />
+        <div className="hero-content">
+          <div className="hero-head">
+            <p className="hero-label">{t('safeToSpend')}</p>
+            <button
+              type="button"
+              className="hero-icon-btn"
+              aria-label={hidden ? t('showAmounts') : t('hideAmounts')}
+              aria-pressed={hidden}
+              data-testid="toggle-hide-amounts"
+              onClick={() =>
+                void actions.updatePrefs({ hiddenAmounts: !hidden })
+              }
+            >
+              {hidden ? (
+                <EyeOff size={18} aria-hidden />
+              ) : (
+                <Eye size={18} aria-hidden />
+              )}
+            </button>
+          </div>
+
+          <div>
             <p
-              className={`money-hero mt-0.5 text-[32px] sm:text-[38px] ${
+              className={`money-hero hero-amount ${
                 negative ? 'hero-negative' : ''
               }`}
               data-testid="safe-amount"
             >
-              {money(safe.safeToSpendMinor)}
+              {amountParts ? (
+                <>
+                  <span className="hero-currency">{amountParts.currency}</span>{' '}
+                  <span className="hero-value">{amountParts.value}</span>
+                </>
+              ) : (
+                <span className="hero-value">{safeText}</span>
+              )}
             </p>
-            <p className="mt-0.5 text-xs hero-subtle">
+            <p className="hero-period">
               {t('safeToSpendPeriod', { days: WINDOW_DAYS })}
             </p>
           </div>
-          <button
-            type="button"
-            className="hero-icon-btn"
-            aria-label={hidden ? t('showAmounts') : t('hideAmounts')}
-            aria-pressed={hidden}
-            data-testid="toggle-hide-amounts"
-            onClick={() => void actions.updatePrefs({ hiddenAmounts: !hidden })}
-          >
-            {hidden ? (
-              <EyeOff size={18} aria-hidden />
-            ) : (
-              <Eye size={18} aria-hidden />
-            )}
-          </button>
+
+          <p className="hero-daily" data-testid="safe-hint">
+            {negative
+              ? t('shortBy', {
+                  amount: money(Math.abs(safe.safeToSpendMinor)),
+                  days: WINDOW_DAYS,
+                })
+              : t('dailyAllowance', {
+                  amount: money(safe.dailyAllowanceMinor),
+                  days: WINDOW_DAYS,
+                })}
+          </p>
+
+          <nav className="hero-actions" aria-label={t('quick.title')}>
+            <Link
+              to="/transactions/new"
+              className="hero-action hero-action-main"
+              id="quick-add"
+            >
+              <span className="hero-action-icon">
+                <Plus size={20} aria-hidden />
+              </span>
+              <span>{t('quick.add')}</span>
+            </Link>
+            <Link to="/import" className="hero-action">
+              <span className="hero-action-icon">
+                <Upload size={20} aria-hidden />
+              </span>
+              <span>{tc('nav.import')}</span>
+            </Link>
+            <Link to="/plan" className="hero-action">
+              <span className="hero-action-icon">
+                <ClipboardList size={20} aria-hidden />
+              </span>
+              <span>{tc('nav.plan')}</span>
+            </Link>
+            <Link to="/goals" className="hero-action">
+              <span className="hero-action-icon">
+                <Target size={20} aria-hidden />
+              </span>
+              <span>{t('quick.goal')}</span>
+            </Link>
+          </nav>
         </div>
-
-        <div className="grid grid-cols-[120px_minmax(0,1fr)] items-center gap-3 sm:grid-cols-[156px_minmax(0,1fr)] sm:gap-6">
-          <SafeSpendGauge
-            percent={safePct}
-            status={safeStatus}
-            ariaLabel={t('gauge.label', {
-              percent: Math.round(safePct),
-              status: statusLabel,
-            })}
-          >
-            <span className="gauge-percent" data-testid="safe-percent">
-              {`${Math.round(safePct)}%`}
-            </span>
-            <span className="gauge-status" data-testid="safe-status">
-              {statusLabel}
-            </span>
-          </SafeSpendGauge>
-
-          <dl className="grid gap-1 sm:border-l sm:border-[var(--hero-track)] sm:pl-6">
-            <div className="flex items-baseline justify-between gap-2 text-[12px] sm:gap-4 sm:text-sm">
-              <dt className="hero-subtle">{t('breakdown.balance')}</dt>
-              <dd className="money whitespace-nowrap font-medium">
-                {money(safe.balanceMinor)}
-              </dd>
-            </div>
-            <div className="flex items-baseline justify-between gap-2 text-[12px] sm:gap-4 sm:text-sm">
-              <dt className="hero-subtle">{t('breakdown.bills')}</dt>
-              <dd className="money whitespace-nowrap font-medium">
-                {hidden
-                  ? '••••'
-                  : `${safe.recurringMinor > 0 ? '\u2212' : ''}${format.money(safe.recurringMinor, currency)}`}
-              </dd>
-            </div>
-            <div className="flex items-baseline justify-between gap-2 text-[12px] sm:gap-4 sm:text-sm">
-              <dt className="hero-subtle">{t('breakdown.bigCosts')}</dt>
-              <dd className="money whitespace-nowrap font-medium">
-                {hidden
-                  ? '••••'
-                  : `${safe.bigCostsMinor > 0 ? '\u2212' : ''}${format.money(safe.bigCostsMinor, currency)}`}
-              </dd>
-            </div>
-            <div className="mt-0.5 flex items-baseline justify-between gap-2 border-t border-[var(--hero-track)] pt-1.5 text-[12px] font-semibold sm:gap-4 sm:text-sm">
-              <dt className="whitespace-nowrap">{t('breakdown.safe')}</dt>
-              <dd className="money whitespace-nowrap">
-                {money(safe.safeToSpendMinor)}
-              </dd>
-            </div>
-          </dl>
-        </div>
-
-        <p className="text-xs hero-subtle" data-testid="safe-hint">
-          {negative
-            ? t('shortBy', {
-                amount: money(Math.abs(safe.safeToSpendMinor)),
-                days: WINDOW_DAYS,
-              })
-            : t('dailyAllowance', {
-                amount: money(safe.dailyAllowanceMinor),
-                days: WINDOW_DAYS,
-              })}
-        </p>
-        <p className="text-[11px] hero-subtle">{t('heroHint')}</p>
       </section>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-start">
         <div className="grid gap-4">
-          <Card className="p-4">
-            <SectionTitle title={t('quick.title')} />
-            <div className="grid grid-cols-2 gap-2">
-              <Link
-                to="/transactions/new"
-                className="quick-tile quick-tile-main"
-              >
-                <span className="quick-tile-icon">
-                  <Plus size={18} aria-hidden />
-                </span>
-                <span>{t('quick.add')}</span>
-              </Link>
-              <Link to="/goals" className="quick-tile">
-                <span className="quick-tile-icon quick-tile-icon-accent">
-                  <Target size={18} aria-hidden />
-                </span>
-                <span>{t('quick.goal')}</span>
-              </Link>
-            </div>
-          </Card>
-
-          <Card className="p-4">
+          <Card className="p-5">
             <SectionTitle title={t('afford.title')} hint={t('afford.hint')} />
             <form className="flex flex-wrap gap-2" onSubmit={handleAfford}>
               <label className="sr-only" htmlFor="afford-amount">
@@ -289,11 +257,7 @@ export default function HomePage() {
                   setAffordError(null);
                 }}
               />
-              <Button
-                type="submit"
-                variant="secondary"
-                data-testid="afford-submit"
-              >
+              <Button type="submit" data-testid="afford-submit">
                 {t('afford.check')}
               </Button>
             </form>
@@ -323,7 +287,7 @@ export default function HomePage() {
             ) : null}
           </Card>
 
-          <Card className="p-4">
+          <Card className="p-5">
             <SectionTitle
               title={t('alerts.title')}
               aside={
@@ -391,7 +355,7 @@ export default function HomePage() {
             )}
           </Card>
 
-          <Card className="p-4">
+          <Card className="p-5">
             <SectionTitle
               title={t('recent.title')}
               aside={
@@ -432,7 +396,7 @@ export default function HomePage() {
         </div>
 
         <div className="grid gap-4">
-          <Card className="p-4">
+          <Card className="p-5">
             <SectionTitle
               title={t('forecast.title')}
               hint={t('forecast.hint', {
@@ -492,7 +456,7 @@ export default function HomePage() {
             </p>
           </Card>
 
-          <Card className="p-4">
+          <Card className="p-5">
             <SectionTitle
               title={t('bills.title')}
               hint={t('bills.monthlyTotal', {
@@ -546,7 +510,7 @@ export default function HomePage() {
             ) : null}
           </Card>
 
-          <Card className="p-4">
+          <Card className="p-5">
             <SectionTitle title={t('upcoming.title')} />
             {safe.upcoming.length === 0 ? (
               <p className="text-sm text-muted">{t('upcoming.empty')}</p>
@@ -586,7 +550,7 @@ export default function HomePage() {
             )}
           </Card>
 
-          <Card className="p-4">
+          <Card className="p-5">
             <SectionTitle
               title={t('baseline.title')}
               hint={t('baseline.hint')}
@@ -616,6 +580,42 @@ export default function HomePage() {
                   className={`money ${baseline.leftPerMonthMinor < 0 ? 'text-danger' : ''}`}
                 >
                   {money(baseline.leftPerMonthMinor)}
+                </dd>
+              </div>
+            </dl>
+          </Card>
+
+          <Card className="p-5">
+            <SectionTitle title={t('breakdown.title')} hint={t('heroHint')} />
+            <dl className="grid">
+              <div className="ledger-row text-sm">
+                <dt className="text-muted">{t('breakdown.balance')}</dt>
+                <dd className="money font-medium">
+                  {money(safe.balanceMinor)}
+                </dd>
+              </div>
+              <div className="ledger-row text-sm">
+                <dt className="text-muted">{t('breakdown.bills')}</dt>
+                <dd className="money font-medium">
+                  {hidden
+                    ? '••••'
+                    : `${safe.recurringMinor > 0 ? '\u2212' : ''}${format.money(safe.recurringMinor, currency)}`}
+                </dd>
+              </div>
+              <div className="ledger-row text-sm">
+                <dt className="text-muted">{t('breakdown.bigCosts')}</dt>
+                <dd className="money font-medium">
+                  {hidden
+                    ? '••••'
+                    : `${safe.bigCostsMinor > 0 ? '\u2212' : ''}${format.money(safe.bigCostsMinor, currency)}`}
+                </dd>
+              </div>
+              <div className="ledger-row text-sm font-semibold">
+                <dt>{t('breakdown.safe')}</dt>
+                <dd
+                  className={`money ${negative ? 'text-danger' : 'text-main'}`}
+                >
+                  {money(safe.safeToSpendMinor)}
                 </dd>
               </div>
             </dl>

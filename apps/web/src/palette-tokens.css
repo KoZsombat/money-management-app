@@ -1,0 +1,48 @@
+:root {
+  color-scheme: dark;
+
+  --bg: #0b1710;
+  --bg-subtle: #102319;
+  --surface: #14291e;
+  --surface-hover: #1b3426;
+  --surface-active: #223f2e;
+  --border-subtle: #1d3325;
+  --border: #294433;
+  --border-strong: #3f5f49;
+  --text: #f2efe3;
+  --text-muted: #a9b8a7;
+  --text-faint: #95a796;
+  --main: #c6d88d;
+  --main-hover: #d9b56a;
+  --main-subtle: #223829;
+  --on-main: #072017;
+  --accent: #d9b56a;
+  --accent-on: #072017;
+  --accent-subtle: #332c1c;
+  --tone-light: #aeb893;
+  --tone-dark: #05130d;
+  --success: #9fe0b5;
+  --warning: #f0c37a;
+  --danger: #f08c84;
+  --info: #8cc9c2;
+
+  --forest: #0f3b26;
+  --forest-deep: #072017;
+  --deep: #05130d;
+  --sage: #aeb893;
+  --sage-dark: #5f7350;
+  --moss: #c6d88d;
+  --moss-soft: #e6efc8;
+  --gold: #d9b56a;
+  --gold-deep: #8c6425;
+  --cream: #fbf8ee;
+  --paper: #f1eee1;
+  --paper-2: #e8e3d2;
+  --ink: #0e2418;
+  --light: #fbf8ee;
+  --light-soft: #e6efc8;
+  --sage-band: #172a1f;
+  --sage-band-ink: #f2efe3;
+  --gold-band: #d9b56a;
+  --gold-band-ink: #0e2418;
+}

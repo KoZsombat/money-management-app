@@ -2,7 +2,7 @@
 
 ## What this is
 
-Student money app (English + Hungarian, HUF/EUR/USD single fixed currency per profile) built around one question: what can I actually spend? Finance records live per-user in browser Dexie after Better Auth sign-in; the API handles auth, sync/backup/user deletion and the env-gated GoCardless adapter.
+Trellis is a student money app (English-only UI, HUF/EUR/USD single fixed currency per profile) built around one question: what can I actually spend? Finance records live per-user in browser Dexie after Better Auth sign-in; the API handles auth, sync/backup/user deletion and the env-gated GoCardless adapter.
 
 ## Vocabulary
 
@@ -12,7 +12,7 @@ Student money app (English + Hungarian, HUF/EUR/USD single fixed currency per pr
 - **Period / set-aside** — semester window holding big costs; unpaid big costs divided by months left.
 - **Detected bill** — recurring merchant inferred from imported transactions; merged with scheduled bills per merchant for effective bills.
 - **Milestone** — goal progress at 25/50/75/100% naming the real amount.
-- **Oracle tests** — existing calc, bank-adapter, i18n parity, auth round-trip and browser smoke assertions frozen as behavior contracts.
+- **Oracle tests** — existing calc, bank-adapter, English-only locale check, auth round-trip and browser smoke assertions frozen as behavior contracts.
 
 ## Routes
 
@@ -35,7 +35,7 @@ sh verify.sh
 ## Invariants
 
 - Only recorded cash counts; expected income is never included.
-- Money uses minor units; HUF has 0 decimals, EUR/USD 2.
-- EN and HU locale files must keep identical key sets.
+- Trellis uses minor units; HUF has 0 decimals, EUR/USD 2.
+- English is the only UI language; legacy stored `hu` locale values normalize to `en`, while Hungarian bank-SMS parsing remains in shared calc.
 - Context persists per user in Dexie; day-one export and confirmed delete live in Settings.
 - Bank sync requires GoCardless env credentials; without them the UI shows an unconfigured state.

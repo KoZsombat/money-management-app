@@ -1,0 +1,27 @@
+/* Tailwind v4 theme bridge; values stay on the dark-only CSS variables. */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-subtle: var(--bg-subtle);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-active: var(--surface-active);
+  --color-border-subtle: var(--border-subtle);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-text-faint: var(--text-faint);
+  --color-main: var(--main);
+  --color-main-hover: var(--main-hover);
+  --color-main-subtle: var(--main-subtle);
+  --color-on-main: var(--on-main);
+  --color-accent: var(--accent);
+  --color-accent-on: var(--accent-on);
+  --color-accent-subtle: var(--accent-subtle);
+  --color-tone-light: var(--tone-light);
+  --color-tone-dark: var(--tone-dark);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+}

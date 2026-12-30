@@ -47,10 +47,8 @@ export default function ForgotPasswordPage() {
 
   return (
     <AuthLayout>
-      <section className="card p-5 sm:p-6">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {t('forgot.title')}
-        </h1>
+      <section className="card p-5 sm:p-7">
+        <h1 className="type-section">{t('forgot.title')}</h1>
         <p className="mt-1 text-sm text-muted">{t('forgot.subtitle')}</p>
         {sent ? (
           <div className="mt-4">

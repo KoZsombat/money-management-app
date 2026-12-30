@@ -1,5 +1,9 @@
 {
   "title": "Set up your money",
+  "aside": {
+    "title": "Know what you can spend.",
+    "lead": "One balance, then bills and big costs reserved for the next 30 days."
+  },
   "step": "Step {{current}} of {{total}}",
   "steps": {
     "balance": {

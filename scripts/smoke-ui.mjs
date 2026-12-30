@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Zero-dependency headless Chrome (CDP) smoke test for the Money dev stack.
+// Zero-dependency headless Chrome (CDP) smoke test for the Trellis dev stack.
 // Starts Postgres/API/Vite when needed, registers fresh users through the UI,
 // and verifies the auth, onboarding, import and app flows at desktop + mobile.
 //
@@ -2118,7 +2118,7 @@ async function runAppStage(ctx) {
             'document.body ? document.body.innerText : ""',
             'read body text for milestone',
           ).catch(() => '');
-          if (/milestone|mérföldkő/i.test(bodyText)) return { kind: 'text' };
+          if (/milestone/i.test(bodyText)) return { kind: 'text' };
           return null;
         },
         { timeout: 8000, label: 'milestone-banner or milestone info visible' },
@@ -2126,62 +2126,58 @@ async function runAppStage(ctx) {
     },
   );
 
-  await step(
-    'settings: controls, language switch, export download',
-    async () => {
-      await navigate('/settings');
-      await waitVisible('[data-testid="language-select"]', 15000);
-      for (const id of [
-        'settings-balance',
-        'settings-balance-submit',
-        'settings-export',
-        'settings-delete',
-        'settings-signout',
-      ]) {
-        await waitVisible(`[data-testid="${id}"]`, 8000);
-      }
-      await assertNoHorizontalOverflow('settings');
+  await step('settings: controls, English-only, export download', async () => {
+    await navigate('/settings');
+    await waitVisible('[data-testid="settings-balance"]', 15000);
+    for (const id of [
+      'settings-balance',
+      'settings-balance-submit',
+      'settings-export',
+      'settings-delete',
+      'settings-signout',
+    ]) {
+      await waitVisible(`[data-testid="${id}"]`, 8000);
+    }
+    await assertNoHorizontalOverflow('settings');
 
-      const enHeading = await textNow('h1');
-      if (!enHeading) throw new Error('settings page has no h1 heading');
-      await setValue('[data-testid="language-select"]', 'hu');
-      await waitTextMatches('h1', /Beállítások/i, {
-        timeout: 10000,
-        label: 'settings heading in Hungarian (Beállítások)',
-      });
-      await setValue('[data-testid="language-select"]', 'en');
-      await waitText(
-        'h1',
-        (text) => text === enHeading || /Settings/i.test(text),
-        {
-          timeout: 10000,
-          label: 'settings heading back in English',
-        },
+    const enHeading = await textNow('h1');
+    if (!enHeading) throw new Error('settings page has no h1 heading');
+    if (!/Settings/i.test(enHeading)) {
+      throw new Error(`settings heading is not English: ${enHeading}`);
+    }
+    const localeState = await evalPage(
+      `(() => ({ lang: document.documentElement.lang, hasSwitcher: Boolean(document.querySelector("[data-testid='language-select']")) }))()`,
+      'read locale state',
+    );
+    if (localeState.lang !== 'en' || localeState.hasSwitcher) {
+      throw new Error(
+        `settings must be English-only: ${JSON.stringify(localeState)}`,
       );
+    }
 
-      await clickElement('[data-testid="settings-export"]');
-      await sleep(500);
-      const errorNotices = (await visibleNotices()).filter(
-        (notice) => notice.role === 'alert' && notice.text.length > 0,
+    await clickElement('[data-testid="settings-export"]');
+    await sleep(500);
+    const errorNotices = (await visibleNotices()).filter(
+      (notice) => notice.role === 'alert' && notice.text.length > 0,
+    );
+    if (errorNotices.length > 0) {
+      throw new Error(
+        `export produced an error notice: ${JSON.stringify(errorNotices)}`,
       );
-      if (errorNotices.length > 0) {
-        throw new Error(
-          `export produced an error notice: ${JSON.stringify(errorNotices)}`,
-        );
-      }
-      // Prove the page is still responsive after the blob download.
-      await setValue('[data-testid="language-select"]', 'hu');
-      await waitTextMatches('h1', /Beállítások/i, {
-        timeout: 10000,
-        label: 'page still interactive after export (Hungarian heading)',
-      });
-      await setValue('[data-testid="language-select"]', 'en');
-      await waitTextMatches('h1', /Settings/i, {
-        timeout: 10000,
-        label: 'page still interactive after export (English heading)',
-      });
-    },
-  );
+    }
+    // Prove the page is still responsive after the blob download.
+    await waitTextMatches('h1', /Settings/i, {
+      timeout: 10000,
+      label: 'page still interactive after export (English heading)',
+    });
+    const stillEnglishOnly = await evalPage(
+      `document.querySelector("[data-testid='language-select']") === null`,
+      'check absence of language selector after export',
+    );
+    if (!stillEnglishOnly) {
+      throw new Error('language selector appeared after export');
+    }
+  });
 
   await step(
     'settings: sign out, sign back in, safe-to-spend persisted at 145860',
@@ -2211,7 +2207,7 @@ async function runAppStage(ctx) {
 
   await step('settings: delete all data returns to onboarding', async () => {
     await navigate('/settings');
-    await waitVisible('[data-testid="language-select"]', 15000);
+    await waitVisible('[data-testid="settings-delete"]', 15000);
     await clickElement('[data-testid="settings-delete"]');
     await waitDialogOpen();
     await clickElement('[data-testid="dialog-confirm"]');

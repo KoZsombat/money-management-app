@@ -11,7 +11,7 @@
     "title": "Paste a bank message",
     "hint": "Paste an SMS or notification from your bank. Review the parsed result before saving.",
     "label": "Bank SMS or notification",
-    "placeholder": "Kártyás vásárlás: 4 200 Ft, LIDL MAGYARORSZÁG, 2026.12.20.",
+    "placeholder": "Card purchase: 4,200 Ft, LIDL, 2026.12.20.",
     "parse": "Parse message",
     "parsed": "Parsed, check and save",
     "autoCategory": "Auto-categorized",
@@ -23,7 +23,7 @@
     "save": "Save transaction",
     "saved": "Transaction added.",
     "duplicate": "This message was already saved.",
-    "shareHint": "On Android you can share a bank notification to Money from the share sheet; it opens here with the text filled in.",
+    "shareHint": "On Android you can share a bank notification to Trellis from the share sheet; it opens here with the text filled in.",
     "errors": {
       "empty": "Paste the message text first.",
       "no_amount": "No transaction amount found. Include an amount like 4 200 Ft.",

@@ -22,6 +22,7 @@
     "yours": "Yours"
   },
   "breakdown": {
+    "title": "Balance breakdown",
     "balance": "Balance",
     "bills": "Bills due",
     "bigCosts": "Big costs due",

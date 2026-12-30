@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { Download, LogOut, Trash2 } from 'lucide-react';
 import { parseAmountToMinor, todayLocalIso, type Currency } from '@mm/shared';
 import { minorToAmountInput } from '../lib/money-input';
-import { LanguageSwitch } from '../components/LanguageSwitch';
 import {
   Button,
   Card,
@@ -74,7 +73,7 @@ export default function SettingsPage() {
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement('a');
       anchor.href = url;
-      anchor.download = `money-export-${today}.json`;
+      anchor.download = `trellis-export-${today}.json`;
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();
@@ -115,13 +114,6 @@ export default function SettingsPage() {
   return (
     <div className="grid gap-4">
       <PageHeader title={t('title')} subtitle={t('subtitle')} />
-
-      <Card className="grid gap-3 p-4 sm:p-5">
-        <SectionTitle title={t('language')} hint={t('languageHint')} />
-        <div>
-          <LanguageSwitch />
-        </div>
-      </Card>
 
       <Card className="grid gap-3 p-4 sm:p-5">
         <SectionTitle title={t('currency')} hint={t('currencyHint')} />

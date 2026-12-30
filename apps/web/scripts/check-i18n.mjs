@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 const localesDir = fileURLToPath(
   new URL('../src/i18n/locales/', import.meta.url),
 );
-const locales = ['en', 'hu'];
+const locales = ['en'];
 
 function flatten(value, prefix = '', keys = new Set()) {
   for (const [key, child] of Object.entries(value)) {
@@ -24,37 +24,30 @@ function read(locale, namespace) {
   return flatten(JSON.parse(readFileSync(file, 'utf8')));
 }
 
+const presentLocales = readdirSync(localesDir, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name)
+  .sort();
+const unexpectedLocales = presentLocales.filter(
+  (locale) => !locales.includes(locale),
+);
+
+if (unexpectedLocales.length > 0) {
+  console.error(
+    `i18n English-only failed: unexpected locale directories: ${unexpectedLocales.join(', ')}`,
+  );
+  process.exit(1);
+}
+
 const namespaces = readdirSync(join(localesDir, 'en'))
   .filter((file) => file.endsWith('.json'))
   .map((file) => file.replace(/\.json$/, ''))
   .sort();
 
-let failed = false;
-
 for (const namespace of namespaces) {
-  const reference = read('en', namespace);
-  for (const locale of locales) {
-    const keys = read(locale, namespace);
-    const missing = [...reference].filter((key) => !keys.has(key));
-    const extra = [...keys].filter((key) => !reference.has(key));
-
-    if (missing.length > 0 || extra.length > 0) {
-      failed = true;
-      console.error(`i18n mismatch: ${locale}/${namespace}`);
-      for (const key of missing) {
-        console.error(`  missing: ${key}`);
-      }
-      for (const key of extra) {
-        console.error(`  extra:   ${key}`);
-      }
-    }
-  }
-}
-
-if (failed) {
-  process.exit(1);
+  read('en', namespace);
 }
 
 console.log(
-  `i18n keys match across ${locales.join(', ')} (${namespaces.length} namespaces).`,
+  `i18n English-only check passed (${namespaces.length} namespaces, no extra locale directories).`,
 );
